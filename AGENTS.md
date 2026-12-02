@@ -1,0 +1,13 @@
+# Compliance Arsenal repository guide
+
+Write code, schemas, agent instructions and maintained documentation in English. Keep the reusable toolkit independent of any pilot product.
+
+Write internal scripts and tests so a reviewer can follow their behavior. Use descriptive names, explicit control flow and comments that explain non-obvious decisions. Run `npm run format` for JavaScript changes and verify with `npm run format:check` and `npm test`.
+
+Put work-in-progress specs, plans, tickets and research in the ignored `docs/discovery/` directory. Put maintained Markdown documentation in `docs/`. Keep product source, pilot-only configurations and private evidence in the owning product workspace. Use synthetic data for reusable examples and tests.
+
+Treat the Official Journal as the binding regulatory source. Record the status and dates of source versions, and keep interpretations, engineering controls and evidence distinct. Automation validates individual inputs and evidence. Manufacturer decisions, reports and declarations require human ownership and approval.
+
+When researching CRA applicability, notification or conformity, start with the [CRA regulatory sources](docs/REGULATORY-SOURCES.md) and check for updates to the cited provisions.
+
+When initializing CRA reporting in a product repository, follow [private case storage setup](docs/CRA-REPORTING.md#select-private-case-storage). Preview first. If the project has no storage choice, ask where incident notes, drafts and submission confirmations belong. Confirm the exact destination privately before applying a new or changed choice. Reuse an existing approved configuration.

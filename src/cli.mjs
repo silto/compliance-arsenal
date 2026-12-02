@@ -1,0 +1,55 @@
+import { parseArgs } from 'node:util';
+import { checkCase } from './check.mjs';
+import { initializeProject } from './initialization.mjs';
+import { renderReport } from './report.mjs';
+import { loadInputs } from './validation.mjs';
+
+const usage = [
+  'Usage: node src/cli.mjs <check|report> --profile <file> --case <file>',
+  '       node src/cli.mjs init --repo <repo-root> [--apply] [--adopt-guide]',
+  '         [--case-storage <local|external>] [--case-destination <reference>] [--case-connector <name>]',
+].join('\n');
+const [command, ...args] = process.argv.slice(2);
+
+function main() {
+  if (command === '--help' || command === '-h') {
+    process.stdout.write(`${usage}\n`);
+    return;
+  }
+  if (command === 'init') {
+    const { values, tokens } = parseArgs({
+      args,
+      options: {
+        repo: { type: 'string' },
+        apply: { type: 'boolean' },
+        'adopt-guide': { type: 'boolean' },
+        'case-storage': { type: 'string' },
+        'case-destination': { type: 'string' },
+        'case-connector': { type: 'string' },
+      },
+      tokens: true,
+    });
+    if (!values.repo || tokens.length !== Object.keys(values).length) throw new Error(usage);
+    process.stdout.write(JSON.stringify(initializeProject(values), null, 2) + '\n');
+    return;
+  }
+  if (command !== 'check' && command !== 'report') throw new Error(usage);
+  const { values, tokens } = parseArgs({
+    args,
+    options: { profile: { type: 'string' }, case: { type: 'string' } },
+    tokens: true,
+  });
+  if (!values.profile || !values.case || tokens.length !== 2) throw new Error(usage);
+
+  const result = checkCase(loadInputs(values.profile, values.case));
+  const output =
+    command === 'check' ? `${JSON.stringify(result, null, 2)}\n` : renderReport(result);
+  process.stdout.write(output);
+}
+
+try {
+  main();
+} catch (error) {
+  process.stderr.write(`CRA reporting: ${error.message}\n`);
+  process.exitCode = 1;
+}

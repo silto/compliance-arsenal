@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "product": {
+    "id": null,
+    "name": null,
+    "manufacturer": {
+      "name": null,
+      "reportingCountry": null,
+      "coordinator": null
+    },
+    "releases": []
+  },
+  "reporting": {
+    "primaryRole": null,
+    "alternateFiler": null
+  }
+}
