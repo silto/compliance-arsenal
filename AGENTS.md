@@ -12,4 +12,6 @@ Treat the Official Journal as the binding regulatory source. Record the status a
 
 When researching CRA applicability, notification or conformity, start with the [CRA regulatory sources](docs/REGULATORY-SOURCES.md) and check for updates to the cited provisions.
 
+Erasure requests and restores that could bring back erased personal data use the [data erasure recipe](docs/DATA-ERASURE.md). Use the product runbook for storage and access details.
+
 When initializing CRA reporting in a product repository, follow [private case storage setup](docs/CRA-REPORTING.md#select-private-case-storage). Preview first. If the project has no storage choice, ask where incident notes, drafts and submission confirmations belong. Confirm the exact destination privately before applying a new or changed choice. Reuse an existing approved configuration.
