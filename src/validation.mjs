@@ -147,14 +147,14 @@ function insideDirectory(directory, file) {
   );
 }
 
-function artifactLocation(directory, artifactPath) {
+function artifactLocation(directory, artifactPath, directoryLabel) {
   if (
     isAbsolute(artifactPath) ||
     win32.isAbsolute(artifactPath) ||
     /[:\\\u0000-\u001f]/.test(artifactPath) ||
     artifactPath.split('/').includes('..')
   ) {
-    throw new Error('Artifact path must be a relative file inside the case directory');
+    throw new Error(`Artifact path must be a relative file inside the ${directoryLabel}`);
   }
 
   // Resolve existing ancestors too, so a missing file under an escaping link is invalid.
@@ -163,7 +163,7 @@ function artifactLocation(directory, artifactPath) {
     for (const part of artifactPath.split('/').filter((name) => name && name !== '.')) {
       current = realpathSync(resolve(current, part));
       if (!insideDirectory(directory, current))
-        throw new Error('Artifact resolves outside the case directory');
+        throw new Error(`Artifact resolves outside the ${directoryLabel}`);
     }
   } catch (error) {
     if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return null;
@@ -171,13 +171,13 @@ function artifactLocation(directory, artifactPath) {
     throw error;
   }
   if (!insideDirectory(directory, current))
-    throw new Error('Artifact path must name a file inside the case directory');
+    throw new Error(`Artifact path must name a file inside the ${directoryLabel}`);
   return current;
 }
 
-export function verifyArtifact(directory, artifact) {
+export function verifyArtifact(directory, artifact, directoryLabel = 'case directory') {
   if (!artifact) return null;
-  const location = artifactLocation(directory, artifact.path);
+  const location = artifactLocation(directory, artifact.path, directoryLabel);
   if (!location) return 'missing';
 
   let descriptor;
