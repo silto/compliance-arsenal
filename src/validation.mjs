@@ -14,6 +14,12 @@ import Ajv from 'ajv';
 const utcTimestamp = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(\.\d{1,3})?(?:Z|\+00:00)$/;
 const ajv = new Ajv({ allErrors: true });
 
+ajv.addFormat('iso-date', (value) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+});
+
 ajv.addFormat('utc-timestamp', (value) => {
   const parts = utcTimestamp.exec(value);
   if (!parts) return false;
@@ -23,7 +29,7 @@ ajv.addFormat('utc-timestamp', (value) => {
   return Number.isFinite(epoch) && new Date(epoch).toISOString() === normalized;
 });
 
-function compileSchema(file) {
+export function compileSchema(file) {
   const schema = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
   return ajv.compile(schema);
 }
@@ -34,16 +40,20 @@ const validateCase = compileSchema('../schemas/article-14-case.json');
 export const triggers = ['severeIncident', 'activelyExploitedVulnerability'];
 export const stages = ['earlyWarning', 'followUp', 'finalReport'];
 
-function loadRecord(file, label, validate) {
+export function readJson(file, label) {
   let record;
   try {
     record = JSON.parse(readFileSync(file, 'utf8'));
   } catch (error) {
-    // JSON parser diagnostics can contain excerpts of the private case.
+    // JSON parser diagnostics can contain excerpts of private input.
     const reason =
       error instanceof SyntaxError ? 'invalid JSON' : (error.code ?? 'file unavailable');
     throw new Error(`${label}: ${reason}`);
   }
+  return record;
+}
+
+export function validateRecord(record, label, validate) {
   if (!validate(record)) {
     const issues = validate.errors.map(
       (error) =>
@@ -52,6 +62,10 @@ function loadRecord(file, label, validate) {
     throw new Error(`${label}: ${issues.join('; ')}`);
   }
   return record;
+}
+
+export function loadRecord(file, label, validate) {
+  return validateRecord(readJson(file, label), label, validate);
 }
 
 function indexRecords(records, label) {

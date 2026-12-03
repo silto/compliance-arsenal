@@ -1,6 +1,6 @@
 # CRA regulatory sources
 
-Baseline revision 0.1, checked 2 December 2026. Cite the applicable source ID, article or section, and version in assessments. An Official Journal date is a publication date. Living pages carry a retrieval date. The OJ texts and their corrigenda govern over summaries and convenience consolidations.
+Baseline revision 0.2. The statute and amendments relevant to the catalogue were checked on 3 December 2026. Cite the applicable source ID, article or section, and version in assessments. An Official Journal date is a publication date. Living pages carry a retrieval date. The OJ texts and their corrigenda govern over summaries and convenience consolidations.
 
 | Source ID | Status and date | Use |
 | --- | --- | --- |
@@ -18,5 +18,7 @@ Baseline revision 0.1, checked 2 December 2026. Cite the applicable source ID, a
 | EU-DIGITAL-OMNIBUS | COM(2025) 837 final, legislative proposal, 19 November 2025 | Monitor the proposed reporting entry point through procedure 2025/0360(COD). Current incident workflow follows Article 14 and the operational SRP. [Proposal](https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=COM%3A2025%3A837%3AFIN) |
 
 Regulations and their corrigenda establish binding obligations. Applicable implementing and delegated acts define or supplement those obligations within their mandate. Guidance and national operational sources explain interpretation and implementation. An OJ-cited harmonised standard or applicable common specification or certification may confer a presumption limited to the requirements covered. Engineering references such as OWASP ASVS/MASVS guide verification. Project decisions describe the controls and evidence selected for a given risk.
+
+The English corrigendum of 2 July 2025 changes Article 64(10). The French corrigendum of 25 March 2026 corrects Annex III, Class I, point 6 to refer to network management systems. Check the authentic language used for an assessment. [English corrigendum 2025/90555](https://publications.europa.eu/resource/cellar/696c22ec-56e1-11f0-a9d0-01aa75ed71a1.0006.01/DOC_1) · [French corrigendum 2026/90243](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=celex%3A32024R2847R%2806%29).
 
 When updating this baseline, record the retrieval date, publication and applicability dates, type and status, relevant provision, and what the update changes. Recheck on changes to the product boundary, classification, reporting workflow or declared conformity route, and before a conformity decision. Record outstanding questions and the reviewer. Link to standards and specifications within their redistribution terms.

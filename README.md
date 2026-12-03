@@ -2,10 +2,18 @@
 
 Local tools and guidance for developers working through the EU Cyber Resilience Act.
 
-- [Initialize a product repository](docs/CRA-REPORTING.md#initialize-a-product-repository) to connect its reporting profile and agent instructions to the shared workflow. Preview the changes first, then apply them from a reviewed toolkit checkout.
-- [Start with CRA security reporting](docs/CRA-REPORTING.md) to understand the process and run a fictional case through the local tool.
-- [Use the incident-intake skill](skills/cra-incident-intake/SKILL.md) when users report a possible security problem or you need help with a reporting screen.
-- [Check the regulatory source registry](docs/REGULATORY-SOURCES.md) for the legal text and official guidance.
+## Start with what you need
+
+- **A customer reported a possible security problem.** Start by recording what they saw and when, then contact the person who handles security for the product. [Follow the incident guide](docs/CRA-REPORTING.md#what-brings-you-here).
+- **I want to find out what applies to my app.** Start with what the app does, who offers it and how customers get it. [Review the rules that may apply](docs/CRA-CATALOGUE.md).
+- **I want to prepare or practice.** Learn who handles reports, what information to collect, and how to rehearse with a fictional incident. [Start with the reporting guide](docs/CRA-REPORTING.md#get-ready).
+- **I want the agent in my project to recognize an incident during debugging.** Preview the project setup and choose where incident records should go. [Set up the product repository](docs/CRA-REPORTING.md#initialize-a-product-repository).
+
+If you’re working with an agent, describe what happened or what you want to get done in your own words. For example, “A customer says their data changed without them doing anything. What should I do first?” The end-to-end walkthrough for preparing a product for CRA conformity is under development.
+
+## Look up a rule or source
+
+Use the [regulatory source registry](docs/REGULATORY-SOURCES.md) for the legal text and official guidance.
 
 Keep your product profile, case records and evidence in your own workspace. The toolkit reads those inputs locally and prepares a draft for the authorized person to review.
 

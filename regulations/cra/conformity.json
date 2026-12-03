@@ -1,0 +1,2781 @@
+[
+  {
+    "id": "article-28-1",
+    "title": "Draw up the EU declaration of conformity",
+    "summary": "Following Article 13(12), the manufacturer draws up a declaration stating that it has demonstrated fulfilment of the applicable Annex I requirements.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 28(1)"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(12)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "After the assessment demonstrates conformity.",
+    "deadline": "Before placing the product on the market."
+  },
+  {
+    "id": "article-28-2-full",
+    "title": "Use, update and translate the full declaration",
+    "summary": "The manufacturer uses the structure in Annex V and includes the elements the relevant Annex VIII procedure requires. It makes the declaration available in the languages required by the Member State where the product is placed or made available on the market.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 28(2), first subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "deadline": "Update as appropriate."
+  },
+  {
+    "id": "article-28-2-simplified",
+    "title": "Use and translate the simplified declaration",
+    "summary": "The manufacturer uses the Annex VI structure and makes the simplified declaration available in the languages required by the Member State where the product is placed or made available on the market.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 28(2), second subparagraph"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(20)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "When the manufacturer supplies the simplified declaration under Article 13(20)."
+  },
+  {
+    "id": "article-28-3",
+    "title": "Issue a single declaration for multiple Union acts",
+    "summary": "The manufacturer draws up one declaration covering all relevant Union acts and identifying each of them, including its publication reference.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 28(3)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "More than one Union act requires an EU declaration for the product."
+  },
+  {
+    "id": "article-28-4",
+    "title": "Manufacturer responsibility for compliance",
+    "summary": "Drawing up the declaration makes the manufacturer responsible for the product's compliance.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 28(4)"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "On drawing up the declaration."
+  },
+  {
+    "id": "article-28-5",
+    "title": "Delegated power to add declaration content",
+    "summary": "The Commission may use Article 61 delegated acts to extend Annex V's minimum content in light of technological developments. Article 61(2) grants this power for an initial five-year period from 10 December 2024, subject to extension.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 28(5)"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 61(2)"
+      }
+    ],
+    "kind": "rule",
+    "timing": "reference"
+  },
+  {
+    "id": "article-29",
+    "title": "General principles for CE marking",
+    "summary": "The general CE marking principles in Article 30 of Regulation (EC) No 765/2008 apply.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 29"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general"
+  },
+  {
+    "id": "article-30-1-product",
+    "title": "Locate the CE marking for the product",
+    "summary": "Affix the CE marking visibly, legibly and permanently to the product. If the nature of the product makes this impossible or unwarranted, affix it to both its packaging and its accompanying Article 28 declaration.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 30(1), first subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Apply the software-specific placement rule when applicable.",
+    "deadline": "See Article 30(3)."
+  },
+  {
+    "id": "article-30-1-software",
+    "title": "Locate the CE marking for software",
+    "summary": "Affix the marking to the Article 28 declaration or to the website accompanying the software. A consumer must be able to access the relevant website section easily and directly.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 30(1), second subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Product is in the form of software.",
+    "deadline": "See Article 30(3)."
+  },
+  {
+    "id": "article-30-2",
+    "title": "Permitted reduction in CE marking height",
+    "summary": "The marking on the product may be below 5 mm when the product's nature warrants that size and the marking remains visible and legible.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 30(2)"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general"
+  },
+  {
+    "id": "article-30-3-placement",
+    "title": "Affix CE marking before market placement",
+    "summary": "The manufacturer must affix the CE marking by the placement deadline.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 30(3), first sentence"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "deadline": "Before placing the product on the market."
+  },
+  {
+    "id": "article-30-3-additional-mark",
+    "title": "Optional cybersecurity mark",
+    "summary": "A pictogram or other marking identifying a special cybersecurity risk or use may follow the CE marking if specified by an implementing act under paragraph 6.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 30(3), second sentence"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general"
+  },
+  {
+    "id": "article-30-4-identification",
+    "title": "Include the Module H notified body number",
+    "summary": "The CE marking must be followed by the identification number of the body involved in the Module H assessment.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 30(4), first subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A notified body is involved in full quality assurance under Article 32.",
+    "deadline": "See Article 30(3)."
+  },
+  {
+    "id": "article-30-4-actor",
+    "title": "Actors who can affix the notified body number",
+    "summary": "The notified body affixes its number or instructs the manufacturer or its authorised representative to affix it.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 30(4), second subparagraph"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Article 30(4) applies."
+  },
+  {
+    "id": "article-30-5-enforcement",
+    "title": "Member State enforcement of CE marking rules",
+    "summary": "Member States build on existing mechanisms to implement the marking regime and act on misuse.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 30(5), first sentence"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general"
+  },
+  {
+    "id": "article-30-5-other-acts",
+    "title": "CE marking for other Union legislation",
+    "summary": "The marking also signifies compliance with other applicable Union harmonisation legislation that requires CE marking.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 30(5), second sentence"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "The product is also subject to such legislation."
+  },
+  {
+    "id": "article-30-6",
+    "title": "Commission specifications for labels and marks",
+    "summary": "The Commission may specify security and support-period markings and measures to promote their use and awareness. It must consult stakeholders and ADCO if established under Article 52(15), then use the Article 62(2) examination procedure.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 30(6)"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general"
+  },
+  {
+    "id": "article-31-1",
+    "title": "Document product and process conformity",
+    "summary": "Include the relevant data or details of the methods the manufacturer uses to meet Annex I for the product and its processes. Include at least the Annex VII content.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 31(1)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general"
+  },
+  {
+    "id": "article-31-2",
+    "title": "Prepare and maintain technical documentation",
+    "summary": "Prepare the technical documentation ahead of placement and update it continuously where appropriate.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 31(2)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "deadline": "Draw up before placing the product on the market. Update as appropriate through at least the support period."
+  },
+  {
+    "id": "article-31-3",
+    "title": "Combine technical documentation for Article 12 products",
+    "summary": "The manufacturer draws up one technical file containing Annex VII information and the information the other Union acts require.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 31(3)"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 12"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "An Article 12 product is subject to other Union acts requiring technical documentation.",
+    "deadline": "See Article 31(2)."
+  },
+  {
+    "id": "article-31-3-ehds",
+    "title": "Combine technical documentation for Article 32(5a) products",
+    "summary": "The combined-file rule extends to the products in Article 32(5a). The manufacturer includes Annex VII information and the information required by the other Union acts in one file.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 31(3), as replaced by Regulation (EU) 2025/327"
+      },
+      {
+        "sourceId": "EU-EHDS-CRA",
+        "provision": "Article 104(2) and Article 105"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A product covered by Article 32(5a) is also subject to other Union acts requiring technical documentation.",
+    "deadline": "EHDS change applies from 26 March 2027. CRA Article 71 still sets the general CRA conformity window."
+  },
+  {
+    "id": "article-31-4",
+    "title": "Use an accepted language for notified body assessment",
+    "summary": "Draw up the technical documentation and procedure correspondence in an official language of the Member State where the notified body is established or in a language the body accepts.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 31(4)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A notified body is involved in the conformity assessment procedure."
+  },
+  {
+    "id": "article-31-5",
+    "title": "Delegated power to add technical documentation content",
+    "summary": "The Commission may add Annex VII items through Article 61 delegated acts to account for technological and implementation developments. It must seek proportionate administrative burdens for microenterprises and SMEs. Article 61(2) grants this power for an initial five-year period from 10 December 2024, subject to extension.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 31(5)"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 61(2)"
+      }
+    ],
+    "kind": "rule",
+    "timing": "reference"
+  },
+  {
+    "id": "article-32-1",
+    "title": "Assess the product and manufacturer processes",
+    "summary": "The manufacturer assesses whether the product and its processes meet Annex I and demonstrates conformity using a permitted route.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(1), introductory subparagraph"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Articles 12(2)–(3) and 13(12)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Subject to the route conditions in paragraphs 2–5 and 5a, and the Article 12 rules for high-risk AI.",
+    "deadline": "Before placing the product on the market under Article 13(12)."
+  },
+  {
+    "id": "article-32-1-a",
+    "title": "Module A internal control",
+    "summary": "The manufacturer may use Annex VIII Part I. A Class I product can use it for the requirements covered by the manufacturer’s application of the Article 27 measures specified in paragraph 2. Paragraphs 3–5a provide the other category-specific rules and exceptions.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(1)(a)"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(2)–(5a) and Annex VIII, Part I"
+      }
+    ],
+    "kind": "route",
+    "timing": "general"
+  },
+  {
+    "id": "article-32-1-b",
+    "title": "Module B followed by Module C",
+    "summary": "The manufacturer may use notified body EU-type examination under Annex VIII Part II followed by conformity to type under Part III.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(1)(b)"
+      }
+    ],
+    "kind": "route",
+    "timing": "general"
+  },
+  {
+    "id": "article-32-1-c",
+    "title": "Module H full quality assurance",
+    "summary": "The manufacturer may use Annex VIII Part IV with notified body assessment and surveillance.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(1)(c)"
+      }
+    ],
+    "kind": "route",
+    "timing": "general"
+  },
+  {
+    "id": "article-32-1-d",
+    "title": "European cybersecurity certification",
+    "summary": "Use a European cybersecurity certification scheme as a route where it is identified under Article 27(9), available and applicable.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(1)(d)"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 27(9)"
+      }
+    ],
+    "kind": "route",
+    "timing": "general",
+    "when": "Check the relevant delegated act and its exact Annex I coverage."
+  },
+  {
+    "id": "article-32-2",
+    "title": "Class I route for uncovered requirements",
+    "summary": "For the affected Annex I requirements of the Class I product and manufacturer processes, use Module B followed by C or Module H.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(2), introductory subparagraph"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 27(1), (5), (8) and (9)"
+      }
+    ],
+    "kind": "route",
+    "timing": "general",
+    "when": "Harmonised standards, common specifications or Article 27 European certification schemes at assurance level at least substantial were not applied, were applied only in part, or do not exist. See paragraph 5 for qualifying open source."
+  },
+  {
+    "id": "article-32-2-a",
+    "title": "Class I Module B followed by Module C",
+    "summary": "A Class I manufacturer may meet paragraph 2 by using Annex VIII Parts II and III.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(2)(a)"
+      }
+    ],
+    "kind": "route",
+    "timing": "general",
+    "when": "Paragraph 2 applies to the requirements in question."
+  },
+  {
+    "id": "article-32-2-b",
+    "title": "Class I Module H",
+    "summary": "A Class I manufacturer may meet paragraph 2 by using Annex VIII Part IV.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(2)(b)"
+      }
+    ],
+    "kind": "route",
+    "timing": "general",
+    "when": "Paragraph 2 applies to the requirements in question."
+  },
+  {
+    "id": "article-32-3",
+    "title": "Class II permitted routes",
+    "summary": "A Class II manufacturer demonstrates Annex I conformity using one of the routes in points (a)–(c).",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(3), introductory subparagraph"
+      }
+    ],
+    "kind": "route",
+    "timing": "general",
+    "when": "The product has the core functionality of an Annex III Class II category. See paragraph 5 for qualifying open source."
+  },
+  {
+    "id": "article-32-3-a",
+    "title": "Class II Module B followed by Module C",
+    "summary": "The manufacturer may use Annex VIII Parts II and III.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(3)(a)"
+      }
+    ],
+    "kind": "route",
+    "timing": "general",
+    "when": "Paragraph 3 applies."
+  },
+  {
+    "id": "article-32-3-b",
+    "title": "Class II Module H",
+    "summary": "The manufacturer may use Annex VIII Part IV.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(3)(b)"
+      }
+    ],
+    "kind": "route",
+    "timing": "general",
+    "when": "Paragraph 3 applies."
+  },
+  {
+    "id": "article-32-3-c",
+    "title": "Class II European certification at substantial assurance or higher",
+    "summary": "The manufacturer may use an available and applicable Article 27(9) European cybersecurity certification scheme under Regulation (EU) 2019/881 at assurance level at least substantial.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(3)(c)"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 27(9)"
+      }
+    ],
+    "kind": "route",
+    "timing": "general",
+    "when": "Paragraph 3 applies."
+  },
+  {
+    "id": "article-32-4",
+    "title": "Critical product conformity",
+    "summary": "A manufacturer of a critical Annex IV product demonstrates Annex I conformity through the appropriate Article 8(1) certification route or through a paragraph 3 route if the conditions for the first route are unmet.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(4), introductory subparagraph"
+      }
+    ],
+    "kind": "route",
+    "timing": "general",
+    "when": "The product has the core functionality of an Annex IV category."
+  },
+  {
+    "id": "article-32-4-a",
+    "title": "Critical product Article 8(1) certification",
+    "summary": "Use the applicable certification scheme prescribed under Article 8(1). The delegated act identifies the products and required assurance level, with substantial as the minimum.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(4)(a)"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 8(1)"
+      }
+    ],
+    "kind": "route",
+    "timing": "general",
+    "when": "An applicable delegated act requires certification and an adopted, available European scheme covers the category.",
+    "deadline": "Follow the applicable delegated act and its transition."
+  },
+  {
+    "id": "article-32-4-b",
+    "title": "Critical product fallback to Class II procedures",
+    "summary": "Use an applicable paragraph 3 route, including the conditions in paragraph 3(c) if choosing certification under that provision.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(4)(b)"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 8(1), second subparagraph"
+      }
+    ],
+    "kind": "route",
+    "timing": "general",
+    "when": "The conditions of Article 8(1) are unmet, including where no relevant Article 8(1) delegated act applies."
+  },
+  {
+    "id": "article-32-5",
+    "title": "Public documentation route for qualifying open source",
+    "summary": "Manufacturers of Annex III products that qualify as free and open-source software may demonstrate Annex I conformity through a paragraph 1 procedure.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(5)"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 31"
+      }
+    ],
+    "kind": "route",
+    "timing": "general",
+    "when": "The manufacturer makes the Article 31 technical documentation publicly available.",
+    "deadline": "Public availability at placement on the market."
+  },
+  {
+    "id": "article-32-5a",
+    "title": "EHR system conformity route",
+    "summary": "The manufacturer uses the relevant EHDS Chapter III procedure to demonstrate CRA Annex I conformity. Apply the EHDS timing to the relevant Chapter III provision and the CRA timing to CRA duties.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(5a), as inserted by Regulation (EU) 2025/327"
+      },
+      {
+        "sourceId": "EU-EHDS-CRA",
+        "provision": "Article 104(3), Article 105 and Chapter III"
+      }
+    ],
+    "kind": "route",
+    "timing": "general",
+    "when": "The product with digital elements is classified as an EHR system under the EHDS.",
+    "deadline": "Amendment applies from 26 March 2027. EHDS Article 105 stages identified Chapter III provisions by category from 26 March 2029 or 26 March 2031, with a 26 March 2031 rule for Article 26(2) EHR systems put into service."
+  },
+  {
+    "id": "article-32-6",
+    "title": "Account for SME and start-up circumstances in assessment fees",
+    "summary": "Conformity assessment fee setters consider the interests and needs of microenterprises and SMEs, including start-ups, and reduce fees proportionately.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 32(6)"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "When setting conformity assessment fees."
+  },
+  {
+    "id": "annex-ii-1",
+    "title": "Manufacturer identity and contacts",
+    "summary": "Provide the manufacturer's name, registered trade name or registered trademark, its postal address and email or other digital contact, and its contact website where available.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex II, point 1"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "deadline": "Accompany the product."
+  },
+  {
+    "id": "annex-ii-2",
+    "title": "Vulnerability reporting contact and disclosure policy",
+    "summary": "Identify the single point of contact for sending and receiving product vulnerability information and where users can find the manufacturer's coordinated disclosure policy.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex II, point 2"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "deadline": "Accompany the product."
+  },
+  {
+    "id": "annex-ii-3",
+    "title": "Unique product identification",
+    "summary": "Give the product name, type and any further information needed to identify it uniquely.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex II, point 3"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "deadline": "Accompany the product."
+  },
+  {
+    "id": "annex-ii-4",
+    "title": "Product purpose and security characteristics",
+    "summary": "Describe the intended purpose, manufacturer-provided security environment, essential functions and security properties.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex II, point 4"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "deadline": "Accompany the product."
+  },
+  {
+    "id": "annex-ii-5",
+    "title": "Significant cybersecurity risk circumstances",
+    "summary": "Describe known or foreseeable circumstances that may cause significant cybersecurity risks during intended use or reasonably foreseeable misuse.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex II, point 5"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "deadline": "Accompany the product."
+  },
+  {
+    "id": "annex-ii-6",
+    "title": "Declaration of conformity address",
+    "summary": "Provide the internet address where the EU declaration of conformity can be accessed.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex II, point 6"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Where applicable.",
+    "deadline": "Accompany the product."
+  },
+  {
+    "id": "annex-ii-7",
+    "title": "Security support and end date",
+    "summary": "State the technical security support offered and when vulnerability handling and security update support ends.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex II, point 7"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "deadline": "Accompany the product."
+  },
+  {
+    "id": "annex-ii-8",
+    "title": "Detailed security instructions",
+    "summary": "Give the detailed instructions and information in points (a)–(f) or a link to those instructions.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex II, point 8"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "deadline": "Accompany the product."
+  },
+  {
+    "id": "annex-ii-8-a",
+    "title": "Secure commissioning and use",
+    "summary": "Explain the measures users must take at initial commissioning and through the product's lifetime for secure use.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex II, point 8(a)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-ii-8-b",
+    "title": "Security impact of product changes",
+    "summary": "Explain how changes to the product can affect data security.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex II, point 8(b)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-ii-8-c",
+    "title": "Install security updates",
+    "summary": "Explain how to install security-relevant updates.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex II, point 8(c)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-ii-8-d",
+    "title": "Secure decommissioning",
+    "summary": "Explain how to decommission securely, including secure removal of user data.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex II, point 8(d)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-ii-8-e",
+    "title": "Turn off the default automatic security updates",
+    "summary": "Explain how to turn off the default automatic installation setting required by Annex I Part I point (2)(c).",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex II, point 8(e)"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I, Part I, point (2)(c)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Read with the conditions in Annex I Part I point (2)(c)."
+  },
+  {
+    "id": "annex-ii-8-f",
+    "title": "Integration information",
+    "summary": "Give integrators the information necessary to comply with Annex I security requirements and Annex VII documentation requirements.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex II, point 8(f)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "The product is intended for integration into another product with digital elements."
+  },
+  {
+    "id": "annex-ii-9",
+    "title": "User access to the software bill of materials",
+    "summary": "Tell users where they can access the software bill of materials.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex II, point 9"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "The manufacturer elects to make it available to users.",
+    "deadline": "Accompany the product."
+  },
+  {
+    "id": "annex-iii-class-i-1",
+    "title": "Identity and privileged access management",
+    "summary": "Products providing authentication or authorisation, access control or privileged access management. The category includes software and hardware such as biometric and other access readers.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 1"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 1"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-2",
+    "title": "Standalone and embedded browsers",
+    "summary": "Software whose core functionality lets users access, render and interact with web content and services.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 2"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 2"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-3",
+    "title": "Password managers",
+    "summary": "Products whose core functionality includes local or remote password storage, with related functions such as password generation, sharing or application integration.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 3"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 3"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-4",
+    "title": "Malware search, removal or quarantine software",
+    "summary": "Software that searches for or detects malicious code, removes it or places it in quarantine.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 4"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 4"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-5",
+    "title": "Virtual private network products",
+    "summary": "Products whose core functionality establishes an encrypted logical network tunnel.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 5"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 5"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-6",
+    "title": "Network management systems",
+    "summary": "Products that monitor connected network elements and control their network operation and configuration.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 6"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 6"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-7",
+    "title": "Security information and event management systems",
+    "summary": "Products that collect, analyse and correlate multiple data sources and present actionable security information.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 7"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 7"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-8",
+    "title": "Boot managers",
+    "summary": "Software managing initial system startup, such as hardware initialisation, loading the operating environment or selection of boot options.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 8"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 8"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-9",
+    "title": "Public key infrastructure and certificate issuance",
+    "summary": "Software used in public key infrastructure to manage certificate or associated cryptographic key lifecycles.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 9"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 9"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-10",
+    "title": "Physical and virtual network interfaces",
+    "summary": "Physical or virtual interfaces enabling data exchange between devices or software and networks.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 10"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 10"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-11",
+    "title": "Operating systems",
+    "summary": "Software abstracting underlying hardware and controlling software execution.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 11"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 11"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-12",
+    "title": "Routers, internet modems and switches",
+    "summary": "Routers select paths between networks. Internet modems convert signals for IP communication. Switches forward packets between networked devices and have a management plane.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 12"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 12"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-13",
+    "title": "Microprocessors with security functions",
+    "summary": "Processing integrated circuits using external memory and peripherals that offer security functions protecting other products, networks or services.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 13"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 13"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-14",
+    "title": "Microcontrollers with security functions",
+    "summary": "Processing integrated circuits integrating programmable-use memory and offering security functions protecting other products, networks or services.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 14"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 14"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-15",
+    "title": "ASICs and FPGAs with security functions",
+    "summary": "Custom-designed or field-reprogrammable integrated circuits with security functions protecting other products, networks or services.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 15"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 15"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-16",
+    "title": "General-purpose smart home virtual assistants",
+    "summary": "Internet-connected assistants using natural-language requests to provide services or control connected devices in the home.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 16"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 16"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-17",
+    "title": "Smart home security products",
+    "summary": "Remotely managed products protecting physical security in homes, plus hardware and software providing central control of such products.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 17"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 17"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-18",
+    "title": "Connected toys with social interaction or location tracking",
+    "summary": "Public-internet-connected toys covered by Directive 2009/48/EC that have social communication technology or can track or infer geographic location. Proximity detection alone falls outside the location tracking description.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 18"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 18"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-i-19",
+    "title": "Health-monitoring and children's wearables",
+    "summary": "Body-worn health-monitoring products outside Regulations (EU) 2017/745 and 2017/746, or wearables intended for children. The technical description uses under 14 for the child-wearable branch.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class I, point 19"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class I, point 19"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-ii-1",
+    "title": "Hypervisors and container runtime systems",
+    "summary": "Hypervisors run or manage isolated virtual machines. Runtime systems manage isolated containers on a host operating system.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class II, point 1"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class II, point 1"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-ii-2",
+    "title": "Firewalls and intrusion detection and prevention systems",
+    "summary": "Firewalls control or restrict network traffic. Detection systems identify intrusion activity and prevention systems actively respond.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class II, point 2"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class II, point 2"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-ii-3",
+    "title": "Tamper-resistant microprocessors",
+    "summary": "Class I point 13 microprocessors with tamper evidence, resistance or response, designed for AVA_VAN level 2 or 3.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class II, point 3"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class II, point 3"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iii-class-ii-4",
+    "title": "Tamper-resistant microcontrollers",
+    "summary": "Class I point 14 microcontrollers with tamper evidence, resistance or response, designed for AVA_VAN level 2 or 3.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex III, Class II, point 4"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex I, Class II, point 4"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iv-1",
+    "title": "Hardware devices with security boxes",
+    "summary": "Multi-component hardware for sensitive data or cryptographic operations with a physical envelope that detects, resists or responds to tampering.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex IV, point 1"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex II, point 1"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iv-2",
+    "title": "Smart meter gateways and other advanced security devices",
+    "summary": "The CRA names gateways in smart metering systems under Directive (EU) 2019/944 Article 2(23) and other advanced security devices, including secure cryptoprocessing. The implementing description details smart meter gateways with protected communications, meter or personal data handling, firewalling and device control.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex IV, point 2"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex II, point 2"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-iv-3",
+    "title": "Smartcards or similar devices, including secure elements",
+    "summary": "Secure elements are security-enabled microprocessors or microcontrollers with tamper protection designed for AVA_VAN level 4 or higher. Smartcards and similar devices integrate those elements into a carrier.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex IV, point 3"
+      },
+      {
+        "sourceId": "EU-CRA-CATEGORIES",
+        "provision": "Annex II, point 3"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Compare the core functionality of the whole product with the cited technical description."
+  },
+  {
+    "id": "annex-v-1",
+    "title": "Product identification in the declaration",
+    "summary": "Give the product name, type and any further information needed for unique identification.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex V, point 1"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-v-2",
+    "title": "Name and address in the declaration",
+    "summary": "Give the name and address of the manufacturer or its authorised representative.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex V, point 2"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-v-3",
+    "title": "Sole-responsibility statement",
+    "summary": "State that the declaration is issued under the provider's sole responsibility, as the Annex V model phrases it. Manufacturer responsibility follows Article 28(4).",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex V, point 3"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-v-4",
+    "title": "Traceable object of the declaration",
+    "summary": "Identify the declared product so that it can be traced. A photograph may help where appropriate.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex V, point 4"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-v-5",
+    "title": "Statement of conformity with Union legislation",
+    "summary": "State that the identified object conforms to the relevant Union harmonisation legislation.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex V, point 5"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-v-6",
+    "title": "Conformity references",
+    "summary": "Cite the relevant harmonised standards used, common specifications, or cybersecurity certifications on which the declaration relies.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex V, point 6"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "If used to declare conformity."
+  },
+  {
+    "id": "annex-v-7",
+    "title": "Notified body, procedure and certificate",
+    "summary": "Give the notified body's name and number, describe the procedure it carried out and identify the issued certificate.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex V, point 7"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Where applicable."
+  },
+  {
+    "id": "annex-v-8",
+    "title": "Signature and issue details",
+    "summary": "Identify on whose behalf it is signed. Include place and date of issue and the signer's name, function and signature.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex V, point 8"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-vi-statement",
+    "title": "Simplified conformity statement",
+    "summary": "Name the manufacturer, identify the type of product and state that it complies with Regulation (EU) 2024/2847.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VI, model, first paragraph"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "The manufacturer uses the simplified declaration under Article 13(20).",
+    "deadline": "Accompany the product."
+  },
+  {
+    "id": "annex-vi-full-text-address",
+    "title": "Exact address of the full declaration",
+    "summary": "Provide the exact internet address where the full declaration is available, as also specified in Article 13(20).",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VI, model, second paragraph"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(20)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "The manufacturer uses the simplified declaration under Article 13(20).",
+    "deadline": "Accompany the product."
+  },
+  {
+    "id": "annex-vii-1",
+    "title": "General product description",
+    "summary": "Include the general product description and the items in points 1(a)–(d).",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VII, point 1"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-vii-1-a",
+    "title": "Intended purpose in the technical file",
+    "summary": "Describe the intended purpose.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VII, point 1(a)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-vii-1-b",
+    "title": "Software versions relevant to compliance",
+    "summary": "Identify software versions that affect compliance with the essential cybersecurity requirements.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VII, point 1(b)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-vii-1-c",
+    "title": "Hardware features, marking and layout",
+    "summary": "Include photographs or diagrams showing external features, marking and internal layout.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VII, point 1(c)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Hardware product."
+  },
+  {
+    "id": "annex-vii-1-d",
+    "title": "Copy of user information and instructions",
+    "summary": "Include the Annex II user information and instructions in the technical file.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VII, point 1(d)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-vii-2",
+    "title": "Design, production and vulnerability handling description",
+    "summary": "Describe how the product is designed, developed and produced and how the manufacturer handles vulnerabilities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VII, point 2"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-vii-2-a",
+    "title": "Design and development evidence",
+    "summary": "Include necessary design and development details and, where applicable, diagrams and architecture explaining component relationships and integration into overall processing.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VII, point 2(a)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-vii-2-b",
+    "title": "Vulnerability handling process specifications",
+    "summary": "Include the necessary process information, the software bill of materials, coordinated disclosure policy, evidence of a vulnerability reporting contact and a description of secure update distribution.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VII, point 2(b)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-vii-2-c",
+    "title": "Production and monitoring evidence",
+    "summary": "Include the necessary specifications and information for production, monitoring and validation of those processes.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VII, point 2(c)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-vii-3",
+    "title": "Cybersecurity risk assessment",
+    "summary": "Document the Article 13 risks addressed in design, development, production, delivery and maintenance, including how the Annex I Part I requirements apply. Article 13(4) requires a clear justification where an essential requirement is inapplicable.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VII, point 3"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(2)–(4)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-vii-4",
+    "title": "Support period evidence",
+    "summary": "Record the information used to determine the support period under Article 13(8).",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VII, point 4"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-vii-5",
+    "title": "Standards, certification and alternative solutions",
+    "summary": "List applied OJ-cited harmonised standards, Article 27 common specifications or qualifying European cybersecurity certification schemes referred to in Article 27(8). Identify the parts actually applied. For requirements without such application, describe the solutions meeting Annex I Parts I and II and list other relevant technical specifications applied.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VII, point 5"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 27(1), (5) and (8)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-vii-6",
+    "title": "Product and vulnerability handling test reports",
+    "summary": "Include reports of tests verifying product and vulnerability handling conformity against the applicable requirements of Annex I Parts I and II.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VII, point 6"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-vii-7",
+    "title": "Copy of the EU declaration in the technical file",
+    "summary": "Include a copy of the EU declaration of conformity.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VII, point 7"
+      }
+    ],
+    "kind": "document",
+    "timing": "general"
+  },
+  {
+    "id": "annex-vii-8",
+    "title": "Provide the software bill of materials upon qualifying request",
+    "summary": "Make the SBOM available to the market surveillance authority further to a reasoned request. Point 2(b) separately requires SBOM content within the vulnerability handling documentation.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VII, point 8"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Where applicable and necessary for the authority to check Annex I compliance.",
+    "deadline": "Upon the authority's reasoned request."
+  },
+  {
+    "id": "annex-viii-module-a-1",
+    "title": "Module A scope and responsibility",
+    "summary": "Through points 2–4 the manufacturer ensures and declares on its sole responsibility that the product meets Annex I Part I and the manufacturer meets Part II.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part I, point 1"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module A is the applicable assessment route."
+  },
+  {
+    "id": "annex-viii-module-a-2",
+    "title": "Draw up the Module A technical documentation",
+    "summary": "Draw up the documentation described in Annex VII.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part I, point 2"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module A applies.",
+    "deadline": "See Article 31(2)."
+  },
+  {
+    "id": "annex-viii-module-a-3",
+    "title": "Ensure compliance through internal controls",
+    "summary": "Take the measures necessary for design, development, production and vulnerability handling processes and their monitoring to ensure the product's and the manufacturer's processes' conformity with Parts I and II of Annex I.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part I, point 3"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module A applies."
+  },
+  {
+    "id": "annex-viii-module-a-4-1",
+    "title": "Mark each conforming Module A product",
+    "summary": "Affix CE marking to each individual product satisfying the applicable requirements of the Regulation.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part I, point 4.1"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module A applies.",
+    "deadline": "See Article 30(3)."
+  },
+  {
+    "id": "annex-viii-module-a-4-2-declare",
+    "title": "Draw up the written Module A declaration",
+    "summary": "Issue a written Article 28 EU declaration for each product with digital elements and identify the product in it.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part I, point 4.2, first and second sentences"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module A applies."
+  },
+  {
+    "id": "annex-viii-module-a-4-2-retain",
+    "title": "Retain Module A declaration and technical documentation",
+    "summary": "Keep the declaration and technical documentation available to national authorities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part I, point 4.2, first sentence"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module A applies.",
+    "deadline": "For 10 years after placement on the market or the support period, whichever is longer."
+  },
+  {
+    "id": "annex-viii-module-a-4-2-provide",
+    "title": "Make the Module A declaration available to authorities",
+    "summary": "Make a copy of the EU declaration available to the relevant authorities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part I, point 4.2, final paragraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module A applies and a relevant authority requests a copy.",
+    "deadline": "Upon request."
+  },
+  {
+    "id": "annex-viii-module-a-5",
+    "title": "Module A delegated authorised representative tasks",
+    "summary": "An authorised representative can fulfil the manufacturer's point 4 obligations on the manufacturer's behalf and under its responsibility if the mandate specifies those obligations.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part I, point 5"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module A applies and the manufacturer gives the stated mandate."
+  },
+  {
+    "id": "annex-viii-module-b-1",
+    "title": "Module B examination and attestation",
+    "summary": "The notified body examines technical design, development and manufacturer vulnerability handling. It attests that the product meets Annex I Part I and the manufacturer meets Part II.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 1"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module B is used as the examination stage of B followed by C."
+  },
+  {
+    "id": "annex-viii-module-b-2",
+    "title": "Combine design and production-type examination",
+    "summary": "The notified body assesses technical design and development using documentation and supporting evidence under point 3, plus specimens of one or more critical product parts.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 2"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module B applies."
+  },
+  {
+    "id": "annex-viii-module-b-3",
+    "title": "Apply to a single notified body",
+    "summary": "The manufacturer applies to one notified body of its choosing.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 3, introductory paragraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module B applies.",
+    "deadline": "Before examination."
+  },
+  {
+    "id": "annex-viii-module-b-3-1",
+    "title": "Applicant details for Module B",
+    "summary": "Provide the manufacturer's name and address and, when its authorised representative applies, the representative's name and address.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 3.1"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module B applies.",
+    "deadline": "With the application."
+  },
+  {
+    "id": "annex-viii-module-b-3-2",
+    "title": "Statement of a single Module B application",
+    "summary": "Provide a written statement that the same application was not lodged with any other notified body.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 3.2"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module B applies.",
+    "deadline": "With the application."
+  },
+  {
+    "id": "annex-viii-module-b-3-3",
+    "title": "Module B technical documentation",
+    "summary": "Supply technical documentation that supports the assessment of Annex I Parts I and II, identifies applicable requirements and includes adequate risk analysis and assessment. Cover design, manufacture and operation as relevant and include the applicable Annex VII items.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 3.3"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module B applies.",
+    "deadline": "With the application."
+  },
+  {
+    "id": "annex-viii-module-b-3-4",
+    "title": "Module B supporting evidence",
+    "summary": "Provide evidence that the design, development and vulnerability handling are adequate. Identify documents relied on, especially when relevant harmonised standards or technical specifications were partly applied or unused. Include necessary results from an appropriate in-house laboratory or a laboratory acting on the manufacturer's behalf and responsibility.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 3.4"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module B applies.",
+    "deadline": "With the application."
+  },
+  {
+    "id": "annex-viii-module-b-4-1",
+    "title": "Notified body examination of the file",
+    "summary": "The body examines technical documentation and evidence for the adequacy of design and development against Annex I Part I and vulnerability handling against Part II.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 4.1"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module B applies."
+  },
+  {
+    "id": "annex-viii-module-b-4-2",
+    "title": "Notified body specimen verification",
+    "summary": "The body verifies that specimens match the technical documentation and identifies which elements were designed and developed with or without the relevant harmonised standards or technical specifications.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 4.2"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module B applies."
+  },
+  {
+    "id": "annex-viii-module-b-4-3",
+    "title": "Notified body tests applied standard solutions",
+    "summary": "The body performs or commissions examinations and tests to check that the manufacturer correctly applied the solutions it selected in relevant harmonised standards or technical specifications.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 4.3"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Such solutions were applied."
+  },
+  {
+    "id": "annex-viii-module-b-4-4",
+    "title": "Notified body tests alternative solutions",
+    "summary": "The body performs or commissions examinations and tests to check that the manufacturer's other solutions satisfy the corresponding Annex I requirements.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 4.4"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Relevant harmonised standard or technical specification solutions were not applied."
+  },
+  {
+    "id": "annex-viii-module-b-4-5",
+    "title": "Examination and test location",
+    "summary": "The notified body agrees with the manufacturer on the examination and test location.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 4.5"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module B applies."
+  },
+  {
+    "id": "annex-viii-module-b-5",
+    "title": "Module B evaluation report and release",
+    "summary": "The notified body reports its point 4 activities and their results. Subject to its duties to notifying authorities, it releases any part of the report only with the manufacturer's agreement.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 5"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module B applies."
+  },
+  {
+    "id": "annex-viii-module-b-6-issue",
+    "title": "Issue an EU-type examination certificate",
+    "summary": "The body issues the certificate upon conformity of the type and vulnerability handling processes with Annex I. It includes the manufacturer's name and address, examination conclusions, any validity conditions and identifying data for the approved type and processes. The certificate and any annexes must enable assessment of later product conformity to the examined type and processes and in-service control.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 6, first to third paragraphs"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "The examined type and vulnerability handling processes satisfy Annex I."
+  },
+  {
+    "id": "annex-viii-module-b-6-refusal",
+    "title": "Refuse a nonconforming EU-type examination application",
+    "summary": "The body refuses certification and informs the applicant with detailed reasons.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 6, final paragraph"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "The type or vulnerability handling processes do not satisfy applicable Annex I requirements."
+  },
+  {
+    "id": "annex-viii-module-b-7-notified-body",
+    "title": "Reassess the Module B state of the art",
+    "summary": "The body tracks generally accepted developments that could make the approved type or processes nonconforming, decides whether further investigation is required and informs the manufacturer when it is.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 7, first paragraph"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module B certification has been granted."
+  },
+  {
+    "id": "annex-viii-module-b-7-manufacturer",
+    "title": "Notify Module B changes and obtain approval",
+    "summary": "Inform the notified body holding the certificate's technical documentation of modifications to the approved type or vulnerability handling processes that could affect Annex I conformity or certificate validity. Obtain additional approval as an addition to the original certificate.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 7, second paragraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Such modifications are made or contemplated.",
+    "deadline": "Additional approval is required for such modifications."
+  },
+  {
+    "id": "annex-viii-module-b-8",
+    "title": "Periodic Module B vulnerability handling audits",
+    "summary": "The notified body periodically audits whether the manufacturer adequately implements Annex I Part II vulnerability handling processes.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 8"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module B applies.",
+    "deadline": "Periodically."
+  },
+  {
+    "id": "annex-viii-module-b-9-notifying-authorities",
+    "title": "Notify Module B certificate status to notifying authorities",
+    "summary": "The notified body informs its notifying authorities of issuance and withdrawal of certificates and additions. It supplies lists of refusals, suspensions and restrictions periodically or on request.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 9, first paragraph"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module B applies.",
+    "deadline": "Periodically or on request for the specified lists."
+  },
+  {
+    "id": "annex-viii-module-b-9-other-bodies",
+    "title": "Notify certificate status to other notified bodies",
+    "summary": "The body informs other notified bodies of certificate and addition refusals, withdrawals, suspensions or restrictions. It informs them about issuance on request.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 9, second paragraph"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module B applies.",
+    "deadline": "On request for issuance information."
+  },
+  {
+    "id": "annex-viii-module-b-9-access",
+    "title": "Authority and notified body access to Module B records",
+    "summary": "The Commission, Member States and other notified bodies may obtain certificates and additions. The Commission and Member States may also obtain the technical documentation and examination results.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 9, third paragraph"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module B applies and the eligible actor requests the records.",
+    "deadline": "On request."
+  },
+  {
+    "id": "annex-viii-module-b-9-retention",
+    "title": "Notified body retention of Module B records",
+    "summary": "The notified body keeps the certificate, annexes and additions, plus the technical file and manufacturer-submitted documentation.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 9, fourth paragraph"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "A Module B certificate was issued.",
+    "deadline": "Until the certificate expires."
+  },
+  {
+    "id": "annex-viii-module-b-10",
+    "title": "Manufacturer retention of Module B records",
+    "summary": "Keep the certificate with annexes and additions, plus the technical documentation, at the disposal of national authorities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 10"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module B applies.",
+    "deadline": "For 10 years after placement on the market or the support period, whichever is longer."
+  },
+  {
+    "id": "annex-viii-module-b-11",
+    "title": "Module B delegated authorised representative tasks",
+    "summary": "The manufacturer's authorised representative may lodge the point 3 application and fulfil the manufacturer's obligations in points 7 and 10 if these tasks are included in its mandate.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part II, point 11"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module B applies and the mandate specifies those tasks."
+  },
+  {
+    "id": "annex-viii-module-c-1",
+    "title": "Module C confirmation of conformity to type",
+    "summary": "Under points 2 and 3 the manufacturer ensures and declares that products conform to the certified type and Annex I Part I and the manufacturer meets Part II.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part III, point 1"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module C follows Module B."
+  },
+  {
+    "id": "annex-viii-module-c-2",
+    "title": "Ensure production conforms to the Module B type",
+    "summary": "Take the necessary production and monitoring measures so manufactured products match the approved certificate type and Annex I Part I and the manufacturer meets Part II.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part III, point 2"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module C applies.",
+    "deadline": "During production and its monitoring."
+  },
+  {
+    "id": "annex-viii-module-c-3-1",
+    "title": "Mark each product conforming to the Module B type",
+    "summary": "Affix CE marking to each individual product matching the certified type and satisfying applicable CRA requirements.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part III, point 3.1"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module C applies.",
+    "deadline": "See Article 30(3)."
+  },
+  {
+    "id": "annex-viii-module-c-3-2-declare",
+    "title": "Draw up the written Module C declaration",
+    "summary": "Draw up a written declaration identifying the product model.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part III, point 3.2, first and second sentences"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module C applies."
+  },
+  {
+    "id": "annex-viii-module-c-3-2-retain",
+    "title": "Retain the Module C declaration",
+    "summary": "Keep the declaration available to national authorities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part III, point 3.2, first sentence"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module C applies.",
+    "deadline": "For 10 years after placement on the market or the support period, whichever is longer."
+  },
+  {
+    "id": "annex-viii-module-c-3-2-provide",
+    "title": "Make the Module C declaration available to authorities",
+    "summary": "Make a copy of the declaration available to the relevant authorities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part III, point 3.2, final sentence"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module C applies and a relevant authority requests a copy.",
+    "deadline": "Upon request."
+  },
+  {
+    "id": "annex-viii-module-c-4",
+    "title": "Module C delegated authorised representative tasks",
+    "summary": "An authorised representative can fulfil the manufacturer's point 3 obligations on its behalf and under its responsibility if the mandate specifies the obligations.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part III, point 4"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module C applies and the manufacturer gives the stated mandate."
+  },
+  {
+    "id": "annex-viii-module-h-1",
+    "title": "Module H scope and manufacturer responsibility",
+    "summary": "Through points 2 and 5, the manufacturer ensures and declares on its sole responsibility that the products or product categories meet Annex I Part I and its vulnerability handling meets Part II.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 1"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module H is the applicable assessment route."
+  },
+  {
+    "id": "annex-viii-module-h-2",
+    "title": "Operate and maintain an approved quality system",
+    "summary": "Operate the approved quality system for design, development, final product inspection and testing, and vulnerability handling. Keep it effective and submit to notified body surveillance under point 4.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 2"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module H applies.",
+    "deadline": "Throughout the support period."
+  },
+  {
+    "id": "annex-viii-module-h-3-1",
+    "title": "Apply for quality system assessment",
+    "summary": "Apply for quality system assessment for the relevant products with a notified body chosen by the manufacturer.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.1, introductory subparagraphs"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module H applies.",
+    "deadline": "Before assessment."
+  },
+  {
+    "id": "annex-viii-module-h-3-1-a",
+    "title": "Applicant details for Module H",
+    "summary": "Include the manufacturer's name and address and, if its authorised representative applies, the latter's name and address.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.1(a)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H applies.",
+    "deadline": "With the application."
+  },
+  {
+    "id": "annex-viii-module-h-3-1-b",
+    "title": "Model technical documentation for Module H",
+    "summary": "Include technical documentation for one model of each product category intended for manufacture or development. Include at least the applicable Annex VII items.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.1(b)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H applies.",
+    "deadline": "With the application."
+  },
+  {
+    "id": "annex-viii-module-h-3-1-c",
+    "title": "Quality system documentation",
+    "summary": "Include the quality system documentation in the application.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.1(c)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H applies.",
+    "deadline": "With the application."
+  },
+  {
+    "id": "annex-viii-module-h-3-1-d",
+    "title": "Statement of a single Module H application",
+    "summary": "Include a written statement that the same application was not lodged with any other notified body.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.1(d)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H applies.",
+    "deadline": "With the application."
+  },
+  {
+    "id": "annex-viii-module-h-3-2-system",
+    "title": "Ensure Annex I conformity through the quality system",
+    "summary": "The quality system ensures product compliance with Annex I Part I and vulnerability handling compliance with Part II.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.2, first paragraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module H applies."
+  },
+  {
+    "id": "annex-viii-module-h-3-2-writing",
+    "title": "Document the quality system consistently",
+    "summary": "Record adopted system elements and requirements in organised written policies, procedures and instructions that support consistent interpretation of quality programmes, plans, manuals and records.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.2, second paragraph"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H applies."
+  },
+  {
+    "id": "annex-viii-module-h-3-2-a",
+    "title": "Quality objectives and responsibilities",
+    "summary": "Describe objectives, organisation, management roles and powers for design, development, product quality and vulnerability handling.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.2(a)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H applies."
+  },
+  {
+    "id": "annex-viii-module-h-3-2-b",
+    "title": "Product design and development specifications",
+    "summary": "Describe technical design and development specifications and standards. Where relevant harmonised standards or technical specifications are partly applied or unused, explain how the system meets applicable Annex I Part I requirements.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.2(b)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H applies."
+  },
+  {
+    "id": "annex-viii-module-h-3-2-c",
+    "title": "Vulnerability handling procedure specifications",
+    "summary": "Describe procedural specifications and standards. Where relevant harmonised standards or technical specifications are partly applied or unused, explain how the system meets applicable Annex I Part II requirements.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.2(c)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H applies."
+  },
+  {
+    "id": "annex-viii-module-h-3-2-d",
+    "title": "Design and development controls and verification",
+    "summary": "Describe the control and verification techniques, processes and systematic actions used in design and development for the covered category.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.2(d)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H applies."
+  },
+  {
+    "id": "annex-viii-module-h-3-2-e",
+    "title": "Production quality control and assurance",
+    "summary": "Describe production, quality control and quality assurance techniques, processes and systematic actions.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.2(e)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H applies."
+  },
+  {
+    "id": "annex-viii-module-h-3-2-f",
+    "title": "Examination and test schedule",
+    "summary": "Describe examinations and tests before, during and after production, including their frequency.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.2(f)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H applies."
+  },
+  {
+    "id": "annex-viii-module-h-3-2-g",
+    "title": "Quality records",
+    "summary": "Describe quality records such as inspections, test and calibration data and personnel qualification reports.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.2(g)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H applies."
+  },
+  {
+    "id": "annex-viii-module-h-3-2-h",
+    "title": "Quality monitoring",
+    "summary": "Describe how to monitor achievement of the required design and product quality and whether the quality system is operating effectively.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.2(h)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H applies."
+  },
+  {
+    "id": "annex-viii-module-h-3-3",
+    "title": "Notified body quality system assessment and decision",
+    "summary": "The body assesses point 3.2 and presumes conformity for elements meeting corresponding national standard provisions implementing the relevant harmonised standard or technical specification. In addition to the audit team's quality management systems experience, at least one member has assessor experience in the relevant product field and technology. The team knows applicable CRA requirements. The team visits premises where they exist and reviews point 3.1(b) documentation for the manufacturer's ability to identify requirements and perform examinations. The body provides its audit conclusions and reasoned decision to the manufacturer or representative.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.3"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module H applies."
+  },
+  {
+    "id": "annex-viii-module-h-3-4",
+    "title": "Follow and maintain the approved quality system",
+    "summary": "Undertake to meet the approved system's obligations and maintain its adequacy and effectiveness.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.4"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "The quality system is approved.",
+    "deadline": "Ongoing while operating the approved system."
+  },
+  {
+    "id": "annex-viii-module-h-3-5-manufacturer",
+    "title": "Inform the Module H notified body of intended changes",
+    "summary": "Keep the body that approved the quality system informed of any intended change.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.5, first paragraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A change is intended for the approved system.",
+    "deadline": "Before the change as reflected by the intent trigger."
+  },
+  {
+    "id": "annex-viii-module-h-3-5-notified-body",
+    "title": "Evaluate and decide on Module H quality system changes",
+    "summary": "The body assesses proposed changes, decides whether point 3.2 will still be met or a reassessment is needed, and sends the manufacturer its examination conclusions and reasoned decision.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 3.5, second and third paragraphs"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "The quality system change is proposed."
+  },
+  {
+    "id": "annex-viii-module-h-4-1",
+    "title": "Purpose of Module H surveillance",
+    "summary": "Notified body surveillance checks that the manufacturer fulfils the approved quality system obligations.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 4.1"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module H applies."
+  },
+  {
+    "id": "annex-viii-module-h-4-2",
+    "title": "Provide notified body access and information",
+    "summary": "For assessment, allow the body access to design, development, production, inspection, testing and storage sites and give it all necessary information.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 4.2, introductory subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module H surveillance.",
+    "deadline": "For assessment."
+  },
+  {
+    "id": "annex-viii-module-h-4-2-a",
+    "title": "Surveillance access to quality system documentation",
+    "summary": "Provide the quality system documentation to the notified body.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 4.2(a)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H surveillance.",
+    "deadline": "For assessment."
+  },
+  {
+    "id": "annex-viii-module-h-4-2-b",
+    "title": "Surveillance access to design quality records",
+    "summary": "Provide design quality records such as analysis, calculation and test results.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 4.2(b)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H surveillance.",
+    "deadline": "For assessment."
+  },
+  {
+    "id": "annex-viii-module-h-4-2-c",
+    "title": "Surveillance access to manufacturing quality records",
+    "summary": "Provide manufacturing quality records such as inspection reports, test and calibration data and personnel qualification reports.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 4.2(c)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Module H surveillance.",
+    "deadline": "For assessment."
+  },
+  {
+    "id": "annex-viii-module-h-4-3",
+    "title": "Module H audits and audit reports",
+    "summary": "The body audits whether the manufacturer maintains and uses the quality system and gives the manufacturer an audit report.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 4.3"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module H surveillance.",
+    "deadline": "Periodically."
+  },
+  {
+    "id": "annex-viii-module-h-5-1",
+    "title": "Mark each conforming Module H product",
+    "summary": "Affix CE marking and, under the notified body's responsibility, its identification number to each product satisfying Annex I Part I.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 5.1"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module H applies.",
+    "deadline": "See Article 30(3)–(4)."
+  },
+  {
+    "id": "annex-viii-module-h-5-2-declare",
+    "title": "Draw up the written Module H declaration",
+    "summary": "Draw up a written declaration for each product model and identify it in the declaration.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 5.2, first and second sentences"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module H applies."
+  },
+  {
+    "id": "annex-viii-module-h-5-2-retain",
+    "title": "Retain the Module H declaration",
+    "summary": "Keep the declaration available to national authorities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 5.2, first sentence"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module H applies.",
+    "deadline": "For 10 years after placement on the market or the support period, whichever is longer."
+  },
+  {
+    "id": "annex-viii-module-h-5-2-provide",
+    "title": "Make the Module H declaration available to authorities",
+    "summary": "Make a copy of the declaration available to the relevant authorities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 5.2, final paragraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module H applies and a relevant authority requests a copy.",
+    "deadline": "Upon request."
+  },
+  {
+    "id": "annex-viii-module-h-6-a",
+    "title": "Retain Module H technical documentation",
+    "summary": "Keep the technical documentation under point 3.1 at the disposal of national authorities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 6(a)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module H applies.",
+    "deadline": "At least 10 years after placement on the market or for the support period, whichever is longer."
+  },
+  {
+    "id": "annex-viii-module-h-6-b",
+    "title": "Retain Module H quality system documentation",
+    "summary": "Keep the quality system documentation under point 3.1 at the disposal of national authorities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 6(b)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module H applies.",
+    "deadline": "At least 10 years after placement on the market or for the support period, whichever is longer."
+  },
+  {
+    "id": "annex-viii-module-h-6-c",
+    "title": "Retain approved Module H quality system changes",
+    "summary": "Keep the approved change under point 3.5 at the disposal of national authorities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 6(c)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module H applies and a quality system change was approved.",
+    "deadline": "At least 10 years after placement on the market or for the support period, whichever is longer."
+  },
+  {
+    "id": "annex-viii-module-h-6-d",
+    "title": "Retain Module H notified body decisions and reports",
+    "summary": "Keep the notified body decisions and reports under points 3.5 and 4.3 at the disposal of national authorities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 6(d)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Module H applies.",
+    "deadline": "At least 10 years after placement on the market or for the support period, whichever is longer."
+  },
+  {
+    "id": "annex-viii-module-h-7-notifying-authorities",
+    "title": "Module H reporting to notifying authorities",
+    "summary": "The body reports issued and withdrawn quality system approvals to its notifying authorities and supplies the list of approvals refused, suspended or otherwise restricted.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 7, first paragraph"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module H applies.",
+    "deadline": "Periodically or on request for the list."
+  },
+  {
+    "id": "annex-viii-module-h-7-other-bodies",
+    "title": "Module H reporting to other notified bodies",
+    "summary": "The body informs other notified bodies of refused, suspended and withdrawn approvals and gives information about issued approvals on request.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 7, second paragraph"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module H applies.",
+    "deadline": "On request for issued approvals."
+  },
+  {
+    "id": "annex-viii-module-h-8",
+    "title": "Module H delegated authorised representative tasks",
+    "summary": "An authorised representative may fulfil the manufacturer's duties in points 3.1, 3.5, 5 and 6 on its behalf and under its responsibility if the mandate includes the relevant obligations.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex VIII, Part IV, point 8"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Module H applies and the manufacturer gives the stated mandate."
+  }
+]

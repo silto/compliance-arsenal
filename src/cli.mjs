@@ -1,4 +1,5 @@
 import { parseArgs } from 'node:util';
+import { loadCatalogue } from './catalogue.mjs';
 import { checkCase } from './check.mjs';
 import { initializeProject } from './initialization.mjs';
 import { renderReport } from './report.mjs';
@@ -8,6 +9,7 @@ const usage = [
   'Usage: node src/cli.mjs <check|report> --profile <file> --case <file>',
   '       node src/cli.mjs init --repo <repo-root> [--apply] [--adopt-guide]',
   '         [--case-storage <local|external>] [--case-destination <reference>] [--case-connector <name>]',
+  '       node src/cli.mjs catalogue [--section <id>] [--assessment <file>]',
 ].join('\n');
 const [command, ...args] = process.argv.slice(2);
 
@@ -33,6 +35,17 @@ function main() {
     process.stdout.write(JSON.stringify(initializeProject(values), null, 2) + '\n');
     return;
   }
+  if (command === 'catalogue') {
+    const { values, tokens } = parseArgs({
+      args,
+      options: { section: { type: 'string' }, assessment: { type: 'string' } },
+      tokens: true,
+    });
+    if (tokens.length !== Object.keys(values).length) throw new Error(usage);
+    const catalogue = loadCatalogue({ section: values.section, assessmentFile: values.assessment });
+    process.stdout.write(JSON.stringify(catalogue, null, 2) + '\n');
+    return;
+  }
   if (command !== 'check' && command !== 'report') throw new Error(usage);
   const { values, tokens } = parseArgs({
     args,
@@ -50,6 +63,7 @@ function main() {
 try {
   main();
 } catch (error) {
-  process.stderr.write(`CRA reporting: ${error.message}\n`);
+  const label = command === 'catalogue' ? 'CRA catalogue' : 'CRA reporting';
+  process.stderr.write(`${label}: ${error.message}\n`);
   process.exitCode = 1;
 }
