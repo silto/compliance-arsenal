@@ -4,15 +4,26 @@ Local tools and guidance for developers working through the EU Cyber Resilience 
 
 ## Start with what you need
 
+- **I’m new to the Cyber Resilience Act.** Start by describing your app and who uses it. Follow the steps from deciding what applies to gathering evidence you can review. [Start preparing](docs/CRA-GETTING-STARTED.md#prepare-for-cra).
+- **I’ve already started.** Open your saved assessment or case and find the next decision or check. [Resume your work](docs/CRA-GETTING-STARTED.md#resume-your-work).
 - **A customer reported a possible security problem.** Start by recording what they saw and when, then contact the person who handles security for the product. [Follow the incident guide](docs/CRA-REPORTING.md#what-brings-you-here).
 - **Someone asked us to delete their data.** Confirm who handles the request and what data is in scope. Use the same recipe to check that a restore keeps prior erasures in effect. [Follow the data erasure recipe](docs/DATA-ERASURE.md).
 - **I want to find out what applies to my app.** Start with what the app does, who offers it and how customers get it. [Review the rules that may apply](docs/CRA-CATALOGUE.md).
+- **I want to know what could go wrong for my users.** Pick something users depend on, describe what could happen to it, and check what protects it. [Work through one risk](docs/CRA-RISK.md).
 - **I want to know what software reached users.** Check which build is available, which versions users still run, and what went into those builds. [Collect release evidence](docs/CRA-RELEASE-EVIDENCE.md).
 - **I want people to be able to report a security flaw.** Set up a contact and decide how to check reports, get fixes to users, and communicate with the reporter. [Set up vulnerability handling](docs/CRA-VULNERABILITY-HANDLING.md).
 - **I want to prepare or practice.** Learn who handles reports, what information to collect, and how to rehearse with a fictional incident. [Start with the reporting guide](docs/CRA-REPORTING.md#get-ready).
 - **I want the agent in my project to recognize an incident during debugging.** Preview the project setup and choose where incident records should go. [Set up the product repository](docs/CRA-REPORTING.md#initialize-a-product-repository).
 
-If you’re working with an agent, describe what happened or what you want to get done in your own words. For example, “A customer says their data changed without them doing anything. What should I do first?” The end-to-end walkthrough for preparing a product for CRA conformity is under development.
+## Use the guides with or without an agent
+
+You can follow the guides above directly. If you work with an agent, make this toolkit checkout available in the environment where the agent works and open your product repository. You can start by saying “I’m new to Compliance Arsenal. What can I do with it?” When you’re ready to set up the project, the [reporting initializer](docs/CRA-REPORTING.md#initialize-a-product-repository) previews the setup and asks where to keep private incident records before it applies changes.
+
+The agent starts with a [plain-language menu](docs/CRA-GETTING-STARTED.md#choose-what-you-want-to-do) and shows a checklist for the process you choose. It updates that checklist after each step so you can see what’s done and what comes next.
+
+The setup adds short notes to the product’s repository instructions. They point the agent to the shared incident workflow during ordinary debugging and to the preparation guide for general CRA questions. Open a new agent session after setup and try it with a fictional issue such as “A customer says their data changed without them doing anything. What should I do first?” If your agent works on another machine, make the reviewed toolkit checkout available there too. [Setup on another machine](docs/CRA-REPORTING.md#set-up-another-machine).
+
+The preparation guide takes you through the evidence to gather for a first review. Document assembly is under development.
 
 ## Look up a rule or source
 

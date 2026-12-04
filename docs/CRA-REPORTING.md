@@ -64,6 +64,8 @@ The Markdown draft is your private case snapshot. Review its evidence, wording a
 
 Ask the agent to stay with the case. It should carry out permitted read-only investigation, explain the most urgent next step, and guide the authorized person one screen at a time when filing is due. After each submission, give the agent the stage, actual submission time and a private reference to its confirmation. It can update the case, regenerate the draft, and show the next investigation, user communication or reporting action.
 
+Use the [shared progress checklist](CRA-GETTING-STARTED.md#show-progress-as-you-go) to show what is done and what comes next at case intake and after each step. Keep reporting steps conditional while the evidence is being assessed. Track a reviewed draft and an actual submission as separate steps.
+
 Inform affected users promptly and consider all users where appropriate. Use language and channels they can access during the incident and offer actions tied to observed risks. Record what you communicated and when. [CRA Article 14(8)](https://eur-lex.europa.eu/eli/reg/2024/2847/2024-11-20/eng)
 
 ## Run a local example
@@ -95,7 +97,9 @@ node "$TOOLKIT_DIR/src/cli.mjs" init --repo "$PRODUCT_REPO"
 
 Review the listed changes, reused files and any conflicts. A fresh preview asks where incident notes, drafts and submission confirmations belong. Choose private case storage, preview with the selected options and add `--apply` to the same command when the plan matches the intended setup.
 
-The initializer adds a marked reference to the shared incident workflow in the root `AGENTS.md`, or in an existing non-empty `AGENTS.override.md` where Codex reads that file first. It creates a short project guide in `docs/CRA-REPORTING.md`, with a scoped ignore file and an ignored `compliance/cra/toolkit-path` containing the toolkit checkout’s absolute path.
+The initializer adds a marked route to the shared incident workflow and the [first-time preparation guide](CRA-GETTING-STARTED.md) in the root `AGENTS.md`, or in an existing non-empty `AGENTS.override.md` where Codex reads that file first. It creates a short project guide in `docs/CRA-REPORTING.md`, with a scoped ignore file and an ignored `compliance/cra/toolkit-path` containing the toolkit checkout’s absolute path.
+
+If the initializer previously set up the incident route, preview again from the reviewed toolkit checkout. The preview shows the added preparation guidance as an update to the marked instructions. For an adopted custom guide, use its existing route to locate the toolkit and add the preparation reference to your project's instructions when reviewing them.
 
 The starter profile is `compliance/cra/reporting-profile.template.json`. Copy it to `compliance/cra/reporting-profile.json` and replace the null required fields with verified facts. Treat the empty release list as a prompt to add identifiers you can verify. Leave unknown facts in preparation notes until confirmed. The reporting commands accept a completed profile, and the initializer reuses an existing schema-valid profile. Use roles in the shared project configuration and keep private contact details where your company manages access.
 

@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 const toolkit = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
 const cli = join(toolkit, 'src', 'cli.mjs');
 const guide = 'docs/CRA-REPORTING.md';
+const preparationGuide = 'docs/CRA-GETTING-STARTED.md';
 const profile = 'compliance/cra/reporting-profile.json';
 const template = 'compliance/cra/reporting-profile.template.json';
 const ignoreRules = 'compliance/cra/.gitignore';
@@ -173,6 +174,8 @@ test('local storage initialization previews without writing, applies once, and r
   assert.equal(agents.split(startMarker).length, 2);
   assert.equal(agents.split(endMarker).length, 2);
   assert.match(agents, /docs\/CRA-REPORTING\.md/);
+  assert.ok(agents.includes(preparationGuide));
+  assert.ok(existsSync(join(read(repo, toolkitPath).trimEnd(), preparationGuide)));
   assert.match(read(repo, guide), /CRA_TOOLKIT_DIR/);
   assert.match(read(repo, guide), /compliance\/cra\/toolkit-path/);
   assert.equal(read(repo, toolkitPath), toolkit + '\n');
@@ -357,6 +360,45 @@ test('setup keeps existing rules and verifies effective ignores when local rules
   assert.ok(read(repo, ignoreRules).startsWith(existingIgnore));
   assertIgnored(repo, `${cases}/illustration.json`);
   assertIgnored(repo, toolkitPath);
+  assert.deepEqual(succeeds(repo, '--apply').changes, []);
+});
+
+test('rerunning older managed setup adds the preparation route to the active instructions only', (t) => {
+  const { repo } = testRepo(t);
+  const activeInstructions = 'AGENTS.override.md';
+  write(repo, activeInstructions, '# Private instructions\r\n');
+  succeeds(repo, '--apply', ...localStorage);
+
+  const beforeBlock = [
+    '# Private instructions',
+    '',
+    startMarker,
+    'Use the [incident guide](docs/CRA-REPORTING.md) to review concerns.',
+    'Keep this project-specific escalation note.',
+    '',
+  ].join('\r\n');
+  const afterBlock = `${endMarker}\r\n\r\nKeep this unrelated paragraph.`;
+  write(repo, activeInstructions, beforeBlock + afterBlock);
+  const before = snapshot(repo);
+
+  const preview = succeeds(repo);
+  assert.deepEqual(
+    preview.changes.map(({ path, action }) => ({ path, action })),
+    [{ path: activeInstructions, action: 'update' }],
+  );
+  assert.deepEqual(snapshot(repo), before);
+
+  const applied = succeeds(repo, '--apply');
+  assert.deepEqual(applied.changes, preview.changes);
+  const after = snapshot(repo);
+  const instructions = read(repo, activeInstructions);
+  assert.ok(instructions.startsWith(beforeBlock));
+  assert.ok(instructions.endsWith(afterBlock));
+  assert.ok(instructions.includes(preparationGuide));
+  assert.equal(instructions.replaceAll('\r\n', '').includes('\n'), false);
+  before.delete(activeInstructions);
+  after.delete(activeInstructions);
+  assert.deepEqual(after, before);
   assert.deepEqual(succeeds(repo, '--apply').changes, []);
 });
 

@@ -36,7 +36,21 @@ node src/cli.mjs release-check --record examples/cra-release/record.json
 
 In the fictional example, the build and inventory files match their fingerprints. No source revision has been established and the store confirmation is pending. A real build record can reach this stage before upload. Save the check with the other evidence, then add the source or distribution information when you have it and rerun the check. If a fingerprint differs, find the original file for that build before updating the record.
 
+A `passed` result confirms the checks listed for the supplied evidence. Read the source and distribution statuses separately to see what still needs proof before the release owner reviews the candidate as a whole.
+
 When checking your own build, put your [record](../examples/cra-release/record.json) and the evidence files in one approved private folder. Use file paths relative to that folder. After distribution, record the app ID, version and build from the store or provider receipt so the tool can compare them with the build record. The tool checks the files' fingerprints and compares the identities you entered. Review the original store or provider record to establish what customers received. [Build record fields](../schemas/release-record.json).
+
+### Make your build collect this evidence
+
+Ask your agent, “Can you make our build save the evidence we need for each release?” A collector is a small script or build step that takes records your project already produces and saves them in the format the toolkit checks.
+
+1. **Start from the real build.** Read the product's build scripts, CI and release instructions. Find which command or service creates the artifact, how the product and version are selected, and when the team can verify what was distributed. Ask where to keep evidence if the project has no approved private location.
+2. **Reuse what the build already provides.** Use existing package inventories, build logs and provider receipts where they establish the needed facts. Add a script only where a step is missing. Capture the build identity and source revision when building. Fingerprint the final files after any bundling or packaging changes. For a hybrid app, compare the bundled scripts with the copies inside the native app and record scripts added during packaging.
+3. **Say what each inventory covers.** Record the tool, version, input and coverage. A lockfile shows the packages the build can use. An inventory captured from build output shows which components your collector could identify in the finished artifact. Mark unknown source links, unexamined components and later distribution steps in the record.
+4. **Save the evidence and check it.** Write the build record and its evidence files to the approved private location, then run `release-check` against the record. Keep the existing signing, approval and publishing steps in the product's workflow. When a later store or deployment confirmation is available, link it to the same build.
+5. **Try the collector on one disposable build.** Run it through the project's normal build entry point. Check that the generated record verifies. Change a file in a copy or substitute a different build to confirm the check fails. Verify that distribution stays pending until there is a matching receipt. Show the user which check failed and what to inspect.
+
+The [release-record schema](../schemas/release-record.json) and [fictional example](../examples/cra-release/record.json) give collectors a common format. Use the build tools available in the user's project to gather the evidence.
 
 ## Find the evidence in your release workflow
 

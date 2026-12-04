@@ -26,6 +26,7 @@ const paths = {
   destination: 'compliance/cra/case-destination.json',
   pointer: 'compliance/cra/toolkit-path',
   skill: 'skills/cra-incident-intake/SKILL.md',
+  preparationGuide: 'docs/CRA-GETTING-STARTED.md',
 };
 const start = '<!-- compliance-arsenal:incident-intake:start -->';
 const end = '<!-- compliance-arsenal:incident-intake:end -->';
@@ -340,13 +341,24 @@ function plan(root, toolkit, options) {
   }
   if (guide) reused.push(paths.guide);
   else write(paths.guide, null, template(toolkit, 'project-guide.md'));
-  if (hasMarkers || (guide && linked)) reused.push(agentPath);
-  else
-    write(
-      agentPath,
-      agents,
-      append(instructions, template(toolkit, 'agent-instructions.md'), true),
+  const addAgentBlock = !hasMarkers && !(guide && linked);
+  const managedInstructions = hasMarkers ? starts[1].split(end)[0] : '';
+  const addPreparationRoute =
+    hasMarkers && !useExistingGuide && !managedInstructions.includes(paths.preparationGuide);
+  if (addAgentBlock || addPreparationRoute) {
+    const updated = addAgentBlock
+      ? append(instructions, template(toolkit, 'agent-instructions.md'), true)
+      : instructions;
+    const blockEnd = updated.indexOf(end);
+    const beforeEnd = append(
+      updated.slice(0, blockEnd),
+      template(toolkit, 'agent-preparation-route.md'),
+      true,
     );
+    write(agentPath, agents, beforeEnd + updated.slice(blockEnd));
+  } else {
+    reused.push(agentPath);
+  }
 
   // A higher-level ignore rule can hide the portable setup from collaborators.
   for (const path of new Set([paths.guide, agentPath, ...files.map(({ path }) => path)])) {
