@@ -12,6 +12,7 @@ Local tools and guidance for developers working through the EU Cyber Resilience 
 - **I want to know what could go wrong for my users.** Pick something users depend on, describe what could happen to it, and check what protects it. [Work through one risk](docs/CRA-RISK.md).
 - **I want to know what software reached users.** Check which build is available, which versions users still run, and what went into those builds. [Collect release evidence](docs/CRA-RELEASE-EVIDENCE.md).
 - **I want people to be able to report a security flaw.** Set up a contact and decide how to check reports, get fixes to users, and communicate with the reporter. [Set up vulnerability handling](docs/CRA-VULNERABILITY-HANDLING.md).
+- **I want to choose where our compliance drafts go.** Preview the exact folder or confirm a private external workspace. [Choose a draft destination](docs/CRA-DOCUMENTS.md).
 - **I want to prepare or practice.** Learn who handles reports, what information to collect, and how to rehearse with a fictional incident. [Start with the reporting guide](docs/CRA-REPORTING.md#get-ready).
 - **I want the agent in my project to recognize an incident during debugging.** Preview the project setup and choose where incident records should go. [Set up the product repository](docs/CRA-REPORTING.md#initialize-a-product-repository).
 

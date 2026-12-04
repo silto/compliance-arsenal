@@ -12,7 +12,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadProfile } from './validation.mjs';
 
@@ -24,6 +24,7 @@ const paths = {
   cases: 'compliance/cra/cases',
   storage: 'compliance/cra/case-storage.json',
   destination: 'compliance/cra/case-destination.json',
+  documentDestination: 'compliance/cra/document-destination.json',
   pointer: 'compliance/cra/toolkit-path',
   skill: 'skills/cra-incident-intake/SKILL.md',
   preparationGuide: 'docs/CRA-GETTING-STARTED.md',
@@ -114,12 +115,23 @@ function repoIgnoreExists(root, path) {
   );
 }
 
-function checkPrivateIndex(root) {
-  if (git(root, ['ls-files', '-z', '--', paths.cases, paths.pointer, paths.destination])) {
+function checkPrivateIndex(root, privatePaths = [paths.cases, paths.pointer, paths.destination]) {
+  if (git(root, ['ls-files', '-z', '--', ...privatePaths])) {
     throw new Error(
       'Git already tracks private CRA storage, a destination or its toolkit path. Review the index and history before setup.',
     );
   }
+}
+
+function missingIgnoreRules(root, protectedPaths) {
+  return protectedPaths
+    .filter((path) => !repoIgnoreExists(root, path))
+    .map(
+      (path) =>
+        '/' +
+        relative(dirname(paths.ignore), path).replaceAll('\\', '/') +
+        (path.endsWith('/') ? '/' : ''),
+    );
 }
 
 function readConfig(snapshot, path) {
@@ -292,14 +304,7 @@ function plan(root, toolkit, options) {
     protectedPaths.push(paths.destination);
   if (!useExistingGuide || entry(root, paths.pointer)) protectedPaths.push(paths.pointer);
   const ignore = file(root, paths.ignore);
-  const rules = protectedPaths
-    .filter((path) => !repoIgnoreExists(root, path))
-    .map(
-      (path) =>
-        '/' +
-        relative(dirname(paths.ignore), path).replaceAll('\\', '/') +
-        (path.endsWith('/') ? '/' : ''),
-    );
+  const rules = missingIgnoreRules(root, protectedPaths);
   if (rules.length)
     write(paths.ignore, ignore, append(ignore?.content ?? '', rules.join('\n') + '\n'));
   else if (ignore) reused.push(paths.ignore);
@@ -443,7 +448,7 @@ function apply(root, work, lock) {
     for (const change of staged.filter(({ path }) => path !== paths.ignore)) publish(change);
     if (work.createCases) createDirectory(root, paths.cases, 0o700, created);
     verifyIgnores();
-    checkPrivateIndex(root);
+    checkPrivateIndex(root, work.privatePaths);
   } catch (error) {
     const failures = [];
     for (const change of published.reverse()) {
@@ -482,38 +487,12 @@ function apply(root, work, lock) {
   }
 }
 
-export function initializeProject(options) {
-  const { repo, apply: shouldApply } = options;
-  const root = rootOf(repo);
-  const toolkit = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
-  if (/[\r\n]/.test(toolkit) || !file(toolkit, paths.skill)) {
-    throw new Error(
-      'Run init from a readable Compliance Arsenal checkout with ' +
-        paths.skill +
-        ' and a single-line path.',
-    );
-  }
-  if (root === toolkit) throw new Error('--repo must point to the product checkout.');
+function applySetup(root, prepare, shouldApply) {
   const lock = join(root, lockName);
   const lockError =
     lockName +
     ' exists. Check for an active setup or inspect interrupted setup files before retrying.';
   if (entry(root, lockName)) throw new Error(lockError);
-
-  function prepare() {
-    const work = plan(root, toolkit, options);
-    if (shouldApply && !work.storage.mode) {
-      throw new Error(
-        'Choose where to keep incident records and drafts with --case-storage local or external before applying.',
-      );
-    }
-    if (shouldApply && work.storage.mode === 'external' && !work.storage.destinationReady) {
-      throw new Error(
-        'Supply the approved external location with --case-destination before applying.',
-      );
-    }
-    return work;
-  }
 
   let work = prepare();
   if (shouldApply && (work.files.length || work.createCases)) {
@@ -536,6 +515,38 @@ export function initializeProject(options) {
       if (!preserveStaging) rmSync(lock, { recursive: true });
     }
   }
+  return work;
+}
+
+export function initializeProject(options) {
+  const { repo, apply: shouldApply } = options;
+  const root = rootOf(repo);
+  const toolkit = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
+  if (/[\r\n]/.test(toolkit) || !file(toolkit, paths.skill)) {
+    throw new Error(
+      'Run init from a readable Compliance Arsenal checkout with ' +
+        paths.skill +
+        ' and a single-line path.',
+    );
+  }
+  if (root === toolkit) throw new Error('--repo must point to the product checkout.');
+
+  function prepare() {
+    const work = plan(root, toolkit, options);
+    if (shouldApply && !work.storage.mode) {
+      throw new Error(
+        'Choose where to keep incident records and drafts with --case-storage local or external before applying.',
+      );
+    }
+    if (shouldApply && work.storage.mode === 'external' && !work.storage.destinationReady) {
+      throw new Error(
+        'Supply the approved external location with --case-destination before applying.',
+      );
+    }
+    return work;
+  }
+
+  const work = applySetup(root, prepare, shouldApply);
   const changes = work.files.map(({ path, before }) => ({
     path,
     action: before ? 'update' : 'create',
@@ -547,5 +558,148 @@ export function initializeProject(options) {
     changes,
     reused: work.reused,
     nextSteps: work.nextSteps,
+  };
+}
+
+function validateDocumentDestination(root, { storage, destination, connector }) {
+  if (!['local', 'external'].includes(storage) || !textValue(destination)) {
+    throw new Error('Choose --storage local or external and supply the approved --destination.');
+  }
+  const target = destination.trim();
+  if (storage === 'external') {
+    if (connector !== undefined && !textValue(connector))
+      throw new Error('Supply a single-line connector name. Keep credentials outside setup.');
+    return connector
+      ? { storage, destination: target, connector: connector.trim() }
+      : { storage, destination: target };
+  }
+  if (connector !== undefined) throw new Error('--connector requires external storage.');
+  const absoluteTarget = resolve(root, target);
+  return {
+    storage,
+    destination: isAbsolute(target) ? absoluteTarget : relative(root, absoluteTarget) || '.',
+  };
+}
+
+function resolvedDirectory(path) {
+  try {
+    const resolved = realpathSync.native(path);
+    if (lstatSync(resolved).isDirectory()) return resolved;
+  } catch (error) {
+    // Future folders can be absent, but their existing ancestors determine where they will live.
+    if (error.code === 'ENOENT' && !lstatSync(path, { throwIfNoEntry: false })) {
+      const parent = dirname(path);
+      if (parent !== path) return join(resolvedDirectory(parent), basename(path));
+    }
+  }
+  throw new Error('Choose a usable folder for the document destination.');
+}
+
+function containsPath(folder, path) {
+  const suffix = relative(folder, path);
+  return !isAbsolute(suffix) && suffix !== '..' && !suffix.startsWith('..' + sep);
+}
+
+function localDocumentDestinations(root, destination) {
+  const base = resolvedDirectory(resolve(root, destination));
+  const caseFolder = resolvedDirectory(resolve(root, paths.cases));
+  const review = resolvedDirectory(join(base, 'review'));
+  const customerDrafts = resolvedDirectory(join(base, 'customer-drafts'));
+  if ([base, review, customerDrafts].some((folder) => containsPath(caseFolder, folder))) {
+    throw new Error('Choose a document destination outside the private incident case folder.');
+  }
+  if (
+    !containsPath(base, review) ||
+    !containsPath(base, customerDrafts) ||
+    containsPath(review, customerDrafts) ||
+    containsPath(customerDrafts, review)
+  ) {
+    throw new Error(
+      'Choose separate review and customer-drafts folders inside the document destination.',
+    );
+  }
+  return { review, customerDrafts };
+}
+
+export function configureDocumentDestination(options) {
+  const { repo, apply: shouldApply, storage, destination, connector } = options;
+  const root = rootOf(repo);
+  if (root === realpathSync(fileURLToPath(new URL('../', import.meta.url))))
+    throw new Error('--repo must point to the product checkout.');
+  const requested = [storage, destination, connector].some((value) => value !== undefined);
+  const privatePaths = [paths.documentDestination];
+  const suggested = { storage: 'local', destination: 'docs/discovery/cra-documents' };
+
+  function prepare() {
+    checkPrivateIndex(root, privatePaths);
+    const existing = file(root, paths.documentDestination);
+    const saved = existing && readConfig(existing, paths.documentDestination);
+    if (
+      saved &&
+      Object.keys(saved).some((key) => !['storage', 'destination', 'connector'].includes(key))
+    ) {
+      throw new Error(
+        paths.documentDestination +
+          ' accepts storage, a destination and an optional connector name.',
+      );
+    }
+    const previous = saved && validateDocumentDestination(root, saved);
+    const choice = requested ? validateDocumentDestination(root, options) : previous;
+    if (shouldApply && !choice)
+      throw new Error('Preview and confirm a document destination before applying.');
+    const candidate = choice ?? suggested;
+    const destinations =
+      candidate.storage === 'local'
+        ? localDocumentDestinations(root, candidate.destination)
+        : {
+            privateReference: paths.documentDestination,
+            connectorConfigured: Boolean(candidate.connector),
+          };
+
+    const files = [];
+    const protectedPaths = choice ? privatePaths : [];
+    const rules = missingIgnoreRules(root, protectedPaths);
+    if (rules.length) {
+      const before = file(root, paths.ignore);
+      const bytes = Buffer.from(append(before?.content ?? '', rules.join('\n') + '\n'));
+      files.push({ path: paths.ignore, before, bytes, mode: before?.mode ?? 0o644 });
+    }
+    const privateMode = process.platform === 'win32' ? (existing?.mode ?? 0o644) : 0o600;
+    const unchanged =
+      previous &&
+      choice?.storage === previous.storage &&
+      choice?.destination === previous.destination &&
+      choice?.connector === previous.connector;
+    if (choice && (!unchanged || existing.mode !== privateMode)) {
+      files.push({
+        path: paths.documentDestination,
+        before: existing,
+        bytes: unchanged ? existing.bytes : Buffer.from(json(choice)),
+        mode: privateMode,
+      });
+    }
+    return { files, protectedPaths, privatePaths, choice, destinations, unchanged };
+  }
+
+  const work = applySetup(root, prepare, shouldApply);
+  const choice = work.choice ?? suggested;
+  const configured = Boolean(
+    work.choice && (shouldApply || (work.unchanged && !work.files.length)),
+  );
+  let nextStep = 'Use these approved destinations when preparing future drafts.';
+  if (!configured) {
+    nextStep = work.choice
+      ? 'Review the exact destination privately, then apply the same options.'
+      : 'To use the suggested folder, preview with --storage local --destination ' +
+        choice.destination +
+        '. You can choose a different folder or an external destination.';
+  }
+  return {
+    mode: shouldApply ? 'apply' : 'preview',
+    storage: choice.storage,
+    configured,
+    destinations: work.destinations,
+    changes: work.files.map(({ path, before }) => ({ path, action: before ? 'update' : 'create' })),
+    nextStep,
   };
 }

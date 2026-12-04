@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util';
 import { loadCatalogue } from './catalogue.mjs';
 import { checkCase } from './check.mjs';
-import { initializeProject } from './initialization.mjs';
+import { configureDocumentDestination, initializeProject } from './initialization.mjs';
 import { checkRelease } from './release.mjs';
 import { renderReport } from './report.mjs';
 import { loadInputs } from './validation.mjs';
@@ -12,6 +12,8 @@ const usage = [
   '         [--case-storage <local|external>] [--case-destination <reference>] [--case-connector <name>]',
   '       node src/cli.mjs catalogue [--section <id>] [--assessment <file>]',
   '       node src/cli.mjs release-check --record <file>',
+  '       node src/cli.mjs document-destination --repo <repo-root> [--apply]',
+  '         [--storage <local|external> --destination <folder-or-reference>] [--connector <name>]',
 ].join('\n');
 const [command, ...args] = process.argv.slice(2);
 
@@ -35,6 +37,22 @@ function main() {
     });
     if (!values.repo || tokens.length !== Object.keys(values).length) throw new Error(usage);
     process.stdout.write(JSON.stringify(initializeProject(values), null, 2) + '\n');
+    return;
+  }
+  if (command === 'document-destination') {
+    const { values, tokens } = parseArgs({
+      args,
+      options: {
+        repo: { type: 'string' },
+        apply: { type: 'boolean' },
+        storage: { type: 'string' },
+        destination: { type: 'string' },
+        connector: { type: 'string' },
+      },
+      tokens: true,
+    });
+    if (!values.repo || tokens.length !== Object.keys(values).length) throw new Error(usage);
+    process.stdout.write(JSON.stringify(configureDocumentDestination(values), null, 2) + '\n');
     return;
   }
   if (command === 'catalogue') {
@@ -80,6 +98,7 @@ try {
   let label = 'CRA reporting';
   if (command === 'catalogue') label = 'CRA catalogue';
   if (command === 'release-check') label = 'Release evidence';
+  if (command === 'document-destination') label = 'Document destination';
   process.stderr.write(`${label}: ${error.message}\n`);
   process.exitCode = 1;
 }

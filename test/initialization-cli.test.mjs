@@ -29,6 +29,7 @@ const ignoreRules = 'compliance/cra/.gitignore';
 const cases = 'compliance/cra/cases';
 const storagePolicy = 'compliance/cra/case-storage.json';
 const privateDestination = 'compliance/cra/case-destination.json';
+const documentDestination = 'compliance/cra/document-destination.json';
 const toolkitPath = 'compliance/cra/toolkit-path';
 const localStorage = ['--case-storage', 'local'];
 const externalStorage = ['--case-storage', 'external'];
@@ -109,6 +110,16 @@ function runInit(repo, ...flags) {
   return run(process.execPath, [cli, 'init', '--repo', repo, ...flags]);
 }
 
+function runDocuments(repo, ...flags) {
+  return run(process.execPath, [cli, 'document-destination', '--repo', repo, ...flags]);
+}
+
+function documentReceipt(repo, ...flags) {
+  const result = runDocuments(repo, ...flags);
+  assert.equal(result.status, 0, result.stderr);
+  return JSON.parse(result.stdout);
+}
+
 function succeeds(repo, ...flags) {
   const result = runInit(repo, ...flags);
   assert.equal(result.status, 0, result.stderr);
@@ -137,6 +148,164 @@ function assertIgnored(repo, relativePath) {
   const result = localGit(repo, 'check-ignore', '--quiet', '--', relativePath);
   assert.equal(result.status, 0, result.stderr || relativePath);
 }
+
+test('a document preview suggests a destination and saves only an explicit choice', (t) => {
+  const { repo } = testRepo(t);
+  const before = snapshot(repo);
+  const defaultPreview = documentReceipt(repo);
+  assert.equal(defaultPreview.configured, false);
+  assert.equal(defaultPreview.storage, 'local');
+  assert.deepEqual(defaultPreview.destinations, {
+    review: join(realpathSync(repo), 'docs/discovery/cra-documents/review'),
+    customerDrafts: join(realpathSync(repo), 'docs/discovery/cra-documents/customer-drafts'),
+  });
+  assert.deepEqual(snapshot(repo), before);
+
+  const missingChoice = runDocuments(repo, '--apply');
+  assert.notEqual(missingChoice.status, 0);
+  assert.match(missingChoice.stderr, /confirm a document destination/);
+  assert.deepEqual(snapshot(repo), before);
+
+  const selection = ['--storage', 'local', '--destination', 'project records/cra'];
+  const preview = documentReceipt(repo, ...selection);
+  assert.deepEqual(snapshot(repo), before);
+  assert.equal(preview.destinations.review, join(realpathSync(repo), 'project records/cra/review'));
+  const applied = documentReceipt(repo, '--apply', ...selection);
+  assert.deepEqual(applied.changes, preview.changes);
+  assert.equal(applied.configured, true);
+  assert.deepEqual(JSON.parse(read(repo, documentDestination)), {
+    storage: 'local',
+    destination: 'project records/cra',
+  });
+  if (process.platform !== 'win32') assert.equal(mode(repo, documentDestination), 0o600);
+  assertIgnored(repo, documentDestination);
+  assert.equal(existsSync(join(repo, 'project records')), false);
+  assert.equal(existsSync(join(repo, storagePolicy)), false);
+  assert.deepEqual(documentReceipt(repo, '--apply').changes, []);
+});
+
+test('changing future document paths retains earlier drafts and case settings', (t) => {
+  const { repo, workspace } = testRepo(t);
+  succeeds(repo, '--apply', ...localStorage);
+  documentReceipt(repo, '--apply', '--storage', 'local', '--destination', 'earlier');
+  const previousDraft = 'earlier/review/version-one.md';
+  write(repo, previousDraft, '# Prior fictional draft\n');
+  const before = snapshot(repo);
+
+  const newPath = join(realpathSync(workspace), 'future reviews');
+  const selection = ['--storage', 'local', '--destination', newPath];
+  const preview = documentReceipt(repo, ...selection);
+  assert.equal(preview.configured, false);
+  assert.deepEqual(preview.changes, [{ path: documentDestination, action: 'update' }]);
+  assert.deepEqual(snapshot(repo), before);
+  documentReceipt(repo, '--apply', ...selection);
+  const after = snapshot(repo);
+  before.delete(documentDestination);
+  after.delete(documentDestination);
+  assert.deepEqual(after, before);
+  assert.equal(existsSync(newPath), false);
+  const saved = documentReceipt(repo);
+  assert.equal(saved.configured, true);
+  assert.equal(saved.destinations.review, join(newPath, 'review'));
+  assert.equal(saved.destinations.customerDrafts, join(newPath, 'customer-drafts'));
+});
+
+test('external document choices keep the exact private reference out of setup receipts', (t) => {
+  const { repo } = testRepo(t);
+  const reference = 'Example Company / Private product review';
+  const selection = [
+    '--storage',
+    'external',
+    '--destination',
+    reference,
+    '--connector',
+    'Notion MCP',
+  ];
+  const initial = snapshot(repo);
+  const preview = documentReceipt(repo, ...selection);
+  assert.deepEqual(snapshot(repo), initial);
+  assert.equal(preview.destinations.connectorConfigured, true);
+  const applied = runDocuments(repo, '--apply', ...selection);
+  assert.equal(applied.status, 0, applied.stderr);
+  assert.ok(!JSON.stringify(preview).includes(reference));
+  assert.ok(!applied.stdout.includes(reference));
+  assert.deepEqual(JSON.parse(read(repo, documentDestination)), {
+    storage: 'external',
+    destination: reference,
+    connector: 'Notion MCP',
+  });
+  const local = documentReceipt(
+    repo,
+    '--apply',
+    '--storage',
+    'local',
+    '--destination',
+    'future documents',
+  );
+  assert.equal(local.storage, 'local');
+  assert.ok(!read(repo, documentDestination).includes(reference));
+  assert.ok(!existsSync(join(repo, cases)));
+});
+
+test('document setup refuses the incident folder and a tracked document configuration', (t) => {
+  const { repo } = testRepo(t);
+  const initial = snapshot(repo);
+  const caseLocation = runDocuments(
+    repo,
+    '--apply',
+    '--storage',
+    'local',
+    '--destination',
+    `${cases}/docs`,
+  );
+  assert.notEqual(caseLocation.status, 0);
+  assert.match(caseLocation.stderr, /incident case folder/);
+  assert.deepEqual(snapshot(repo), initial);
+
+  write(repo, documentDestination, '{"storage":"local","destination":"earlier"}\n');
+  assert.equal(localGit(repo, 'add', '--', documentDestination).status, 0);
+  const tracked = snapshot(repo);
+  const replacement = runDocuments(repo, '--apply', '--storage', 'local', '--destination', 'later');
+  assert.notEqual(replacement.status, 0);
+  assert.match(replacement.stderr, /Git already tracks private CRA/);
+  assert.deepEqual(snapshot(repo), tracked);
+});
+
+test('document setup requires folders for both kinds of drafts', (t) => {
+  const { repo } = testRepo(t);
+  write(repo, 'proposed/review', 'Existing file with its own purpose.');
+  const before = snapshot(repo);
+  const blocked = runDocuments(repo, '--apply', '--storage', 'local', '--destination', 'proposed');
+  assert.notEqual(blocked.status, 0);
+  assert.match(blocked.stderr, /usable folder/);
+  assert.deepEqual(snapshot(repo), before);
+});
+
+test(
+  'an aliased document output cannot point into the incident folder',
+  {
+    skip:
+      process.platform === 'win32' && 'Creating symbolic links can require elevation on Windows',
+  },
+  (t) => {
+    const { repo } = testRepo(t);
+    succeeds(repo, '--apply', ...localStorage);
+    mkdirSync(join(repo, 'proposed'));
+    symlinkSync(join(repo, cases), join(repo, 'proposed/customer-drafts'), 'dir');
+    const before = snapshot(repo);
+    const blocked = runDocuments(
+      repo,
+      '--apply',
+      '--storage',
+      'local',
+      '--destination',
+      'proposed',
+    );
+    assert.notEqual(blocked.status, 0);
+    assert.match(blocked.stderr, /outside the private incident case folder/);
+    assert.deepEqual(snapshot(repo), before);
+  },
+);
 
 test('fresh initialization previews the repository changes and requests a storage choice before applying', (t) => {
   const { repo } = testRepo(t);

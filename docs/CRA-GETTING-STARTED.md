@@ -11,7 +11,8 @@ The EU Cyber Resilience Act (CRA) sets cybersecurity requirements for products t
 3. **Set up a way to receive and handle security reports.** Choose who will read reports, work on fixes and tell users what to do. [Set up vulnerability handling](CRA-VULNERABILITY-HANDLING.md#set-up-your-security-contact).
 4. **Investigate a security problem or try a practice case.** Find out what to check first and who can make any reporting decision. [Start with the reporting guide](CRA-REPORTING.md#what-brings-you-here).
 5. **Handle a request to delete someone’s data.** Confirm who can make the request and what records are affected. [Follow the data erasure recipe](DATA-ERASURE.md).
-6. **Continue work I already started.** Find the saved result and pick up the next unfinished action. [Resume your work](#resume-your-work).
+6. **Choose where to keep our compliance drafts.** Preview the locations for the private evidence package and the wording you’ll review before publishing. [Choose a draft destination](CRA-DOCUMENTS.md#preview-and-confirm-the-destination).
+7. **Continue work I already started.** Find the saved result and pick up the next unfinished action. [Resume your work](#resume-your-work).
 
 On first use with an agent, present these choices in plain language. For an open-ended request, ask which option sounds closest and suggest option 1 if the user is unsure. Show this short checklist while they choose. If they already gave a goal, point out the relevant option and begin it. When credible signs of a live incident are present, lead with the immediate action, then show that case’s checklist. When returning to an ongoing process, show its checklist and next action.
 
@@ -28,7 +29,7 @@ Keep the assessment in the product's approved private workspace. Start with one 
 3. **Find out which software customers received.** Start with one store release or server deployment. Match its published version to a build record and its list of software components. Save the evidence for that match and note versions still in use or evidence you could not verify. These records help you answer whether a reported weakness affects the product customers actually use. [Collect release evidence](CRA-RELEASE-EVIDENCE.md#collect-evidence-for-one-build).
 4. **Plan how users will get fixes.** Check where a customer or researcher can send a security report and who handles it. Record how long users are expected to rely on the product, which releases can receive updates and what happens if some users cannot update. The owner reviews the proposed support period and any public wording. [Set up vulnerability handling and support](CRA-VULNERABILITY-HANDLING.md#set-up-your-security-contact).
 
-Save those decisions, checks and evidence references together. They are inputs for the product's technical documentation and for the information customers will receive. Record each gap and who can resolve it. The toolkit's document assembly is under development. The manufacturer reviews the evidence and decides what can be signed or published.
+Save those decisions, checks and evidence references together. They are inputs for the product's technical documentation and for the information customers will receive. Record each gap and who can resolve it. You can [choose where the drafts will go](CRA-DOCUMENTS.md#preview-and-confirm-the-destination) while document assembly is under development. The manufacturer reviews the evidence and decides what can be signed or published.
 
 ## Review an update
 
