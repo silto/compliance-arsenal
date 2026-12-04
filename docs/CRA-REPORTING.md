@@ -5,6 +5,7 @@ Use this guide to prepare for a report or make sense of a potential security inc
 ## What brings you here?
 
 - **A security problem may be happening now.** Open a private case, record when you first heard about it, alert the person who can act, and establish what the evidence says. Go directly to the event questions. Fill company details alongside the urgent work.
+- **Someone flagged a possible weakness in the app or one of its dependencies.** Check whether the weakness applies to anything users received and how to get a fix to them. Use the event questions promptly if you find evidence of exploitation or a severe incident. [Handle a vulnerability report](CRA-VULNERABILITY-HANDLING.md).
 - **I want to prepare.** Answer the readiness questions and check which documents are worth gathering.
 - **I want to practise.** Use a fictional case and save simulated records. Display this mode on every resulting document.
 
