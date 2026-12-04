@@ -21,6 +21,8 @@ Each entry identifies the action or rule, a stable ID, and the exact article or 
 
 Keep the assessment in the product’s approved storage. Use the [applicability schema](../schemas/cra-applicability.json) for the file and record its product ID and the date of the assessment. Keep the toolkit revision with a reviewed assessment so you can reproduce the source snapshot. For each duty, document item or conformity route under review, use its catalogue ID and record the reason, along with private evidence references where useful. Ask only for the fact that would change an unclear decision.
 
+When preparing the assessment file, use entries whose `kind` is `duty`, `document` or `route`. Link other entries, such as a rule that introduces a group of duties, in the written evidence review. Record product decisions for the individual duties in that group.
+
 | Status | When to use it |
 | --- | --- |
 | `currently-applicable` | The facts and the legal timing show the requirement applies now. Track whether it has been met in the controls and evidence work. |

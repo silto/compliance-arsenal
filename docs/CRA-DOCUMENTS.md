@@ -40,7 +40,7 @@ node src/cli.mjs document-destination --repo "$PRODUCT_REPO" \
   --connector 'Notion MCP'
 ```
 
-The external preview shows the storage mode and whether a connector is configured. Check the exact reference with the owner in the private setup review. To save either choice, repeat the command with the selected options and add `--apply` after the owner confirms the target.
+The external preview shows the storage mode and whether a connector is configured. Check the exact reference with the owner in the private setup review. To save either choice, repeat the command with the selected options and add `--apply` after the owner confirms the target. For a local choice, setup protects the settings file. Check the draft folders separately before writing.
 
 For a future external write, confirm the destination, access and intended audience with the owner. Use an authorized connector only after approval for that write. If access is unavailable, agree on a private manual handoff and have the owner verify where the draft landed. Keep signing and publication for separate owner review.
 
@@ -53,12 +53,15 @@ Preview the new choice, confirm it with the owner and apply it using the same op
 Start with one product. Open its existing [applicability decisions](CRA-CATALOGUE.md#record-a-product-decision), [risk assessment](CRA-RISK.md), [release records](CRA-RELEASE-EVIDENCE.md) and [security support decisions](CRA-VULNERABILITY-HANDLING.md). Reuse their verified facts. Confirm the saved destination and its access before saving the package. Mark each draft with its product, date and review status. Keep names and versions precise enough to find the corresponding build or deployment later.
 
 - [ ] Confirm which product and releases the drafts cover and where the drafts belong.
+- [ ] Check that the draft locations are private and protected from accidental Git commits.
 - [ ] Match each security requirement to the checks and records that support it.
 - [ ] Assemble the technical file and note which checks still need evidence.
 - [ ] Draft the information users will receive and flag wording that needs a decision.
 - [ ] Review the declaration fields, assessment route and open items with the manufacturer.
 
 Show the checklist after each step. For each gap, record the missing evidence, who can resolve it and the next check. Use a short index for the owner with links to the drafts and evidence. When an assessment tool says an entry is unresolved, check whether you still need an applicability decision or have already identified a missing safeguard. Use the assessed requirements and supporting evidence to judge readiness.
+
+Before writing drafts inside a Git checkout, check both approved folders. From the project root, `git check-ignore -q -- <planned-file>` succeeds if Git ignores that file. Use `git ls-files -- <draft-folder>` to check for already-tracked files. If Git would pick up the drafts, tell the owner and offer a narrow private exclusion or an already protected destination. A checkout-local `.git/info/exclude` entry also needs to be set up and verified on a second machine. If Git already tracks files there, bring that fact to the owner before changing anything in the existing records. Recheck the protection when you change destinations or resume from another checkout.
 
 For the evidence review, use the Annex I entries in the [catalogue](CRA-CATALOGUE.md). Annex I lists the CRA's security requirements for the product and duties for handling vulnerabilities. For each entry, record its catalogue ID, the affected product and release, what the evidence establishes and the next check. For example, a test of sign-in on a local build shows how that build behaves. To make a claim about a store release, trace the tested code and settings to the artifact that users receive. Products that share code can link to the same test and keep separate proof of where the tested control is deployed. Carry any open checks into the technical file. [CRA Annex I](https://publications.europa.eu/resource/cellar/343ab8c4-d80e-11ef-be2a-01aa75ed71a1.0001.03/DOC_3#page=61)
 
