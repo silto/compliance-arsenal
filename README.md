@@ -24,7 +24,7 @@ The agent starts with a [plain-language menu](docs/CRA-GETTING-STARTED.md#choose
 
 The setup adds short notes to the product’s repository instructions. They point the agent to the shared incident workflow during ordinary debugging and to the preparation guide for general CRA questions. Open a new agent session after setup and try it with a fictional issue such as “A customer says their data changed without them doing anything. What should I do first?” If your agent works on another machine, make the reviewed toolkit checkout available there too. [Setup on another machine](docs/CRA-REPORTING.md#set-up-another-machine).
 
-The preparation guide takes you through the evidence to gather for a first review. Document assembly is under development.
+The preparation guide takes you through the evidence to gather for a first review. Use the [document guide](docs/CRA-DOCUMENTS.md#assemble-the-first-review-package) to assemble drafts with an agent. Automatic document generation is in development.
 
 ## Look up a rule or source
 
