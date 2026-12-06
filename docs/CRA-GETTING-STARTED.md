@@ -34,6 +34,8 @@ A small team can use the tools and safeguards it already maintains. Start with w
 
 Save those decisions, checks and evidence references together. They are inputs for the product's technical documentation and for the information customers will receive. Record each gap and who can resolve it. When you have the first set of evidence, [assemble the review drafts](CRA-DOCUMENTS.md#assemble-the-first-review-package) in the approved destination. Follow the [sign-off checklist](CRA-DOCUMENTS.md#prepare-the-declaration-and-ce-marking) to reach the manufacturer's decision on signing and publication.
 
+After the final document set is approved, keep the evidence it relies on and [close out the working files](CRA-DOCUMENTS.md#close-out-the-working-files).
+
 ## Review an update
 
 Identify the exact build or deployment candidate and record what changed, including any change to how the product is used, where it connects or how users' data is protected. Reopen the decisions and checks affected by the change. Use the applicability record if the update could change which rules apply or when. Preserve the build evidence before release and add the store or deployment confirmation when it is available. If this release fixes a weakness, check which older builds are affected and whether their users can install the fix. [Keep a build record](CRA-RELEASE-EVIDENCE.md#keep-a-build-record-for-the-next-release) · [Check older versions](CRA-RELEASE-EVIDENCE.md#decide-which-older-builds-need-attention).
@@ -56,6 +58,7 @@ For example, after checking the saved files for an update, an agent could show:
 - [x] Check that the saved build and inventory files match their records.
 - [ ] **Current:** Find the source revision used to build the app.
 - [ ] Add the store release confirmation when the update reaches users.
+- [ ] Keep the final evidence and remove approved working files.
 
 ## Work with an agent
 

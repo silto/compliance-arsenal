@@ -125,3 +125,11 @@ After separate manufacturer authorization, use the [official CE artwork](https:/
 Use the [conformity record schema](../schemas/cra-conformity.json) for the exact field names. Ask the agent to read the schema and update the record using the approval and documents you provide.
 
 Keep the technical file and signed declaration available for the applicable retention period. Reopen this record when a release changes the scope, evidence or applicability decision. [CRA Article 13(13)](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_13).
+
+## Close out the working files
+
+After the owner approves the final document set, save it in the chosen maintained location. Check that the release record links to the dependency inventories, artifact and inventory fingerprints, store or provider receipts, and verification results. Move any decisions or evidence the final file still relies on out of the working area before cleaning it up.
+
+Show the owner which working files and downloaded artifacts are ready to remove. A large copy of a hosting provider's deployment package can be removed after verification if the saved records answer the team's expected questions and the owner agrees. Keep the release and build identifiers, source revision, checksum, inventory, provider receipt and dated verification result. Record where to retrieve the original if it is still available. A saved result shows what was verified at the time. Repeating a byte-for-byte check requires the original package.
+
+After approval, remove the agreed temporary drafts, duplicate review output and unnecessary downloads. Reopen the maintained file and check that its required evidence still resolves.

@@ -40,6 +40,8 @@ A `passed` result confirms the checks listed for the supplied evidence. Read the
 
 When checking your own build, put your [record](../examples/cra-release/record.json) and the evidence files in one approved private folder. Use file paths relative to that folder. After distribution, open the original store or provider record and verify that it shows availability on the intended channel. Then record the app ID, version and build from that receipt. The tool checks file fingerprints and the identities you entered. An upload or test-track receipt can carry the same identifiers as a public release. Keep customer distribution pending until you have the record that shows it. [Build record fields](../schemas/release-record.json).
 
+After verification and final review, use the [cleanup checklist](CRA-DOCUMENTS.md#close-out-the-working-files) to decide which downloaded artifacts the team needs to keep.
+
 ### Make your build collect this evidence
 
 Ask your agent, “Can you make our build save the evidence we need for each release?” A collector is a small script or build step that takes records your project already produces and saves them in the format the toolkit checks.
