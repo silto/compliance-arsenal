@@ -13,6 +13,7 @@ Local tools and guidance for developers working through the EU Cyber Resilience 
 - **I want to know what software reached users.** Check which build is available, which versions users still run, and what went into those builds. [Collect release evidence](docs/CRA-RELEASE-EVIDENCE.md).
 - **I want people to be able to report a security flaw.** Set up a contact and decide how to check reports, get fixes to users, and communicate with the reporter. [Set up vulnerability handling](docs/CRA-VULNERABILITY-HANDLING.md).
 - **I want to choose where our compliance drafts go.** Preview the exact folder or confirm a private external workspace. [Choose a draft destination](docs/CRA-DOCUMENTS.md).
+- **I need a declaration I can sign or a checklist for CE marking.** Prepare the review package, resolve blockers and record the manufacturer's decisions for the exact release. [Prepare for sign-off](docs/CRA-DOCUMENTS.md#prepare-the-declaration-and-ce-marking).
 - **I want to prepare or practice.** Learn who handles reports, what information to collect, and how to rehearse with a fictional incident. [Start with the reporting guide](docs/CRA-REPORTING.md#get-ready).
 - **I want the agent in my project to recognize an incident during debugging.** Preview the project setup and choose where incident records should go. [Set up the product repository](docs/CRA-REPORTING.md#initialize-a-product-repository).
 
@@ -24,7 +25,7 @@ The agent starts with a [plain-language menu](docs/CRA-GETTING-STARTED.md#choose
 
 The setup adds short notes to the product’s repository instructions. They point the agent to the shared incident workflow during ordinary debugging and to the preparation guide for general CRA questions. Open a new agent session after setup and try it with a fictional issue such as “A customer says their data changed without them doing anything. What should I do first?” If your agent works on another machine, make the reviewed toolkit checkout available there too. [Setup on another machine](docs/CRA-REPORTING.md#set-up-another-machine).
 
-The preparation guide takes you through the evidence to gather for a first review. Use the [document guide](docs/CRA-DOCUMENTS.md#assemble-the-first-review-package) to assemble drafts with an agent. Automatic document generation is in development.
+The preparation guide takes you through the evidence to gather for a first review. Use the [document guide](docs/CRA-DOCUMENTS.md#prepare-the-declaration-and-ce-marking) to assemble the private review package and generate a printable declaration.
 
 ## Look up a rule or source
 

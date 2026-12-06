@@ -1,0 +1,244 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const cli = fileURLToPath(new URL('../src/cli.mjs', import.meta.url));
+
+test('the checked-in fictional example reaches the manufacturer review step', () => {
+  const record = fileURLToPath(new URL('../examples/cra-conformity/record.json', import.meta.url));
+  const result = spawnSync(process.execPath, [cli, 'conformity', '--record', record], {
+    encoding: 'utf8',
+    timeout: 5000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).status, 'awaiting-manufacturer-review');
+});
+
+function fixture(t) {
+  const root = mkdtempSync(join(tmpdir(), 'cra-conformity-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const directory = join(root, 'product');
+  mkdirSync(directory);
+
+  function file(path, content) {
+    const target = join(directory, path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content, 'utf8');
+    return { path, sha256: createHash('sha256').update(content).digest('hex') };
+  }
+
+  const record = {
+    schemaVersion: 1,
+    product: {
+      id: 'test-notebook',
+      name: 'Fictional & <Notebook>',
+      type: 'Desktop app',
+      identification: 'notebook 3.2.1, build 182',
+    },
+    manufacturer: { name: 'Fictional Example SAS', address: 'Example address, France' },
+    applicability: {
+      status: 'applies',
+      route: 'module-a',
+      rationale: 'Fictional ordinary software first placed on the market in January 2028.',
+    },
+    releases: [
+      {
+        id: 'notebook-182',
+        description: 'Build 182 in the fictional downloads channel.',
+        inventoryStatus: 'complete',
+        inventories: [
+          file(
+            'releases/inventory.json',
+            '{"bomFormat":"CycloneDX","specVersion":"1.6","version":1,"components":[]}',
+          ),
+        ],
+      },
+    ],
+    technicalFile: file('dossier/technical.md', '# Fictional Annex VII technical file\n'),
+    userInformation: [
+      { language: 'en', ...file('dossier/users.md', '# Fictional Annex II instructions\n') },
+    ],
+    blockers: [],
+    declaration: {
+      specifications: [],
+      accompanies: 'simplified',
+      fullDeclarationUrl: 'https://notebook.example/document/182',
+      cePlacement: 'website',
+      ceWebsiteUrl: 'https://notebook.example/download',
+    },
+  };
+  const recordPath = join(directory, 'conformity.json');
+  const output = join(root, 'review');
+
+  function run(args = []) {
+    writeFileSync(recordPath, JSON.stringify(record), 'utf8');
+    const result = spawnSync(
+      process.execPath,
+      [cli, 'conformity', '--record', recordPath, ...args],
+      {
+        encoding: 'utf8',
+        timeout: 5000,
+      },
+    );
+    assert.ifError(result.error);
+    return { ...result, report: result.stdout ? JSON.parse(result.stdout) : undefined };
+  }
+
+  function approve() {
+    record.approval = {
+      name: 'Example Director',
+      role: 'Director',
+      date: '2028-01-03',
+      reviewSha256: run().report.reviewSha256,
+    };
+  }
+
+  function sign() {
+    record.signedDeclaration = {
+      name: 'Example Director',
+      role: 'Director',
+      date: '2028-01-04',
+      place: 'Paris',
+      reviewSha256: record.approval.reviewSha256,
+      file: file('evidence/fictional-signed.txt', 'Fictional signature. Test fixture only.'),
+    };
+  }
+
+  return { record, file, run, approve, sign, output, directory };
+}
+
+test('a fictional Module A assessment advances through separate human steps', (t) => {
+  const { record, file, run, approve, sign, output } = fixture(t);
+  let result = run();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.report.status, 'awaiting-manufacturer-review');
+
+  approve();
+  const signingOutput = `${output}-signing`;
+  assert.equal(run(['--output', signingOutput]).report.status, 'ready-for-signature');
+  const signingForm = readFileSync(join(signingOutput, 'annex-v-en.html'), 'utf8');
+  assert.match(signingForm, /Unsigned English form/);
+  assert.match(signingForm, /Signed for and on behalf of/);
+  assert.doesNotMatch(signingForm, /Proposed statement/);
+  sign();
+  assert.equal(run().report.status, 'signed-record-verified');
+
+  record.publication = {
+    approvedBy: 'Example Director',
+    approvedOn: '2028-01-04',
+    date: '2028-01-05',
+    receipt: file(
+      'evidence/fictional-publication.txt',
+      'Fictional local publication preview only.',
+    ),
+    reviewSha256: record.approval.reviewSha256,
+    signedSha256: record.signedDeclaration.file.sha256,
+  };
+  result = run(['--output', output]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.report.status, 'publication-recorded');
+  assert.equal(statSync(output).mode & 0o777, 0o700);
+  const repeated = run(['--output', output]);
+  assert.equal(repeated.status, 1);
+  assert.match(repeated.stderr, /Choose a new private directory/);
+  assert.match(
+    readFileSync(join(output, 'annex-v-en.html'), 'utf8'),
+    /Fictional &amp; &lt;Notebook&gt;/,
+  );
+  assert.match(
+    readFileSync(join(output, 'annex-vi-en.html'), 'utf8'),
+    /https:\/\/notebook\.example\/document\/182/,
+  );
+  assert.match(readFileSync(join(output, 'annex-vii.md'), 'utf8'), /inputs\/dossier\/users\.md/);
+  assert.match(
+    readFileSync(join(output, 'README.md'), 'utf8'),
+    /\[x\] The manufacturer separately authorizes/,
+  );
+  assert.match(
+    readFileSync(join(output, 'inputs/evidence/fictional-signed.txt'), 'utf8'),
+    /Fictional signature/,
+  );
+  assert.equal(run(['--output', output]).status, 1, 'a previous review cannot be overwritten');
+});
+
+test('incomplete release evidence blocks manufacturer sign-off despite a recorded approval', (t) => {
+  const { record, run, approve, directory, output } = fixture(t);
+  record.releases[0].inventoryStatus = 'partial';
+  approve();
+  rmSync(join(directory, 'dossier/technical.md'));
+  const result = run(['--output', output]);
+  assert.equal(result.status, 1);
+  assert.equal(result.report.status, 'blocked');
+  assert.equal(result.report.reviewSha256, record.approval.reviewSha256);
+  assert.deepEqual(
+    result.report.blockers.map((item) => item.id),
+    ['Technical file', 'inventory-notebook-182'],
+  );
+  const draft = readFileSync(join(output, 'annex-v-en.html'), 'utf8');
+  assert.match(draft, /Review copy in English/);
+  assert.doesNotMatch(draft, /Unsigned English form/);
+  assert.match(draft, /Proposed statement/);
+  assert.doesNotMatch(draft, /Signed for and on behalf of/);
+});
+
+test('a changed assessment invalidates approval and a tampered signed artifact cannot support publication', (t) => {
+  const { record, file, run, approve, sign } = fixture(t);
+  approve();
+  sign();
+  record.product.identification = 'notebook 3.2.2, build 183';
+  let result = run();
+  assert.equal(result.report.status, 'awaiting-manufacturer-review');
+  assert.match(result.report.reviewIssues.join(' '), /different revision/);
+
+  approve();
+  sign();
+  file(record.signedDeclaration.file.path, 'different bytes');
+  result = run();
+  assert.equal(result.report.status, 'blocked');
+  assert.ok(
+    result.report.files.some(
+      (f) => f.label === 'Human-signed full declaration' && f.status === 'hash-mismatch',
+    ),
+  );
+});
+
+test('early preparation cannot become ready to sign or publish', (t) => {
+  const { record, run, approve, sign } = fixture(t);
+  record.applicability.status = 'preparing-early';
+  approve();
+  sign();
+  const result = run();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.report.status, 'prepared-early');
+});
+
+test('required translations and software publication links are checked before signature', (t) => {
+  const { record, file, run } = fixture(t);
+  record.declaration.requiredLanguages = ['fr'];
+  record.declaration.fullDeclarationUrl = 'javascript:void(0)';
+  let result = run();
+  assert.equal(result.status, 1);
+  assert.deepEqual(
+    result.report.blockers.map((item) => item.id),
+    ['declaration-fr', 'full-declaration-url'],
+  );
+
+  record.declaration.translations = [
+    { language: 'fr', full: file('dossier/annex-v-fr.md', 'Exemple fictif uniquement.') },
+  ];
+  assert.equal(
+    run().report.status,
+    'blocked',
+    'the selected simplified version needs a translation',
+  );
+  record.declaration.translations[0].simplified = file('dossier/annex-vi-fr.md', 'Exemple fictif.');
+  record.declaration.fullDeclarationUrl = 'https://notebook.example/document/182';
+  result = run();
+  assert.equal(result.report.status, 'awaiting-manufacturer-review');
+});

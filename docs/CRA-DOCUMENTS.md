@@ -57,13 +57,19 @@ Start with one product. Open its existing [applicability decisions](CRA-CATALOGU
 - [ ] Match each security requirement to the checks and records that support it.
 - [ ] Assemble the technical file and note which checks still need evidence.
 - [ ] Draft the information users will receive and flag wording that needs a decision.
-- [ ] Review the declaration fields, assessment route and open items with the manufacturer.
+- [ ] Review the proposed assessment route and open items with the manufacturer. Review declaration fields when a declaration is called for.
 
 Show the checklist after each step. For each gap, record the missing evidence, who can resolve it and the next check. Use a short index for the owner with links to the drafts and evidence. When an assessment tool says an entry is unresolved, check whether you still need an applicability decision or have already identified a missing safeguard. Use the assessed requirements and supporting evidence to judge readiness.
+
+Check what is due for each product before building the sign-off checklist. Use the available dated supply evidence and the planned changes to decide whether the general requirements apply or whether the team is preparing early. For a product supplied before 11 December 2027, review Article 69 and record what would cause you to review applicability again, such as a substantial modification from that date. Keep the current incident reporting duties visible. When preparing early, keep future signature, CE marking and publication steps with their trigger so the owner can finish the present review. [CRA Articles 69 and 71](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_69).
+
+Use the [classification guide](CRA-CATALOGUE.md#choose-how-to-check-conformity) to recommend a route and explain what the manufacturer will need to do. Explain the implications of any open question before asking the owner for a fact. Use the supported route to assemble the draft package. When a declaration is called for, show the manufacturer why the route applies to the exact release and which checks remain. Track release verification, any required outside assessment and signing at that stage.
 
 Before writing drafts inside a Git checkout, check both approved folders. From the project root, `git check-ignore -q -- <planned-file>` succeeds if Git ignores that file. Use `git ls-files -- <draft-folder>` to check for already-tracked files. If Git would pick up the drafts, tell the owner and offer a narrow private exclusion or an already protected destination. A checkout-local `.git/info/exclude` entry also needs to be set up and verified on a second machine. If Git already tracks files there, bring that fact to the owner before changing anything in the existing records. Recheck the protection when you change destinations or resume from another checkout.
 
 For the evidence review, use the Annex I entries in the [catalogue](CRA-CATALOGUE.md). Annex I lists the CRA's security requirements for the product and duties for handling vulnerabilities. For each entry, record its catalogue ID, the affected product and release, what the evidence establishes and the next check. For example, a test of sign-in on a local build shows how that build behaves. To make a claim about a store release, trace the tested code and settings to the artifact that users receive. Products that share code can link to the same test and keep separate proof of where the tested control is deployed. Carry any open checks into the technical file. [CRA Annex I](https://publications.europa.eu/resource/cellar/343ab8c4-d80e-11ef-be2a-01aa75ed71a1.0001.03/DOC_3#page=61)
+
+Label what the evidence already covers, what genuinely needs a decision or a test for this release, and what happens during maintenance or only when a real issue occurs. Group release blockers into a short action list with concrete checks. For a requirement that does not apply, record the reason in the risk assessment. An existing monitor can be evidenced by a test run, and the next scheduled run belongs to ongoing operation. An unverified required safeguard stays open until the team has evidence or a documented applicability decision. [CRA Article 13(2)–(4) and Annex VII](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_13).
 
 | Draft | What to put in it and how to review it |
 | --- | --- |
@@ -71,6 +77,51 @@ For the evidence review, use the Annex I entries in the [catalogue](CRA-CATALOGU
 | Information users will receive | Explain how to identify, install, use, update and retire the product securely. Include the manufacturer and reporting contact, applicable security risks, support details, and the declaration link when applicable. Write for the users' language and verify instructions against the actual product. Leave an unknown end date or URL visibly open in review. [CRA Annex II](https://publications.europa.eu/resource/cellar/343ab8c4-d80e-11ef-be2a-01aa75ed71a1.0001.03/DOC_3#page=63) |
 | Declaration review | Identify the product and manufacturer, the assessment route, and the fields and evidence required for the declaration. Leave approval, signature and issue date open for the manufacturer. If a simplified declaration will accompany the product, confirm the exact address for the full declaration before publishing. [CRA Annexes V and VI](https://publications.europa.eu/resource/cellar/343ab8c4-d80e-11ef-be2a-01aa75ed71a1.0001.03/DOC_3#page=66) |
 
-An agent can assemble these Markdown drafts from your records. The local destination command saves the locations. Automatic document generation is in development.
+An agent can assemble these Markdown drafts from your records. The local destination command saves the draft locations. The conformity command below assembles the reviewed inputs and generates the declaration forms.
 
-At sign-off, preview where the signed package will be retained and where approved user materials will be published. Confirm those final locations with the owner. Keep a versioned copy of the signed record and a reference to the published version with its associated product release. [CRA Article 13(13), (18) and (20)](https://publications.europa.eu/resource/cellar/343ab8c4-d80e-11ef-be2a-01aa75ed71a1.0001.03/DOC_3#page=16)
+For a readiness review, give the owner one short index with the decision, the evidence for each product and the follow-ups still open. Record who will handle each follow-up and when. If the private draft area is already an appropriate place to retain the preparation record, ask the owner to confirm it. That keeps the evidence links working. Before copying to a new location, check that the recipient will still be able to open the linked files and that the destination is private.
+
+When a conformity declaration is due, preview where the signed package will be retained and where approved user materials will be published. Confirm those destinations with the owner. Keep a versioned copy of the signed record and a reference to the published version with its associated product release. [CRA Article 13(13), (18) and (20)](https://publications.europa.eu/resource/cellar/343ab8c4-d80e-11ef-be2a-01aa75ed71a1.0001.03/DOC_3#page=16)
+
+## Prepare the declaration and CE marking
+
+The EU Declaration of Conformity is the statement the manufacturer signs to take responsibility for an identified product's conformity. This workflow covers Module A, where the manufacturer performs the assessment internally. Use the existing classification decision. If it requires a different route, explain what is needed and keep the sign-off step open. Preparing early is supported, including the review form and evidence package. Recheck the applicable legislation and dates before making a formal declaration or marking the product. [CRA Articles 28–32 and 69](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_28).
+
+If you only have the packaged app, start by [finding out which rules apply](CRA-GETTING-STARTED.md#prepare-for-cra). Bring the resulting classification and release records to this checklist.
+
+Show this checklist at the start and after each step. Resume from the saved conformity record and the first open item.
+
+- [ ] Check the product, its market dates and the assessment route. Check the rules that apply to the named release.
+- [ ] Collect the technical file, release records and component inventories. Draft the information users will receive, including the required languages.
+- [ ] Generate the private review package. Resolve blockers and record the manufacturer's approval of the exact reviewed version.
+- [ ] Have an authorized person sign the full declaration. Retain the signed file and verify its link to the approved package.
+- [ ] Have the manufacturer authorize publication. Check where users can access the declaration and CE marking, then record what was published.
+
+### Generate a private review package
+
+Use the [fictional record](../examples/cra-conformity/record.json) as a starting point. With an agent, describe the product and point it to your existing decisions and evidence. Ask it to fill in the record and explain any remaining questions. Keep the record in the private product workspace with file paths relative to it. Each input has a SHA-256 fingerprint, which lets the tool detect changes after review. Keep bulky originals in your approved evidence store with a retained reference. The package can include the technical document, Annex I evidence and risk decisions, customer information, and release inventories. Mark missing or partial coverage and record unresolved mandatory requirements under `blockers`.
+
+To find a file's fingerprint yourself, run `shasum -a 256 path/to/file` and use the first value. When a decision changes, update the original product record. The exported `source-record.json` preserves the snapshot for that review.
+
+From the toolkit checkout, install its dependencies with `npm ci`. Point the command at your record and a new private directory inside the approved local destination. The command creates the directory, and any parent must already exist. For an external document destination, prepare the package locally and confirm the exact external write with the owner before sending it.
+
+```sh
+node src/cli.mjs conformity --record examples/cra-conformity/record.json
+node src/cli.mjs conformity --record "$CONFORMITY_RECORD" --output "$PRIVATE_REVIEW_DIR"
+```
+
+Open the generated `README.md` for the checklist and the next step. Read `annex-vii.md` for the technical file and supporting evidence. Review the copied Annex II user information and open `annex-v-en.html` in a browser to read or print the English form. Supply human-reviewed translations for the languages required in the Member States where you supply the product. The package can also produce `annex-vi-en.html` when you elect to accompany the product with the simplified declaration. It needs the exact customer URL for the full declaration. [CRA Articles 13(18) and (20), 28(2), and Annexes II and V–VII](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_13).
+
+Keep proposed wording and open questions in review. The English preview shows the proposed statement. The signing fields appear only in the package generated after approval. Keep translation drafts in the review material until the wording is approved. For another language, prepare the approved text as a PDF or another document your signing process accepts, with the signing fields required by Annex V.
+
+### Record signature and publication
+
+Ask the manufacturer to review the product and release, identified legal obligations, evidence and declaration wording in one package. After their approval, record the approver's name, role and date under `approval`, with the returned `reviewSha256`. That fingerprint ties approval to the reviewed inputs. If the record or an input changes, verify the revision before relying on the earlier approval.
+
+After recording approval, regenerate the package with `--output` pointing to a new private directory. When the result shows `ready-for-signature`, open the declaration in that directory. The authorized person completes the place and date of issue, name, role and signature. They can print the reviewed declaration for signing or use the company's approved signing process. Retain the full signed file and record its path, fingerprint, signatory, role, place, date and review fingerprint under `signedDeclaration`. Rerun the check. It verifies the retained bytes and the reference to the review. The manufacturer attests to the signature and the conformity decision. [CRA Article 28 and Annex V](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_28).
+
+After separate manufacturer authorization, use the [official CE artwork](https://single-market-economy.ec.europa.eu/single-market/goods/ce-marking_en#how-to-reproduce-the-ce-mark). Keep the proportions and make the mark visible and legible. For software, place it on the full declaration or on an accompanying website in a section users can reach easily and directly. Check that the mark applies to the product and that the declaration covers any other legislation that also requires it. If you place the mark on the declaration, prepare the marked document with the signer so the retained and published file is the one the company approved. Use the full or simplified document route chosen in the record. Check access from a user's view and retain a receipt. Record that receipt's path and fingerprint, who approved publication and when, the publication date, and the fingerprints of the review and signed declaration under `publication`. [CRA Article 30](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_30) · [CE marking principles and proportions](https://eur-lex.europa.eu/eli/reg/2008/765/2021-07-16/eng).
+
+Use the [conformity record schema](../schemas/cra-conformity.json) for the exact field names. Ask the agent to read the schema and update the record using the approval and documents you provide.
+
+Keep the technical file and signed declaration available for the applicable retention period. Reopen this record when a release changes the scope, evidence or applicability decision. [CRA Article 13(13)](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_13).

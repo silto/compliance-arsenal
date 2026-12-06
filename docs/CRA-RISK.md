@@ -16,6 +16,12 @@ Keep one short record per risk in your approved product workspace. Start with wh
 | How you checked       | Record the date, exact version or environment, method, result and a private reference for the supporting record. State what the check covers and what remains unverified.            |
 | What remains          | Note the harm that could still occur and any missing evidence. Give the next action or decision to a named person or role and record when to revisit it.                             |
 
+## Choose a proportionate response
+
+Check what the product actually exposes, what users rely on and how serious a plausible failure would be. Reuse an existing safeguard and its dated evidence when they cover the requirement. Where evidence is missing, choose a focused check that can change the decision. Fix applicable requirement gaps and address known vulnerabilities promptly in line with their risk. A small customer count can inform likely exposure. Consider the sensitivity of the data and what each customer could lose as well. [CRA Article 13(2), (3) and (7) and Annex I](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_13).
+
+For example, a small app already has a monitored way to receive security reports. Its optional signed-in form sends mail in the background so the app stays responsive. Verify the advertised security contact and record who reads it. Consider extra work on the signed-in form if people rely on it for timely reports or there is evidence of missed reports. Keep a short record of the current safeguard and what would make you revisit the decision.
+
 ## Check that the safeguard works where users need it
 
 In the fictional scheduling app, a provider’s dashboard shows daily snapshots of the database. That confirms the backup setting. To check recovery, the maintainer restores fictional appointments in an isolated test environment and verifies that the app can open them. If appointment attachments live in another service, the maintainer also restores a matching sample file and checks that the right user can open it. Record the test result for that environment. Keep real recovery time or missing file coverage open until you have evidence. Before reopening service after a restore that might bring back erased personal data, use the [restore check](DATA-ERASURE.md#check-a-restore-before-reopening).

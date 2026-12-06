@@ -115,6 +115,8 @@ node "$TOOLKIT_DIR/src/cli.mjs" init --repo "$PRODUCT_REPO" --case-storage local
 
 Local setup prepares the ignored `compliance/cra/cases/` directory with owner-only permissions where supported. Git ignore helps avoid accidental additions. Use an access-controlled machine and approved backups.
 
+Check whether the person who files can still reach the case while away from their usual device. If the records live only on that device, record the limitation and agree where to keep a private timeline if it becomes unavailable. In a live case, save the facts and original timestamps that are available and continue the deadline-based review. Reconcile the records when access returns. A relay contact can pass along the facts and urgency. A backup filer needs separate company authorization and their own portal access.
+
 For an external case system, supply the destination and an optional connector name. These are example values for a fictional private Notion location.
 
 ```sh
@@ -155,6 +157,7 @@ Use the project’s completed profile and copy a [fictional case](../examples/cr
 
 - Use verified product, manufacturer, coordinator, responsible role and release identifiers from the project profile. Resolve uncertainties as part of triage.
 - Set the case’s mode to `real` for an actual incident. Record what is confirmed, reported by others or an interpretation. Link evidence to released versions and record release and classification decisions as they become known. Use an approved private case ID or link in `sourceReference` if evidence is in Jira, Notion or another system. The tool does not open these references. Local evidence files use paths relative to the case file and may have a SHA-256 digest.
+- When a release or brand differs from the starting profile, save a private copy for the affected product and add the verified release identifiers. Use that product ID in the case. Its affected releases and any release named by the evidence must refer to IDs in that profile. If the affected build is uncertain, record the uncertainty and check what users actually received. A shared cause can link separate product records to the same private timeline.
 - Record UTC timestamps and a separate assessment for each reporting trigger. Add submission timestamps and confirmation references only after the actual submissions. Keep drafts and generated results private because they contain your case summaries.
 - Compare the report’s assessment with the evidence. Ask the agent to flag claims or suggested user actions that go beyond the facts. The CLI validates the structure and compares recorded dates. The authorized person decides whether the facts support a report, reviews disclosure and files through the portal.
 - Use the exact early warning and follow-up limits shown in the tool. Treat final-report dates as planning dates and confirm any legal calendar cutoff in a real case. The portal’s reminder can use a different starting event. [ENISA FAQ, question 26](https://www.enisa.europa.eu/topics/product-security/vulnerability-services/eu-incident-response-and-cyber-crisis-management/single-reporting-platform-srp/frequently-asked-questions)

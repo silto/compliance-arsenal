@@ -1,0 +1,32 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "field-journal@2.0.0",
+      "name": "Field Journal (fictional)",
+      "version": "2.0.0"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "example-note-reader@1.2.0",
+      "name": "example-note-reader",
+      "version": "1.2.0",
+      "purl": "pkg:npm/example-note-reader@1.2.0"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "field-journal@2.0.0",
+      "dependsOn": ["example-note-reader@1.2.0"]
+    },
+    {
+      "ref": "example-note-reader@1.2.0",
+      "dependsOn": []
+    }
+  ]
+}

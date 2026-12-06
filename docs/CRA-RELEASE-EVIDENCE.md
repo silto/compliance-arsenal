@@ -54,6 +54,15 @@ The [release-record schema](../schemas/release-record.json) and [fictional examp
 
 ## Find the evidence in your release workflow
 
+### If you publish through an app store
+
+Check the store record for each app, platform and build. An upload means the store received your file. Review approval means the store accepted a submission for its listed channel. The production record tells you whether customers can get the build. When a user says it is “in the store,” tell them which of these stages you verified and what they can do next.
+
+- **Google Play.** Open the exact release under **Production** and check the version name and code, availability, rollout date, countries and percentage. The track's latest-release heading can include an approved change that still awaits publication. Use the release details to confirm **Available on Google Play** for that build. A release ready to publish under **Closed testing** will reach that test group. If you intend a customer release, select the existing bundle from the library in a Production release and follow the review and publishing steps for that track. With managed publishing, verify that the approved change is under Production before publishing it. [Play release steps](https://support.google.com/googleplay/android-developer/answer/9859348) · [Managed publishing](https://support.google.com/googleplay/android-developer/answer/9859654).
+- **App Store.** In App Store Connect, check which build is attached to the version and read its distribution status. If the team chose manual release, approval moves it to **Pending Developer Release**. The release owner still needs to release it and verify distribution after processing. Record the version, build, availability and date from the approved production record. [Apple distribution statuses](https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-submission-statuses) · [Manual release](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/select-an-app-store-version-release-option).
+
+Keep signed build evidence even while customer distribution is pending. Recheck the production record after release and keep any usage or update test as separate evidence.
+
 ### If you build or publish with Expo EAS
 
 1. **EAS Build.** Open the build details in Expo. Save the EAS build ID and link, platform, build profile, app version and native build number. Download the matching app file and save its fingerprint and dependency inventory in your evidence folder. Save the Git commit and any local changes supplied to the build. The default EAS upload can include uncommitted changes, so verify how the build got its source before relying on the Git hash. [Expo cloud build details](https://docs.expo.dev/tutorial/eas/android-development-build/) · [Files sent to EAS Build](https://docs.expo.dev/build-reference/project-upload/).

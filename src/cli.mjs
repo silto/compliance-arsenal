@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import { loadCatalogue } from './catalogue.mjs';
 import { checkCase } from './check.mjs';
+import { checkConformity } from './conformity.mjs';
 import { configureDocumentDestination, initializeProject } from './initialization.mjs';
 import { checkRelease } from './release.mjs';
 import { renderReport } from './report.mjs';
@@ -12,6 +13,7 @@ const usage = [
   '         [--case-storage <local|external>] [--case-destination <reference>] [--case-connector <name>]',
   '       node src/cli.mjs catalogue [--section <id>] [--assessment <file>]',
   '       node src/cli.mjs release-check --record <file>',
+  '       node src/cli.mjs conformity --record <file> [--output <new-private-directory>]',
   '       node src/cli.mjs document-destination --repo <repo-root> [--apply]',
   '         [--storage <local|external> --destination <folder-or-reference>] [--connector <name>]',
 ].join('\n');
@@ -78,6 +80,18 @@ function main() {
     if (result.status !== 'passed') process.exitCode = 1;
     return;
   }
+  if (command === 'conformity') {
+    const { values, tokens } = parseArgs({
+      args,
+      options: { record: { type: 'string' }, output: { type: 'string' } },
+      tokens: true,
+    });
+    if (!values.record || tokens.length !== Object.keys(values).length) throw new Error(usage);
+    const result = checkConformity(values.record, values.output);
+    process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+    if (result.status === 'blocked') process.exitCode = 1;
+    return;
+  }
   if (command !== 'check' && command !== 'report') throw new Error(usage);
   const { values, tokens } = parseArgs({
     args,
@@ -98,6 +112,7 @@ try {
   let label = 'CRA reporting';
   if (command === 'catalogue') label = 'CRA catalogue';
   if (command === 'release-check') label = 'Release evidence';
+  if (command === 'conformity') label = 'Conformity review';
   if (command === 'document-destination') label = 'Document destination';
   process.stderr.write(`${label}: ${error.message}\n`);
   process.exitCode = 1;
