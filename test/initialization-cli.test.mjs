@@ -30,7 +30,6 @@ const cases = 'compliance/cra/cases';
 const storagePolicy = 'compliance/cra/case-storage.json';
 const privateDestination = 'compliance/cra/case-destination.json';
 const documentDestination = 'compliance/cra/document-destination.json';
-const toolkitPath = 'compliance/cra/toolkit-path';
 const localStorage = ['--case-storage', 'local'];
 const externalStorage = ['--case-storage', 'external'];
 const startMarker = '<!-- compliance-arsenal:incident-intake:start -->';
@@ -41,7 +40,7 @@ const commandEnvironment = {
   GIT_CONFIG_NOSYSTEM: '1',
   GIT_CONFIG_COUNT: '0',
 };
-for (const name of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'CRA_TOOLKIT_DIR']) {
+for (const name of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE']) {
   delete commandEnvironment[name];
 }
 
@@ -315,9 +314,7 @@ test('fresh initialization previews the repository changes and requests a storag
   assert.equal(preview.mode, 'preview');
   assert.equal(preview.caseStorage, null);
   const previewPaths = preview.changes.map(({ path }) => path);
-  for (const expected of ['AGENTS.md', guide, template, toolkitPath]) {
-    assert.ok(previewPaths.includes(expected), `missing preview path: ${expected}`);
-  }
+  assert.deepEqual(previewPaths.sort(), ['AGENTS.md', template, guide]);
   assert.ok(preview.nextSteps.some((step) => /local/i.test(step) && /external/i.test(step)));
   assert.deepEqual(snapshot(repo), before);
   assertConflict(repo, /case-storage|storage choice|local.*external/i);
@@ -344,15 +341,13 @@ test('local storage initialization previews without writing, applies once, and r
   assert.equal(agents.split(endMarker).length, 2);
   assert.match(agents, /docs\/CRA-REPORTING\.md/);
   assert.ok(agents.includes(preparationGuide));
-  assert.ok(existsSync(join(read(repo, toolkitPath).trimEnd(), preparationGuide)));
-  assert.match(read(repo, guide), /CRA_TOOLKIT_DIR/);
-  assert.match(read(repo, guide), /compliance\/cra\/toolkit-path/);
-  assert.equal(read(repo, toolkitPath), toolkit + '\n');
+  const projectGuide = read(repo, guide);
+  assert.match(projectGuide, /references\/cra\/incident-intake\.md/);
+  assert.match(projectGuide, /references\/cra\/enisa-reporting-portal\.md/);
+  assert.match(projectGuide, /\.agents\/skills\/compliance-arsenal\/src\/cli\.mjs/);
   if (process.platform !== 'win32') {
-    assert.equal(mode(repo, toolkitPath), 0o600);
     assert.equal(mode(repo, cases), 0o700);
   }
-  assertIgnored(repo, toolkitPath);
   assertIgnored(repo, `${cases}/illustration.json`);
   assert.deepEqual(JSON.parse(read(repo, storagePolicy)), { mode: 'local' });
   assert.equal(existsSync(join(repo, privateDestination)), false);
@@ -368,6 +363,7 @@ test('local storage initialization previews without writing, applies once, and r
   assert.deepEqual(profileTemplate.product.releases, []);
   assert.equal(existsSync(join(repo, profile)), false);
 
+  write(repo, guide, projectGuide + '\nUse the project incident channel for escalation.\n');
   const after = snapshot(repo);
   const rerun = succeeds(repo, '--apply');
   assert.equal(rerun.caseStorage, 'local');
@@ -468,7 +464,6 @@ test('external storage keeps the destination and connector private and skips the
 
   // A new checkout retains the shared mode and needs its own ignored local settings.
   rmSync(join(repo, privateDestination));
-  rmSync(join(repo, toolkitPath));
   const checkout = snapshot(repo);
   const newPreview = succeeds(repo);
   assert.equal(newPreview.caseStorage, 'external');
@@ -522,52 +517,12 @@ test('setup preserves existing instruction and ignore bytes including CRLF and n
 
 test('setup keeps existing rules and verifies effective ignores when local rules negate them', (t) => {
   const { repo } = testRepo(t);
-  const existingIgnore = '/cases/\n!/cases/\n/toolkit-path\n!/toolkit-path\n';
+  const existingIgnore = '/cases/\n!/cases/\n';
   write(repo, ignoreRules, existingIgnore);
 
   succeeds(repo, '--apply', ...localStorage);
   assert.ok(read(repo, ignoreRules).startsWith(existingIgnore));
   assertIgnored(repo, `${cases}/illustration.json`);
-  assertIgnored(repo, toolkitPath);
-  assert.deepEqual(succeeds(repo, '--apply').changes, []);
-});
-
-test('rerunning older managed setup adds the preparation route to the active instructions only', (t) => {
-  const { repo } = testRepo(t);
-  const activeInstructions = 'AGENTS.override.md';
-  write(repo, activeInstructions, '# Private instructions\r\n');
-  succeeds(repo, '--apply', ...localStorage);
-
-  const beforeBlock = [
-    '# Private instructions',
-    '',
-    startMarker,
-    'Use the [incident guide](docs/CRA-REPORTING.md) to review concerns.',
-    'Keep this project-specific escalation note.',
-    '',
-  ].join('\r\n');
-  const afterBlock = `${endMarker}\r\n\r\nKeep this unrelated paragraph.`;
-  write(repo, activeInstructions, beforeBlock + afterBlock);
-  const before = snapshot(repo);
-
-  const preview = succeeds(repo);
-  assert.deepEqual(
-    preview.changes.map(({ path, action }) => ({ path, action })),
-    [{ path: activeInstructions, action: 'update' }],
-  );
-  assert.deepEqual(snapshot(repo), before);
-
-  const applied = succeeds(repo, '--apply');
-  assert.deepEqual(applied.changes, preview.changes);
-  const after = snapshot(repo);
-  const instructions = read(repo, activeInstructions);
-  assert.ok(instructions.startsWith(beforeBlock));
-  assert.ok(instructions.endsWith(afterBlock));
-  assert.ok(instructions.includes(preparationGuide));
-  assert.equal(instructions.replaceAll('\r\n', '').includes('\n'), false);
-  before.delete(activeInstructions);
-  after.delete(activeInstructions);
-  assert.deepEqual(after, before);
   assert.deepEqual(succeeds(repo, '--apply').changes, []);
 });
 
@@ -591,54 +546,28 @@ test('a non-empty AGENTS.override.md receives the active routing block', (t) => 
   assert.match(active, /docs\/CRA-REPORTING\.md/);
 });
 
-test('explicit adoption retains the existing guide, agent route and valid profile without a toolkit pointer', (t) => {
-  const { repo } = testRepo(t);
-  const instructions = '# Existing project\n\nSee [this incident guide](docs/CRA-REPORTING.md).';
-  const existingGuide = [
-    '# Existing product reporting',
-    '',
-    'Follow `skills/cra-incident-intake/SKILL.md` in the selected shared checkout.',
-    'Use the [local profile](../compliance/cra/reporting-profile.json).',
-    'Keep case material in `compliance/cra/cases/`.',
-  ].join('\r\n');
-  const existingProfile = read(toolkit, 'examples/cra-reporting/product.json');
-  write(repo, 'AGENTS.md', instructions);
-  write(repo, guide, existingGuide);
-  write(repo, profile, existingProfile);
-  write(repo, ignoreRules, '/cases/\n');
-  mkdirSync(join(repo, cases));
-  chmodSync(join(repo, cases), 0o700);
-
-  assertConflict(repo, /adopt|existing.*guide/i);
-  const preview = succeeds(repo, '--adopt-guide');
-  const applied = succeeds(repo, '--apply', '--adopt-guide');
-  assert.equal(preview.mode, 'preview');
-  assert.equal(applied.mode, 'apply');
-  assert.equal(applied.caseStorage, 'local');
-  assert.deepEqual(applied.changes, preview.changes);
-  assert.deepEqual(applied.changes, []);
-  for (const retained of ['AGENTS.md', guide, profile]) {
-    assert.ok(applied.reused.includes(retained), `missing reused path: ${retained}`);
-  }
-  assert.equal(read(repo, 'AGENTS.md'), instructions);
-  assert.equal(read(repo, guide), existingGuide);
-  assert.equal(read(repo, profile), existingProfile);
-  assert.equal(existsSync(join(repo, toolkitPath)), false);
-  assertIgnored(repo, `${cases}/illustration.json`);
-  const after = snapshot(repo);
-  assert.deepEqual(succeeds(repo, '--apply', '--adopt-guide').changes, []);
-  assert.deepEqual(snapshot(repo), after);
-});
-
-test('adoption rejects an existing guide with no active agent route', (t) => {
+test('setup leaves an existing product reporting guide and records alone', (t) => {
   const { repo } = testRepo(t);
   write(
     repo,
-    guide,
-    'Use `skills/cra-incident-intake/SKILL.md` and `compliance/cra/reporting-profile.json`.\n',
+    'AGENTS.md',
+    '# Product instructions\n\nSee [this incident guide](docs/CRA-REPORTING.md).',
   );
-  write(repo, 'AGENTS.md', '# Product instructions\n');
-  assertConflict(repo, /agent|route|guide|CRA-REPORTING/i, '--adopt-guide', ...localStorage);
+  write(
+    repo,
+    guide,
+    '# Product reporting\n\nKeep this guide and the approved local cases folder.\n',
+  );
+  write(repo, profile, read(toolkit, 'examples/cra-reporting/product.json'));
+  write(repo, ignoreRules, '/cases/\n');
+  write(repo, `${cases}/illustration.json`, '{}\n');
+
+  const before = snapshot(repo);
+  const preview = runInit(repo, ...localStorage);
+  assert.notEqual(preview.status, 0);
+  assert.match(preview.stderr, /already exists.*private storage and agent instructions/i);
+  assert.deepEqual(snapshot(repo), before);
+  assertConflict(repo, /already exists/i, ...localStorage);
 });
 
 test(

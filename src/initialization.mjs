@@ -25,9 +25,6 @@ const paths = {
   storage: 'compliance/cra/case-storage.json',
   destination: 'compliance/cra/case-destination.json',
   documentDestination: 'compliance/cra/document-destination.json',
-  pointer: 'compliance/cra/toolkit-path',
-  skill: 'skills/cra-incident-intake/SKILL.md',
-  preparationGuide: 'docs/CRA-GETTING-STARTED.md',
 };
 const start = '<!-- compliance-arsenal:incident-intake:start -->';
 const end = '<!-- compliance-arsenal:incident-intake:end -->';
@@ -115,10 +112,10 @@ function repoIgnoreExists(root, path) {
   );
 }
 
-function checkPrivateIndex(root, privatePaths = [paths.cases, paths.pointer, paths.destination]) {
+function checkPrivateIndex(root, privatePaths = [paths.cases, paths.destination]) {
   if (git(root, ['ls-files', '-z', '--', ...privatePaths])) {
     throw new Error(
-      'Git already tracks private CRA storage, a destination or its toolkit path. Review the index and history before setup.',
+      'Git already tracks private CRA records or a destination. Review the index and history before setup.',
     );
   }
 }
@@ -152,7 +149,7 @@ function json(record) {
   return JSON.stringify(record, null, 2) + '\n';
 }
 
-function planStorage(root, options, guide, cases, write, reused, nextSteps) {
+function planStorage(root, options, guide, write, reused, nextSteps) {
   const requested = options['case-storage'];
   const reference = options['case-destination'];
   const connector = options['case-connector'];
@@ -167,12 +164,7 @@ function planStorage(root, options, guide, cases, write, reused, nextSteps) {
   ) {
     throw new Error(paths.storage + ' must contain only the case storage mode, local or external.');
   }
-  const legacyLocal =
-    !policy &&
-    guide?.content.includes(paths.cases + '/') &&
-    cases?.isDirectory() &&
-    repoIgnoreExists(root, paths.cases + '/');
-  const recorded = policy?.mode ?? (legacyLocal ? 'local' : null);
+  const recorded = policy?.mode;
   if (requested && recorded && requested !== recorded) {
     throw new Error(
       'Case storage already uses ' +
@@ -238,7 +230,7 @@ function planStorage(root, options, guide, cases, write, reused, nextSteps) {
     );
   }
   if (policy) reused.push(paths.storage);
-  else if (mode && !legacyLocal) write(paths.storage, null, json({ mode }));
+  else if (mode) write(paths.storage, null, json({ mode }));
   return { mode, destinationReady, destinationExists: Boolean(destinationFile) };
 }
 
@@ -247,7 +239,6 @@ function template(toolkit, name) {
 }
 
 function plan(root, toolkit, options) {
-  const adoptGuide = options['adopt-guide'];
   const files = [];
   const reused = [];
   const nextSteps = [];
@@ -257,12 +248,16 @@ function plan(root, toolkit, options) {
   }
 
   const guide = file(root, paths.guide);
-  const useExistingGuide = guide && !guide.content.includes(guideMarker);
+  if (guide && !guide.content.includes(guideMarker)) {
+    throw new Error(
+      paths.guide +
+        ' already exists. Review the existing reporting setup and use its private storage and agent instructions.',
+    );
+  }
   const override = file(root, 'AGENTS.override.md');
   const agentPath = override?.bytes.length ? 'AGENTS.override.md' : 'AGENTS.md';
   const agents = agentPath === 'AGENTS.override.md' ? override : file(root, agentPath);
   const instructions = agents?.content ?? '';
-  const linked = /\]\((?:\.\/)?docs\/CRA-REPORTING\.md\)/.test(instructions);
   const starts = instructions.split(start);
   const ends = instructions.split(end);
   const hasMarkers = starts.length > 1 || ends.length > 1;
@@ -278,31 +273,13 @@ function plan(root, toolkit, options) {
         ' has an incomplete or duplicate Compliance Arsenal block. Review the existing instructions.',
     );
   }
-  if (
-    useExistingGuide &&
-    !(
-      adoptGuide &&
-      linked &&
-      guide.content.includes(paths.skill) &&
-      guide.content.includes(paths.profile)
-    )
-  ) {
-    throw new Error(
-      paths.guide +
-        ' already exists. Review the agent link, shared skill and profile references, then use --adopt-guide.',
-    );
-  }
-  if (adoptGuide && !guide)
-    throw new Error('--adopt-guide requires an existing ' + paths.guide + '.');
-
   checkPrivateIndex(root);
   const cases = entry(root, paths.cases);
-  const storage = planStorage(root, options, guide, cases, write, reused, nextSteps);
+  const storage = planStorage(root, options, guide, write, reused, nextSteps);
   const protectedPaths = [];
   if (storage.mode === 'local' || cases) protectedPaths.push(paths.cases + '/');
   if (storage.mode === 'external' || storage.destinationExists)
     protectedPaths.push(paths.destination);
-  if (!useExistingGuide || entry(root, paths.pointer)) protectedPaths.push(paths.pointer);
   const ignore = file(root, paths.ignore);
   const rules = missingIgnoreRules(root, protectedPaths);
   if (rules.length)
@@ -336,34 +313,16 @@ function plan(root, toolkit, options) {
         ' from the starter when those facts are available.',
     );
   }
-  if (!useExistingGuide) {
-    write(
-      paths.pointer,
-      file(root, paths.pointer),
-      toolkit + '\n',
-      process.platform === 'win32' ? undefined : 0o600,
-    );
-  }
   if (guide) reused.push(paths.guide);
   else write(paths.guide, null, template(toolkit, 'project-guide.md'));
-  const addAgentBlock = !hasMarkers && !(guide && linked);
-  const managedInstructions = hasMarkers ? starts[1].split(end)[0] : '';
-  const addPreparationRoute =
-    hasMarkers && !useExistingGuide && !managedInstructions.includes(paths.preparationGuide);
-  if (addAgentBlock || addPreparationRoute) {
-    const updated = addAgentBlock
-      ? append(instructions, template(toolkit, 'agent-instructions.md'), true)
-      : instructions;
-    const blockEnd = updated.indexOf(end);
-    const beforeEnd = append(
-      updated.slice(0, blockEnd),
-      template(toolkit, 'agent-preparation-route.md'),
-      true,
+
+  if (hasMarkers) reused.push(agentPath);
+  else
+    write(
+      agentPath,
+      agents,
+      append(instructions, template(toolkit, 'agent-instructions.md'), true),
     );
-    write(agentPath, agents, beforeEnd + updated.slice(blockEnd));
-  } else {
-    reused.push(agentPath);
-  }
 
   // A higher-level ignore rule can hide the portable setup from collaborators.
   for (const path of new Set([paths.guide, agentPath, ...files.map(({ path }) => path)])) {
@@ -522,12 +481,13 @@ export function initializeProject(options) {
   const { repo, apply: shouldApply } = options;
   const root = rootOf(repo);
   const toolkit = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
-  if (/[\r\n]/.test(toolkit) || !file(toolkit, paths.skill)) {
-    throw new Error(
-      'Run init from a readable Compliance Arsenal checkout with ' +
-        paths.skill +
-        ' and a single-line path.',
-    );
+  const hasSkill = ['', 'skills/compliance-arsenal/'].some(
+    (prefix) =>
+      file(toolkit, prefix + 'SKILL.md') &&
+      file(toolkit, prefix + 'references/cra/incident-intake.md'),
+  );
+  if (!hasSkill) {
+    throw new Error('Run init from the Compliance Arsenal skill or its development repository.');
   }
   if (root === toolkit) throw new Error('--repo must point to the product checkout.');
 

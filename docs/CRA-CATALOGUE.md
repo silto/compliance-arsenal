@@ -6,7 +6,7 @@ Start with a description of what your product does, who offers it and how custom
 
 ## Read the catalogue
 
-Run the catalogue from the toolkit checkout after installing its dependencies.
+Run the catalogue from the installed skill directory with a compatible Node runtime.
 
 ```sh
 node src/cli.mjs catalogue

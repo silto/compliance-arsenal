@@ -19,7 +19,7 @@ Reuse a destination the owner already approved for these drafts. If the project 
 
 ### Preview from the command line
 
-From the toolkit checkout, set `PRODUCT_REPO` to the product repository's absolute path. Check for a saved destination or see the suggested default.
+From the installed skill directory, set `PRODUCT_REPO` to the product repository's absolute path. With a compatible Node runtime, check for a saved destination or see the suggested default. These examples use a POSIX shell.
 
 ```sh
 node src/cli.mjs document-destination --repo "$PRODUCT_REPO"
@@ -106,7 +106,7 @@ Use the [fictional record](../examples/cra-conformity/record.json) as a starting
 
 To find a file's fingerprint yourself, run `shasum -a 256 path/to/file` and use the first value. When a decision changes, update the original product record. The exported `source-record.json` preserves the snapshot for that review.
 
-From the toolkit checkout, install its dependencies with `npm ci`. Point the command at your record and a new private directory inside the approved local destination. The command creates the directory, and any parent must already exist. For an external document destination, prepare the package locally and confirm the exact external write with the owner before sending it.
+Run the command from the installed skill directory. Point it at your record and a new private directory inside the approved local destination. The command creates the directory, and any parent must already exist. For an external document destination, prepare the package locally and confirm the exact external write with the owner before sending it.
 
 ```sh
 node src/cli.mjs conformity --record examples/cra-conformity/record.json

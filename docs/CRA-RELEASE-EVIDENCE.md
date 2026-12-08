@@ -32,7 +32,7 @@ Before approving distribution, check data flows for enabled third-party integrat
 
 ### Check the record before you rely on it
 
-Ask your agent to verify the build record and explain any gaps. To try it yourself, run this from the toolkit checkout after installing its dependencies.
+Ask your agent to verify the build record and explain any gaps. To try it yourself, run this from the installed skill directory with a compatible Node runtime.
 
 ```sh
 node src/cli.mjs release-check --record examples/cra-release/record.json

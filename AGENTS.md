@@ -8,6 +8,8 @@ When a user starts using Compliance Arsenal or asks to resume a workflow, follow
 
 Write internal scripts and tests so a reviewer can follow their behavior. Use descriptive names, explicit control flow and comments that explain non-obvious decisions. Run `npm run format` for JavaScript changes and verify with `npm run format:check` and `npm test`.
 
+Maintain the portable customer entry under `skills/compliance-arsenal/`. Follow the [skill release guide](docs/SKILL-RELEASE.md) to build the allowlisted package, verify both installation paths and review a version before distribution.
+
 Put work-in-progress specs, plans, tickets and research in the ignored `docs/discovery/` directory. Put maintained Markdown documentation in `docs/`. Keep product source, pilot-only configurations and private evidence in the owning product workspace. Use synthetic data for reusable examples and tests.
 
 Treat the Official Journal as the binding regulatory source. Record the status and dates of source versions, and keep interpretations, engineering controls and evidence distinct. Automation validates individual inputs and evidence. Manufacturer decisions, reports and declarations require human ownership and approval.

@@ -19,11 +19,11 @@ Local tools and guidance for developers working through the EU Cyber Resilience 
 
 ## Use the guides with or without an agent
 
-You can follow the guides above directly. If you work with an agent, make this toolkit checkout available in the environment where the agent works and open your product repository. You can start by saying “I’m new to Compliance Arsenal. What can I do with it?” When you’re ready to set up the project, the [reporting initializer](docs/CRA-REPORTING.md#initialize-a-product-repository) previews the setup and asks where to keep private incident records before it applies changes.
+You can follow the guides above directly. In Codex, [install the reviewed skill release](docs/SKILL-RELEASE.md#install-the-reviewed-release-in-codex) in your product repository. Open a new session and try “Use $compliance-arsenal. I’m new to the CRA. What should I do first?” When you’re ready to set up the project, the [reporting initializer](docs/CRA-REPORTING.md#initialize-a-product-repository) previews the setup and helps you choose where to keep private incident records.
 
 The agent starts with a [plain-language menu](docs/CRA-GETTING-STARTED.md#choose-what-you-want-to-do) and shows a checklist for the process you choose. It updates that checklist after each step so you can see what’s done and what comes next.
 
-The setup adds short notes to the product’s repository instructions. They point the agent to the shared incident workflow during ordinary debugging and to the preparation guide for general CRA questions. Open a new agent session after setup and try it with a fictional issue such as “A customer says their data changed without them doing anything. What should I do first?” If your agent works on another machine, make the reviewed toolkit checkout available there too. [Setup on another machine](docs/CRA-REPORTING.md#set-up-another-machine).
+The setup adds short notes to the product’s repository instructions. They point the agent to the incident workflow when authorized debugging uncovers signs of a compromise, and to the preparation guide for general CRA questions. Try a fictional issue such as “A customer says their data changed without them doing anything. What should I do first?” Install the same approved skill release on another machine. [Setup on another machine](docs/CRA-REPORTING.md#set-up-another-machine).
 
 The preparation guide takes you through the evidence to gather for a first review. Use the [document guide](docs/CRA-DOCUMENTS.md#prepare-the-declaration-and-ce-marking) to assemble the private review package and generate a printable declaration.
 
@@ -35,4 +35,4 @@ Keep your product profile, case records and evidence in your own workspace. The 
 
 ## Contributing
 
-Run `npm run format` to format the JavaScript source and tests with the pinned Prettier version. Before submitting a change, run `npm run format:check` and `npm test`.
+Run `npm run format` to format JavaScript with the pinned Prettier version. Before submitting a change, run `npm run format:check` and `npm test`. [Build and verify a skill release](docs/SKILL-RELEASE.md#build-and-verify-the-release).

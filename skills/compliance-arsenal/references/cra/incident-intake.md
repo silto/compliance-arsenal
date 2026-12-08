@@ -1,13 +1,8 @@
----
-name: cra-incident-intake
-description: Investigate suspected product security incidents, including ordinary bug reports that later reveal credible signs of compromise. Guide the company’s authorized representative through EU Cyber Resilience Act Article 14 triage, deadlines, and ENISA reporting screens.
----
-
 # CRA incident intake
 
 ## Start with the problem
 
-Determine whether this is a real case, a rehearsal, or a request about a portal screen. Assume the user is new to CRA reporting unless they ask for an expert-level answer. For each relevant step, give the next action and briefly explain why. Include that explanation when the user gives a correct answer or the product profile already supplies the facts. In a real case, lead with what to do now and ask only for facts needed for that action. Use questions and examples to teach during rehearsals. Reuse an existing product profile, security contacts and approved access. Keep the product and exact release under investigation explicit. When a user needs help navigating, read the [portal walkthrough](references/enisa-reporting-portal.md) and explain the current panel before advancing.
+Determine whether this is a real case, a rehearsal, or a request about a portal screen. Assume the user is new to CRA reporting unless they ask for an expert-level answer. For each relevant step, give the next action and briefly explain why. Include that explanation when the user gives a correct answer or the product profile already supplies the facts. In a real case, lead with what to do now and ask only for facts needed for that action. Use questions and examples to teach during rehearsals. Reuse an existing product profile, security contacts and approved access. Keep the product and exact release under investigation explicit. When a user needs help navigating, read the [portal walkthrough](enisa-reporting-portal.md) and explain the current panel before advancing.
 
 Check the project’s chosen case storage before saving real case data. For external storage, read the [case-system handoff](../../docs/CRA-REPORTING.md#use-an-external-case-system) before using a connector, preparing a local snapshot or handing a reviewed draft to the authorized person. Ask for the approved destination if it is missing, and keep it out of shared summaries.
 

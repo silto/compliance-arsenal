@@ -1,14 +1,17 @@
 {
   "name": "compliance-arsenal",
-  "version": "0.1.0",
+  "version": "1.0.0-rc.2",
   "private": true,
   "type": "module",
   "engines": {
-    "node": "24.x"
+    "node": "20.x || 22.x || 24.x"
   },
   "scripts": {
-    "format": "prettier --write \"{src,test}/**/*.{js,mjs,cjs}\"",
-    "format:check": "prettier --check \"{src,test}/**/*.{js,mjs,cjs}\"",
+    "format": "prettier --write \"{scripts,src,test}/**/*.{js,mjs,cjs}\"",
+    "format:check": "prettier --check \"{scripts,src,test}/**/*.{js,mjs,cjs}\"",
+    "skill:build": "node scripts/skill-release.mjs build",
+    "skill:verify": "node scripts/skill-release.mjs verify",
+    "skill:smoke": "node scripts/smoke-skill.mjs",
     "test": "node --test"
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 # Start with CRA security reporting
 
-Use this guide to prepare for a report or make sense of a potential security incident. Follow the [incident-intake skill](../skills/cra-incident-intake/SKILL.md) with an agent. The offline tool checks your product and case records, calculates dates from the events you confirm, and renders a draft for the person who reports on your company’s behalf.
+Use this guide to prepare for a report or make sense of a potential security incident. Open `references/cra/incident-intake.md` from the directory containing the Compliance Arsenal `SKILL.md`. The offline tool checks your product and case records, calculates dates from the events you confirm, and renders a draft for the person who reports on your company’s behalf.
 
 ## What brings you here?
 
@@ -54,13 +54,13 @@ On the first action screen for a reportable event, show the official portal link
 
 **Agent instructions.** Read the product’s recorded reporting country, basis and review date. Verify the coordinator against the current official list. If the route is unknown, show the official portal and ask the minimum question that resolves the choice. Keep the routing question separate from urgent triage. In the case output, state the official link, country, coordinator, who submits, and where the company holds the receipt. Explain any unresolved field in plain language. The authorized human performs the filing. [Official list of coordinating national teams](https://www.enisa.europa.eu/topics/product-security/vulnerability-services/eu-incident-response-and-cyber-crisis-management/single-reporting-platform-srp/list-of-csirts-designated-as-coordinators)
 
-Use the [portal walkthrough](../skills/cra-incident-intake/references/enisa-reporting-portal.md) for individual screens and the [incident-intake skill](../skills/cra-incident-intake/SKILL.md) for a request that starts with users reporting a security problem. The coordinating team may ask for an intermediate status update. Keep that request and response in your private case. If relevant follow-up or final information has already been supplied, record the earlier submission and have the authorized person verify how to proceed. [CRA Article 14(2), (4) and (6)](https://eur-lex.europa.eu/eli/reg/2024/2847/2024-11-20/eng)
+From the directory containing the Compliance Arsenal `SKILL.md`, use `references/cra/enisa-reporting-portal.md` for individual screens and `references/cra/incident-intake.md` when users report a security problem. The coordinating team may ask for an intermediate status update. Keep that request and response in your private case. If relevant follow-up or final information has already been supplied, record the earlier submission and have the authorized person verify how to proceed. [CRA Article 14(2), (4) and (6)](https://eur-lex.europa.eu/eli/reg/2024/2847/2024-11-20/eng)
 
 ## Give the user a useful result
 
 Show what to do first and who is responsible. Provide draft notes for each relevant reporting stage and affected-user communication. Show evidence references, uncertain facts, readiness gaps, and approvals still needed. Record draft preparation, authority submission receipt and user notification separately. A verified rehearsal shows what a participant demonstrated. Hypothetical answers and portal access have their own statuses.
 
-The Markdown draft is your private case snapshot. Review its evidence, wording and dates. Use the [portal walkthrough](../skills/cra-incident-intake/references/enisa-reporting-portal.md) to enter the reviewed facts in the corresponding form fields. Keep the case draft and supporting records in your private case location.
+The Markdown draft is your private case snapshot. Review its evidence, wording and dates. Use the skill’s `references/cra/enisa-reporting-portal.md` walkthrough to enter the reviewed facts in the corresponding form fields. Keep the case draft and supporting records in your private case location.
 
 Ask the agent to stay with the case. It should carry out permitted read-only investigation, explain the most urgent next step, and guide the authorized person one screen at a time when filing is due. After each submission, give the agent the stage, actual submission time and a private reference to its confirmation. It can update the case, regenerate the draft, and show the next investigation, user communication or reporting action.
 
@@ -70,11 +70,9 @@ Inform affected users promptly and consider all users where appropriate. Use lan
 
 ## Run a local example
 
-From the toolkit checkout with Node 24 and npm 11:
+Run the example from the installed skill directory with a compatible Node runtime. These examples use a POSIX shell.
 
 ```sh
-npm ci --ignore-scripts --no-audit --no-fund
-npm test
 node src/cli.mjs check \
   --profile examples/cra-reporting/product.json \
   --case examples/cra-reporting/severe-incident.json
@@ -83,23 +81,23 @@ node src/cli.mjs report \
   --case examples/cra-reporting/severe-incident.json
 ```
 
-The example directory also has an [actively exploited vulnerability](../examples/cra-reporting/actively-exploited-vulnerability.json) and a [scanner alert](../examples/cra-reporting/scanner-alert.json). Use the same command with different inputs. The command runs without network access after dependency installation. `check` writes JSON and `report` writes Markdown. They share the same assessment. Both exit with an error for invalid input. A successful command can report missing evidence or pending decisions.
+The example directory also has an [actively exploited vulnerability](../examples/cra-reporting/actively-exploited-vulnerability.json) and a [scanner alert](../examples/cra-reporting/scanner-alert.json). Use the same command with different inputs. The installed skill runs these commands offline. `check` writes JSON and `report` writes Markdown. They share the same assessment. Both exit with an error for invalid input. A successful command can report missing evidence or pending decisions.
 
 ## Initialize a product repository
 
-Use a reviewed local toolkit checkout with its dependencies installed and select the product repository root. Start with a preview.
+Install Compliance Arsenal in the product repository. Start with a preview from the repository root.
 
 ```sh
-TOOLKIT_DIR="/absolute/path/to/compliance_arsenal"
+SKILL_DIR="/absolute/path/to/product/.agents/skills/compliance-arsenal"
 PRODUCT_REPO="/absolute/path/to/product"
-node "$TOOLKIT_DIR/src/cli.mjs" init --repo "$PRODUCT_REPO"
+node "$SKILL_DIR/src/cli.mjs" init --repo "$PRODUCT_REPO"
 ```
 
 Review the listed changes, reused files and any conflicts. A fresh preview asks where incident notes, drafts and submission confirmations belong. Choose private case storage, preview with the selected options and add `--apply` to the same command when the plan matches the intended setup.
 
-The initializer adds a marked route to the shared incident workflow and the [first-time preparation guide](CRA-GETTING-STARTED.md) in the root `AGENTS.md`, or in an existing non-empty `AGENTS.override.md` where Codex reads that file first. It creates a short project guide in `docs/CRA-REPORTING.md`, with a scoped ignore file and an ignored `compliance/cra/toolkit-path` containing the toolkit checkout’s absolute path.
+The initializer adds a marked route to the installed skill in the root `AGENTS.md`, or in an existing non-empty `AGENTS.override.md` where Codex reads that file first. It creates a short project guide in `docs/CRA-REPORTING.md` and adds scoped ignore rules for local private paths.
 
-If the initializer previously set up the incident route, preview again from the reviewed toolkit checkout. The preview shows the added preparation guidance as an update to the marked instructions. For an adopted custom guide, use its existing route to locate the toolkit and add the preparation reference to your project's instructions when reviewing them.
+If the initializer already set up the incident route, preview again to review the saved storage choice and proposed changes. If the project has its own reporting guide, keep that guide and review its skill references in the project instructions.
 
 The starter profile is `compliance/cra/reporting-profile.template.json`. Copy it to `compliance/cra/reporting-profile.json` and replace the null required fields with verified facts. Treat the empty release list as a prompt to add identifiers you can verify. Leave unknown facts in preparation notes until confirmed. The reporting commands accept a completed profile, and the initializer reuses an existing schema-valid profile. Use roles in the shared project configuration and keep private contact details where your company manages access.
 
@@ -110,7 +108,7 @@ Before applying fresh setup, the project owner chooses where to keep incident no
 For private local storage, preview with:
 
 ```sh
-node "$TOOLKIT_DIR/src/cli.mjs" init --repo "$PRODUCT_REPO" --case-storage local
+node "$SKILL_DIR/src/cli.mjs" init --repo "$PRODUCT_REPO" --case-storage local
 ```
 
 Local setup prepares the ignored `compliance/cra/cases/` directory with owner-only permissions where supported. Git ignore helps avoid accidental additions. Use an access-controlled machine and approved backups.
@@ -120,7 +118,7 @@ Check whether the person who files can still reach the case while away from thei
 For an external case system, supply the destination and an optional connector name. These are example values for a fictional private Notion location.
 
 ```sh
-node "$TOOLKIT_DIR/src/cli.mjs" init --repo "$PRODUCT_REPO" \
+node "$SKILL_DIR/src/cli.mjs" init --repo "$PRODUCT_REPO" \
   --case-storage external \
   --case-destination 'Example Company / Private security / CRA cases' \
   --case-connector 'Notion MCP'
@@ -134,22 +132,13 @@ To direct new cases to a different page, folder or project within external stora
 
 The local mode provisions a standard directory. The reporting CLI accepts a case file path in any approved location and writes the draft to standard output, so the caller can save a draft at another approved path. To change the project's default away from its provisioned local folder or to switch storage modes, review the project guide, existing records and access with the owner.
 
-### Adopt an existing guide
+### Review a setup conflict
 
-If a repository already has a product reporting guide and its active root agent instructions point to it, read both. Confirm that the guide lets a reader resolve a reviewed toolkit checkout, reach its shared incident-intake skill and run the tool with the intended profile and private case location. Preview with `--adopt-guide`, then use both flags to apply that same plan.
-
-```sh
-node "$TOOLKIT_DIR/src/cli.mjs" init --repo "$PRODUCT_REPO" --adopt-guide
-node "$TOOLKIT_DIR/src/cli.mjs" init --repo "$PRODUCT_REPO" --adopt-guide --apply
-```
-
-Adoption retains the existing guide and its route, including how it locates the toolkit. An already ignored private local case directory can be reused with its compatible guide. A custom guide for external storage should direct users to `compliance/cra/case-storage.json` and this shared guidance. Use the same storage options on preview and apply if the project still needs a choice.
-
-For a conflict, read the reported file and reconcile it manually before previewing again. Keep unrelated instructions and ignore rules. For a profile that fails validation, use the [profile schema](../schemas/article-14-profile.json) and the project’s verified facts to repair it. For a case location already tracked by Git or with unexpected access, use your company’s private storage and have the repository owner review the existing contents and protection before adopting it.
+Read the reported file and reconcile the conflict manually before previewing again. Keep unrelated instructions and ignore rules. For a profile that fails validation, use the [profile schema](../schemas/article-14-profile.json) and the project’s verified facts to repair it. If Git already tracks case files or their access is unexpected, preserve them in approved private storage and have the repository owner review their protection.
 
 ### Set up another machine
 
-Install dependencies in a reviewed local toolkit checkout. For the default project guide, set `CRA_TOOLKIT_DIR` to that checkout’s absolute path or record it on one line in the new machine’s local `compliance/cra/toolkit-path`. For an adopted guide, follow its checkout instructions. For an external project, resupply the approved destination and optional connector using the same storage mode, since the private destination file stays local. Use approved private storage to transfer real records. Verify the skill location and run a fictional case on the new machine.
+Install the same approved skill release in the product repository on the new machine. For external storage, resupply the approved destination and optional connector using the same storage mode, since the private destination file stays local. Use approved private storage to transfer real records. Open the installed skill and run a fictional case on the new machine.
 
 ## Use your own case
 

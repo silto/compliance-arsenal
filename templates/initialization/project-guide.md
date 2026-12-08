@@ -1,21 +1,13 @@
 <!-- compliance-arsenal:reporting-guide -->
 # CRA incident reporting for this project
 
-When a report or investigation reveals credible indications of a product security incident, preserve the timeline in the approved private case location and alert the person authorized to decide about reporting. Follow the shared incident-intake skill for investigation, reporting deadlines, drafting and portal guidance. The authorized person reviews the evidence and makes the reporting decision.
+When a report or investigation reveals credible indications of a product security incident, preserve the timeline in the approved private case location and alert the person authorized to decide about reporting. Follow the shared incident workflow for investigation, reporting deadlines, drafting and portal guidance. The authorized person reviews the evidence and makes the reporting decision.
 
 ## Find the shared toolkit
 
-From the product repository root, use `CRA_TOOLKIT_DIR` if it is set. Otherwise, read the toolkit checkout path from the ignored `compliance/cra/toolkit-path` file.
+Use the installed Compliance Arsenal skill. Open `references/cra/incident-intake.md` for triage and `references/cra/enisa-reporting-portal.md` for the portal panels. If the skill is unavailable, keep the timeline and evidence private, alert the reporting lead and continue triage while you restore access.
 
-```sh
-if [ -z "${CRA_TOOLKIT_DIR:-}" ] && [ -r compliance/cra/toolkit-path ]; then
-  CRA_TOOLKIT_DIR=$(cat compliance/cra/toolkit-path)
-fi
-```
-
-Open `skills/cra-incident-intake/SKILL.md` in that checkout. Its onboarding and portal walkthrough are in the same toolkit. If the checkout is missing, keep the timeline and evidence private, alert the reporting lead and ask for an approved checkout while triage continues.
-
-On a new machine, use a reviewed toolkit checkout with its dependencies installed. Set `CRA_TOOLKIT_DIR` to its absolute path or put that path on one line in the new machine’s `compliance/cra/toolkit-path`. Keep the path file local.
+On a new machine, install the same approved release in the product repository.
 
 ## Provide this project's facts
 
@@ -24,13 +16,13 @@ On a new machine, use a reviewed toolkit checkout with its dependencies installe
 
 ## Check a case and prepare a draft
 
-Set `CRA_CASE` to the absolute path of a case JSON file in approved private storage, or an approved temporary snapshot for external cases. Use a fictional case while rehearsing. Run these commands from the product repository root after setting up the toolkit and completing the profile.
+Set `CRA_CASE` to the absolute path of a case JSON file in approved private storage, or an approved temporary snapshot for external cases. Use a fictional case while rehearsing. From the product repository root, confirm Node compatibility and run these POSIX shell commands with the completed profile and the project-local installation.
 
 ```sh
-node "$CRA_TOOLKIT_DIR/src/cli.mjs" check \
+node ".agents/skills/compliance-arsenal/src/cli.mjs" check \
   --profile compliance/cra/reporting-profile.json --case "$CRA_CASE"
-node "$CRA_TOOLKIT_DIR/src/cli.mjs" report \
+node ".agents/skills/compliance-arsenal/src/cli.mjs" report \
   --profile compliance/cra/reporting-profile.json --case "$CRA_CASE"
 ```
 
-Review open checks and the draft with the reporting lead. Use the shared skill to guide the next action. Record actual submission times and private confirmation references in the case after the authorized person files.
+Review open checks and the draft with the reporting lead. Use the shared incident workflow to guide the next action. Record actual submission times and private confirmation references in the case after the authorized person files.
