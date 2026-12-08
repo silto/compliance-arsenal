@@ -238,7 +238,7 @@ function inspectRecord(record, directory) {
     nextAction: {
       blocked: blockers[0]?.nextAction,
       'prepared-early':
-        'Keep the package and revisit applicability before signing or marking the product.',
+        'Review and retain the final unsigned declaration and evidence package. Revisit applicability before any formal issue.',
       'awaiting-manufacturer-review':
         'Ask the manufacturer to review the product, requirements and evidence. Record their decision if they approve.',
       'ready-for-signature':
@@ -283,19 +283,28 @@ ${content}
 `;
 }
 
-function declarationDraft(record, report) {
+function renderDeclaration(record, report) {
   const { product, manufacturer, declaration } = record;
   const { name, type, identification } = product;
   const representative = manufacturer.representative;
   const declarationReady = report.status === 'ready-for-signature';
+  const preparedEarly = report.status === 'prepared-early';
+  const hasSignatureFields = declarationReady || preparedEarly;
   const paragraph = (label, value) => `<p><strong>${label}</strong> ${htmlText(value)}</p>`;
   const legislation = [cra, ...(declaration.otherLegislation ?? [])];
   const specifications = declaration.specifications;
   const list = (items) => `<ul>${items.map((item) => `<li>${htmlText(item)}</li>`).join('')}</ul>`;
-  const notice = declarationReady
-    ? 'Unsigned English form. Review the required languages and the software CE placement before signing.'
-    : 'Review copy in English. Do not sign or publish this copy. Use the conformity report for the current status.';
-  const signature = declarationReady
+  let notice =
+    'Review copy in English. Do not sign or publish this copy. Use the conformity report for the current status.';
+  if (declarationReady) {
+    notice =
+      'Unsigned English form. Review the required languages and the software CE placement before signing.';
+  }
+  if (preparedEarly) {
+    notice =
+      'Unsigned and unissued. Keep this preparation copy private and leave the issue and signature fields blank.';
+  }
+  const signature = hasSignatureFields
     ? `<section><h2>Signed for and on behalf of</h2>
 <p>${htmlText(manufacturer.name)}</p>
 <p>Place and date of issue __________________________________________</p>
@@ -305,7 +314,7 @@ function declarationDraft(record, report) {
     : '';
 
   return htmlDocument(
-    declarationReady ? 'EU Declaration of Conformity' : 'Draft EU Declaration of Conformity',
+    hasSignatureFields ? 'EU Declaration of Conformity' : 'Draft EU Declaration of Conformity',
     `<p class="notice${declarationReady ? ' hide-on-print' : ''}">${notice}</p>
 ${declaration.reference ? paragraph('Declaration reference', declaration.reference) : ''}
 ${paragraph('Product name and type', `${name} — ${type}`)}
@@ -313,7 +322,7 @@ ${paragraph('Product identification', identification)}
 ${paragraph('Manufacturer', `${manufacturer.name} — ${manufacturer.address}`)}
 ${representative ? paragraph('Authorized representative', `${representative.name} — ${representative.address}`) : ''}
 <p>The manufacturer issues this declaration under its sole responsibility.</p>
-<p>${declarationReady ? '' : '<strong>Proposed statement.</strong> '}The product identified above conforms to the following Union harmonisation legislation.</p>
+<p>${hasSignatureFields ? '' : '<strong>Proposed statement.</strong> '}The product identified above conforms to the following Union harmonisation legislation.</p>
 ${list(legislation)}
 <h2>Standards, common specifications or cybersecurity certification</h2>
 ${specifications.length ? list(specifications) : '<p>No references declared.</p>'}
@@ -379,6 +388,7 @@ function renderTechnicalIndex(record, report) {
 
 function renderReview(record, report) {
   const { declaration } = record;
+  const preparingEarly = report.applicability.status === 'preparing-early';
   const ceLocation =
     declaration.cePlacement === 'website'
       ? `the accompanying website (${declaration.ceWebsiteUrl ?? 'address pending'})`
@@ -412,11 +422,21 @@ function renderReview(record, report) {
     '',
     `- [${checked(report.blockers.length === 0)}] Assemble and verify the review evidence. [Technical documentation index](annex-vii.md)`,
     `- [${checked(userInformationReady)}] Retain the supplied user information with the evidence. Review the wording and required languages before publication.`,
-    `- [${checked(hasReviewed)}] The manufacturer records approval for this exact review fingerprint.`,
-    `- [${checked(hasSigned)}] An authorized person completes the place, issue date, name and role and signs the full declaration outside the toolkit. For CE placement on the declaration, incorporate the mark in the document before signing. Retain the signed file and record its fingerprint.`,
-    `- [${checked(report.status === 'publication-recorded')}] The manufacturer separately authorizes the user materials and CE marking, then verifies and records publication for the exact release.`,
-    '',
   ];
+  if (preparingEarly) {
+    lines.push(
+      `- [${checked(report.status === 'prepared-early')}] Generate the full unsigned Annex V form for the completed preparation review.`,
+      '- [ ] Have the manufacturer review the finished preparation package and retain the unsigned declaration, user information and final evidence dossier in the maintained private location.',
+      '- [ ] Record who will handle ongoing reporting and security maintenance and when to review applicability again.',
+    );
+  } else {
+    lines.push(
+      `- [${checked(hasReviewed)}] The manufacturer records approval for this exact review fingerprint.`,
+      `- [${checked(hasSigned)}] An authorized person completes the place, issue date, name and role and signs the full declaration outside the toolkit. For CE placement on the declaration, incorporate the mark in the document before signing. Retain the signed file and record its fingerprint.`,
+      `- [${checked(report.status === 'publication-recorded')}] The manufacturer separately authorizes the user materials and CE marking, then verifies and records publication for the exact release.`,
+    );
+  }
+  lines.push('');
   if (report.blockers.length || report.reviewIssues.length) {
     lines.push('## Items to resolve', '');
     for (const blocker of report.blockers) {
@@ -445,6 +465,19 @@ function renderReview(record, report) {
       `Publication authorized by ${markdownText(approvedBy)} on ${approvedOn} and recorded for ${date}.`,
       '',
     );
+  }
+  if (preparingEarly) {
+    lines.push(
+      '## Finish early preparation',
+      '',
+      'When the status is `prepared-early`, open the [full Annex V form](annex-v-en.html) in a browser. Keep the HTML or save a PDF from the print dialog. Preserve the unsigned and unissued notice and leave the issue and signature fields blank. Format any reviewed translations for the same private use, with the notice in the language of the form.',
+      '',
+      'Keep the final evidence dossier and user information with the declaration. Continue applicable incident reporting, vulnerability handling and release evidence maintenance.',
+      '',
+      'Recheck the law, product and release before any formal issue. When it is due, use a fresh applicable conformity review for manufacturer approval, authorized signature and separate authorization for publication and CE marking.',
+      '',
+    );
+    return lines.join('\n');
   }
   lines.push(
     '## Declaration and CE marking',
@@ -504,7 +537,7 @@ function exportPackage(output, directory, record, report) {
   const write = (filename, content) =>
     writeFileSync(join(output, filename), content, { mode: 0o600, flag: 'wx' });
   write('annex-vii.md', renderTechnicalIndex(record, report));
-  write('annex-v-en.html', declarationDraft(record, report));
+  write('annex-v-en.html', renderDeclaration(record, report));
   if (record.declaration.accompanies === 'simplified') {
     write('annex-vi-en.html', simplifiedDraft(record, report));
   }

@@ -208,14 +208,29 @@ test('a changed assessment invalidates approval and a tampered signed artifact c
   );
 });
 
-test('early preparation cannot become ready to sign or publish', (t) => {
-  const { record, run, approve, sign } = fixture(t);
+test('early preparation exports a printable unsigned declaration without advancing to formal issue', (t) => {
+  const { record, run, approve, sign, output } = fixture(t);
   record.applicability.status = 'preparing-early';
   approve();
   sign();
-  const result = run();
+  const result = run(['--output', output]);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.report.status, 'prepared-early');
+
+  const form = readFileSync(join(output, 'annex-v-en.html'), 'utf8');
+  assert.match(form, /<h1>EU Declaration of Conformity<\/h1>/);
+  assert.match(form, /<p class="notice">Unsigned and unissued\./);
+  assert.match(form, /The product identified above conforms to the following/);
+  assert.match(form, /Place and date of issue _+<\/p>/);
+  assert.match(form, /Name and function _+<\/p>/);
+  assert.match(form, /Signature _+<\/p>/);
+  assert.doesNotMatch(form, /Proposed statement|Example Director/);
+
+  const checklist = readFileSync(join(output, 'README.md'), 'utf8');
+  assert.match(checklist, /\[x\] Generate the full unsigned Annex V form/);
+  assert.match(checklist, /save a PDF from the print dialog/);
+  assert.match(checklist, /fresh applicable conformity review/);
+  assert.doesNotMatch(checklist, /Human signature attested/);
 });
 
 test('required translations and software publication links are checked before signature', (t) => {

@@ -33,6 +33,8 @@ When preparing the assessment file, use entries whose `kind` is `duty`, `documen
 
 Add the approving role and date after the authorized person confirms a decision. Try the [fictional assessment](../examples/cra-applicability/workshop-ledger.json), then use the path to your own assessment.
 
+Use the [requirement checklist](CRA-GETTING-STARTED.md#work-through-the-requirements) to track the result of the evidence check next to each applicability decision. For example, a rule can apply now while its safeguard still needs verification, or a team can verify a safeguard it is adopting early.
+
 ```sh
 node src/cli.mjs catalogue --section manufacturer \
   --assessment examples/cra-applicability/workshop-ledger.json

@@ -2,6 +2,8 @@
 
 Start with one app, platform and distribution channel. Ask two questions. Which build can a customer get today? Which builds do customers still have or use? If they differ, the answer can change which users need a security fix and how they receive it. Record the online services the app needs and check their deployed versions separately. [Product scope and applicability](CRA-CATALOGUE.md).
 
+During an assessment, collect evidence for the existing versions first. Check each necessary fix in a local or preview candidate and record the result on the [requirement checklist](CRA-GETTING-STARTED.md#work-through-the-requirements). Apply the [release gate](CRA-GETTING-STARTED.md#release-gate) before a production build handoff or distribution. Verify the intended release artifacts before distribution and retain the store and deployment records once users can get the update.
+
 ## Collect evidence for one build
 
 Open the store’s release page or the hosting provider’s deployment record. Write down the product, platform, channel, version, exact build ID and the date you checked. Record the rollout or deployment date if it is visible. Save a private link, screenshot or export. Use that build ID to find the other evidence.
@@ -26,6 +28,8 @@ A build record is a small file that links the app you built, the source used to 
 
 If you are collecting evidence for a release that already shipped, start with the original build and receipt you have. Mark any source or dependency match you cannot verify. Give each inventory a short description of what it covers. For example, an embedded JavaScript inventory covers files packaged with the app. A script loaded from the network and any online service the app depends on need their own evidence. When a security advisory arrives, use the app's build ID to find the relevant inventory and decide which versions need further investigation.
 
+Before approving distribution, check data flows for enabled third-party integrations for which you have no existing evidence, including optional analytics. Check actual settings in the candidate and, where needed, inspect a local test using synthetic data. Record what the integration sends, which purpose each field serves, and the evidence for any required notice or consent. A dependency inventory can identify the SDK. Whether it is enabled and what it sends depend on how the release uses it. Reuse an existing review where those facts are unchanged. [CRA Annex I, Part I](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#anx_I).
+
 ### Check the record before you rely on it
 
 Ask your agent to verify the build record and explain any gaps. To try it yourself, run this from the toolkit checkout after installing its dependencies.
@@ -36,7 +40,7 @@ node src/cli.mjs release-check --record examples/cra-release/record.json
 
 In the fictional example, the build and inventory files match their fingerprints. No source revision has been established and the store confirmation is pending. A real build record can reach this stage before upload. Save the check with the other evidence, then add the source or distribution information when you have it and rerun the check. If a fingerprint differs, find the original file for that build before updating the record.
 
-A `passed` result confirms the checks listed for the supplied evidence. Read the source and distribution statuses separately to see what still needs proof before the release owner reviews the candidate as a whole.
+A `passed` result confirms the checks listed for the supplied evidence. Read the source and distribution statuses separately and use the [release gate](CRA-GETTING-STARTED.md#release-gate) for the candidate as a whole.
 
 When checking your own build, put your [record](../examples/cra-release/record.json) and the evidence files in one approved private folder. Use file paths relative to that folder. After distribution, open the original store or provider record and verify that it shows availability on the intended channel. Then record the app ID, version and build from that receipt. The tool checks file fingerprints and the identities you entered. An upload or test-track receipt can carry the same identifiers as a public release. Keep customer distribution pending until you have the record that shows it. [Build record fields](../schemas/release-record.json).
 

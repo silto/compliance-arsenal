@@ -4,7 +4,7 @@ Write code, schemas, agent instructions and maintained documentation in English.
 
 Design every user entry point for someone who knows their product and is new to compliance. Start from the user's goal or symptom. Explain the next action, why it matters, what a result means and where to resume. Introduce legal terms when they first matter. Use product records before asking one focused question at a time, and explain the reasoning even when the user gives the right answer. Keep schemas, catalogue IDs and CLI details behind the guided path with a documented way to inspect them.
 
-When a user starts using Compliance Arsenal or asks to resume a workflow, follow the [starter guide](docs/CRA-GETTING-STARTED.md) for the first-use menu, progress checklist and the appropriate workflow.
+When a user starts using Compliance Arsenal or asks to resume a workflow, follow the [starter guide](docs/CRA-GETTING-STARTED.md) for the first-use menu, progress checklist and the appropriate workflow. Apply its [release gate](docs/CRA-GETTING-STARTED.md#release-gate) before a production build handoff or distribution.
 
 Write internal scripts and tests so a reviewer can follow their behavior. Use descriptive names, explicit control flow and comments that explain non-obvious decisions. Run `npm run format` for JavaScript changes and verify with `npm run format:check` and `npm test`.
 

@@ -30,6 +30,12 @@ When two products share code or a provider, link to the same evidence for the pa
 
 A service account is the login an app or job uses to reach another system. If several services use one login, list those services and compare the login’s permissions with what each service needs. Check the provider settings first. Use fictional records to test changes to access in an isolated environment.
 
+## Check what you can detect and report
+
+Pick a realistic event, such as someone changing a shared record without permission. Identify the signal you would have, what it proves and which users could be affected. A failed request log can help locate the time of an event. A record history can show a change and its recorded actor. Check who can verify a suspected event and how they could reach users who cannot sign in. Use the [reporting guide](CRA-REPORTING.md#give-the-user-a-useful-result) for communication and reporting decisions.
+
+When assessing Annex I Part I point 2(l), document whether recording and monitoring security-relevant activity applies to the product. If it applies, record which events the product captures, who can access that information, how long it is kept, and how the user can opt out. Test the choice with fictional records before marking the requirement covered. Keep the purposes of operational diagnostics, normal product history and usage analytics visible when reviewing the evidence. Reuse an existing control where its tested scope covers the requirement. [CRA Article 13(2)–(3) and Annex I Part I points 2(d), 2(f) and 2(l)](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#anx_I).
+
 ## Save the next step and return to it
 
 Start with risks that could cause serious harm. For each, save the next practical action, such as checking where attachments are kept, running a recovery rehearsal, or asking the product owner to decide how to address the remaining harm. When you return, open the same record, find the next unresolved action, and review whether a new release, supplier or way of using the product changes the result. Take the reviewed assessment and its evidence references into the product’s technical documentation.

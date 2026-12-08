@@ -52,6 +52,8 @@ Preview the new choice, confirm it with the owner and apply it using the same op
 
 Start with one product. Open its existing [applicability decisions](CRA-CATALOGUE.md#record-a-product-decision), [risk assessment](CRA-RISK.md), [release records](CRA-RELEASE-EVIDENCE.md) and [security support decisions](CRA-VULNERABILITY-HANDLING.md). Reuse their verified facts. Confirm the saved destination and its access before saving the package. Mark each draft with its product, date and review status. Keep names and versions precise enough to find the corresponding build or deployment later.
 
+Build the review package from the [requirement checklist](CRA-GETTING-STARTED.md#work-through-the-requirements) and the evidence for the release candidate. Where the CRA conformity requirements apply, complete the technical file and assessment before placing the product on the market. The signed declaration, CE marking and accompanying user information must be ready where applicable. After publication, add receipts and production verification to the same file. [CRA Articles 13, 30 and 31](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_13).
+
 - [ ] Confirm which product and releases the drafts cover and where the drafts belong.
 - [ ] Check that the draft locations are private and protected from accidental Git commits.
 - [ ] Match each security requirement to the checks and records that support it.
@@ -85,17 +87,18 @@ When a conformity declaration is due, preview where the signed package will be r
 
 ## Prepare the declaration and CE marking
 
-The EU Declaration of Conformity is the statement the manufacturer signs to take responsibility for an identified product's conformity. This workflow covers Module A, where the manufacturer performs the assessment internally. Use the existing classification decision. If it requires a different route, explain what is needed and keep the sign-off step open. Preparing early is supported, including the review form and evidence package. Recheck the applicable legislation and dates before making a formal declaration or marking the product. [CRA Articles 28–32 and 69](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_28).
+The EU Declaration of Conformity is the statement the manufacturer signs to take responsibility for an identified product's conformity. This workflow covers Module A, where the manufacturer performs the assessment internally. Use the existing classification decision. If it requires a different route, explain what is needed and keep the sign-off step open. Early preparation produces a complete unsigned form and evidence package once the current review is complete. Recheck the applicable legislation and dates before making a formal declaration or marking the product. [CRA Articles 28–32 and 69](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_28).
 
-If you only have the packaged app, start by [finding out which rules apply](CRA-GETTING-STARTED.md#prepare-for-cra). Bring the resulting classification and release records to this checklist.
+If you only have the packaged app, start by [finding out which rules apply](CRA-GETTING-STARTED.md#prepare-for-cra). Bring the resulting classification and release records to this checklist. Apply the [release gate](CRA-GETTING-STARTED.md#release-gate) to the agreed product assessment. Use this workflow to finish early preparation or to complete formal conformity when it applies.
 
-Show this checklist at the start and after each step. Resume from the saved conformity record and the first open item.
+Show the steps that apply to the current review at the start and after each step. For early preparation, carry future formal steps into the handoff. Resume from the saved conformity record and the first applicable open item.
 
 - [ ] Check the product, its market dates and the assessment route. Check the rules that apply to the named release.
 - [ ] Collect the technical file, release records and component inventories. Draft the information users will receive, including the required languages.
-- [ ] Generate the private review package. Resolve blockers and record the manufacturer's approval of the exact reviewed version.
-- [ ] Have an authorized person sign the full declaration. Retain the signed file and verify its link to the approved package.
-- [ ] Have the manufacturer authorize publication. Check where users can access the declaration and CE marking, then record what was published.
+- [ ] Generate the private review package and resolve blockers.
+- [ ] If preparing early, review and retain the final unsigned documents and evidence package. Record ongoing obligations and when to review applicability again.
+- [ ] When formal conformity applies, record the manufacturer's approval of the exact reviewed version. Have an authorized person sign, then retain the signed file and verify its link to the approved package.
+- [ ] Obtain separate authorization to publish. Check where users can access the declaration and CE marking, then record what was published.
 
 ### Generate a private review package
 
@@ -112,13 +115,21 @@ node src/cli.mjs conformity --record "$CONFORMITY_RECORD" --output "$PRIVATE_REV
 
 Open the generated `README.md` for the checklist and the next step. Read `annex-vii.md` for the technical file and supporting evidence. Review the copied Annex II user information and open `annex-v-en.html` in a browser to read or print the English form. Supply human-reviewed translations for the languages required in the Member States where you supply the product. The package can also produce `annex-vi-en.html` when you elect to accompany the product with the simplified declaration. It needs the exact customer URL for the full declaration. [CRA Articles 13(18) and (20), 28(2), and Annexes II and V–VII](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_13).
 
-Keep proposed wording and open questions in review. The English preview shows the proposed statement. The signing fields appear only in the package generated after approval. Keep translation drafts in the review material until the wording is approved. For another language, prepare the approved text as a PDF or another document your signing process accepts, with the signing fields required by Annex V.
+Keep proposed wording and open questions in review. An incomplete package shows the proposed statement and omits the signing fields. A package that is `prepared-early` or `ready-for-signature` contains the complete Annex V form with blank signing fields. Keep translation drafts in the review material until the manufacturer has reviewed the wording.
+
+### Finish early preparation
+
+When the status is `prepared-early`, ask the manufacturer to review the finished package. Open `annex-v-en.html` and keep the HTML or save a PDF from the browser's print dialog. For each reviewed translation needed for the package, format the full Annex V text with the same fields and a visible unsigned and unissued notice in the language of the form. Check the print preview and leave all issue and signature fields blank.
+
+Save the unsigned documents with the final technical file, release records, inventories, verification results and user information in the approved private location. Record the applicability decision for the named product and release. Continue applicable reporting and security maintenance, and record who will check changes in scope, evidence or applicability. When formal issue is due, use a fresh applicable review and obtain the separate approvals below. [CRA Articles 14, 28–32 and 69](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_69).
 
 ### Record signature and publication
 
 Ask the manufacturer to review the product and release, identified legal obligations, evidence and declaration wording in one package. After their approval, record the approver's name, role and date under `approval`, with the returned `reviewSha256`. That fingerprint ties approval to the reviewed inputs. If the record or an input changes, verify the revision before relying on the earlier approval.
 
 After recording approval, regenerate the package with `--output` pointing to a new private directory. When the result shows `ready-for-signature`, open the declaration in that directory. The authorized person completes the place and date of issue, name, role and signature. They can print the reviewed declaration for signing or use the company's approved signing process. Retain the full signed file and record its path, fingerprint, signatory, role, place, date and review fingerprint under `signedDeclaration`. Rerun the check. It verifies the retained bytes and the reference to the review. The manufacturer attests to the signature and the conformity decision. [CRA Article 28 and Annex V](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_28).
+
+For another language, format the approved translation as a PDF or another document accepted by the manufacturer's signing process. Include the Annex V signing fields.
 
 After separate manufacturer authorization, use the [official CE artwork](https://single-market-economy.ec.europa.eu/single-market/goods/ce-marking_en#how-to-reproduce-the-ce-mark). Keep the proportions and make the mark visible and legible. For software, place it on the full declaration or on an accompanying website in a section users can reach easily and directly. Check that the mark applies to the product and that the declaration covers any other legislation that also requires it. If you place the mark on the declaration, prepare the marked document with the signer so the retained and published file is the one the company approved. Use the full or simplified document route chosen in the record. Check access from a user's view and retain a receipt. Record that receipt's path and fingerprint, who approved publication and when, the publication date, and the fingerprints of the review and signed declaration under `publication`. [CRA Article 30](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng#art_30) · [CE marking principles and proportions](https://eur-lex.europa.eu/eli/reg/2008/765/2021-07-16/eng).
 
