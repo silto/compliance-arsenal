@@ -23,20 +23,31 @@ const skillFiles = [
   'SKILL.md',
   'references/operating-rules.md',
   'references/runtime.md',
+  'references/shared/cleanup.md',
+  'references/shared/destinations.md',
+  'references/shared/resume.md',
   'references/cra/workflows.md',
+  'references/cra/applicability.md',
+  'references/cra/catalogue.md',
+  'references/cra/documents.md',
+  'references/cra/preparation.md',
   'references/cra/incident-intake.md',
   'references/cra/enisa-reporting-portal.md',
+  'references/cra/practice-case.md',
+  'references/cra/review-update.md',
+  'references/cra/reporting-setup.md',
+  'references/cra/reporting-resume.md',
+  'references/cra/maintenance.md',
+  'references/cra/release-gate.md',
+  'references/cra/release-evidence.md',
+  'references/cra/reporting-records.md',
+  'references/cra/regulatory-sources.md',
+  'references/cra/risk.md',
+  'references/cra/signing-and-publication.md',
+  'references/cra/vulnerability-handling.md',
+  'references/utilities/erasure.md',
 ];
 const sharedFiles = [
-  'docs/CRA-CATALOGUE.md',
-  'docs/CRA-DOCUMENTS.md',
-  'docs/CRA-GETTING-STARTED.md',
-  'docs/CRA-RELEASE-EVIDENCE.md',
-  'docs/CRA-REPORTING.md',
-  'docs/CRA-RISK.md',
-  'docs/CRA-VULNERABILITY-HANDLING.md',
-  'docs/DATA-ERASURE.md',
-  'docs/REGULATORY-SOURCES.md',
   'examples/cra-applicability/workshop-ledger.json',
   'examples/cra-conformity/inventory.cdx.json',
   'examples/cra-conformity/record.json',
@@ -145,15 +156,17 @@ function checkLinks(root, files) {
   for (const file of files) {
     if (!file.endsWith('.md') || file.startsWith('node_modules/')) continue;
     const markdown = readFileSync(join(root, file), 'utf8');
-    // This template is appended to the product's root agent instructions.
-    const linkDirectory =
-      file === 'templates/initialization/agent-instructions.md' ? '.' : dirname(file);
     for (const [, target] of markdown.matchAll(/\]\(([^\s)]+)\)/g)) {
       if (/^(?:[a-z][a-z\d+.-]*:|#)/i.test(target)) continue;
       const path = decodeURIComponent(target.split('#')[0]);
-      const resolved = relative(root, resolve(root, linkDirectory, path))
-        .split(sep)
-        .join('/');
+      // Initialization writes this template to the product path referenced by its AGENTS.md.
+      const generatedGuide =
+        file === 'templates/initialization/agent-instructions.md' && path === '{{guidePath}}';
+      const resolved = generatedGuide
+        ? 'templates/initialization/project-guide.md'
+        : relative(root, resolve(root, dirname(file), path))
+            .split(sep)
+            .join('/');
       if (!installedFiles.has(resolved))
         throw new Error(`${file} has an unresolved link: ${target}`);
     }

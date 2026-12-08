@@ -60,9 +60,52 @@ describe(`${manifest.name} ${manifest.version} on Node ${process.versions.node}`
     assert.equal(catalogue.reviewedOn, manifest.regulations.cra.reviewedOn);
   });
 
-  test('previews reporting setup, applies it once, and keeps case files ignored by Git', () => {
-    const initArgs = ['init', '--repo', product, '--case-storage', 'local'];
-    const projectGuide = join(product, 'docs', 'CRA-REPORTING.md');
+  test('every public and internal CRA route opens a canonical file in the installed skill', () => {
+    assert.equal(
+      existsSync(join(skill, 'docs')),
+      false,
+      'Maintainer docs stay in the source repo.',
+    );
+    const craReferences = join(skill, 'references', 'cra');
+    const index = readFileSync(join(craReferences, 'workflows.md'), 'utf8');
+    const entries = Array.from(
+      index.matchAll(/^\| [^|\n]+ \| \[[^|\n]+\]\(([^\s)#]+\.md)\) \|$/gm),
+      ([, path]) => path,
+    );
+    assert.deepEqual(entries.sort(), [
+      '../shared/cleanup.md',
+      '../shared/destinations.md',
+      '../shared/resume.md',
+      '../utilities/erasure.md',
+      'applicability.md',
+      'incident-intake.md',
+      'maintenance.md',
+      'practice-case.md',
+      'preparation.md',
+      'release-gate.md',
+      'reporting-resume.md',
+      'reporting-setup.md',
+      'review-update.md',
+      'signing-and-publication.md',
+    ]);
+    for (const path of entries) {
+      const file = readFileSync(join(craReferences, path), 'utf8');
+      assert.match(file, /^# .+\n/, `Expected a workflow heading in ${path}.`);
+    }
+  });
+
+  test('previews and applies a custom reporting guide path while keeping case files ignored', () => {
+    const guidePath = 'ops/Team Runbooks/CRA-REPORTING.md';
+    const initArgs = [
+      'init',
+      '--repo',
+      product,
+      '--case-storage',
+      'local',
+      '--guide-path',
+      guidePath,
+    ];
+    const projectGuide = join(product, guidePath);
     assert.equal(json(initArgs).mode, 'preview');
     assert.equal(
       existsSync(projectGuide),
@@ -70,9 +113,14 @@ describe(`${manifest.name} ${manifest.version} on Node ${process.versions.node}`
       'Preview must leave the project guide unwritten.',
     );
     assert.equal(json([...initArgs, '--apply']).mode, 'apply');
-    assert.deepEqual(json(initArgs).changes, [], 'Repeat setup must propose no changes.');
+    const rerun = json(['init', '--repo', product]);
+    assert.equal(rerun.guidePath, guidePath);
+    assert.deepEqual(rerun.changes, [], 'Repeat setup must propose no changes.');
     run('git', ['check-ignore', '--quiet', 'compliance/cra/cases/fictional-case.json']);
-    assert.match(readFileSync(join(product, 'AGENTS.md'), 'utf8'), /\]\(docs\/CRA-REPORTING\.md\)/);
+    assert.match(
+      readFileSync(join(product, 'AGENTS.md'), 'utf8'),
+      /\]\(ops\/Team%20Runbooks\/CRA-REPORTING\.md\)/,
+    );
     assert.match(readFileSync(projectGuide, 'utf8'), /references\/cra\/incident-intake\.md/);
   });
 

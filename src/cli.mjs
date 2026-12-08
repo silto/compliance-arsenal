@@ -10,6 +10,7 @@ import { loadInputs } from './validation.mjs';
 const usage = [
   'Usage: node src/cli.mjs <check|report> --profile <file> --case <file>',
   '       node src/cli.mjs init --repo <repo-root> [--apply]',
+  '         [--guide-path <repo-relative-markdown-file>]',
   '         [--case-storage <local|external>] [--case-destination <reference>] [--case-connector <name>]',
   '       node src/cli.mjs catalogue [--section <id>] [--assessment <file>]',
   '       node src/cli.mjs release-check --record <file>',
@@ -30,6 +31,7 @@ function main() {
       options: {
         repo: { type: 'string' },
         apply: { type: 'boolean' },
+        'guide-path': { type: 'string' },
         'case-storage': { type: 'string' },
         'case-destination': { type: 'string' },
         'case-connector': { type: 'string' },

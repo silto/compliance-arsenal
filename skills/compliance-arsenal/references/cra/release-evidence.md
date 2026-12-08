@@ -1,8 +1,8 @@
 # Find out what reached users
 
-Start with one app, platform and distribution channel. Ask two questions. Which build can a customer get today? Which builds do customers still have or use? If they differ, the answer can change which users need a security fix and how they receive it. Record the online services the app needs and check their deployed versions separately. [Product scope and applicability](CRA-CATALOGUE.md).
+Start with one app, platform and distribution channel. Ask two questions. Which build can a customer get today? Which builds do customers still have or use? If they differ, the answer can change which users need a security fix and how they receive it. Record the online services the app needs and check their deployed versions separately. [Product scope and applicability](catalogue.md).
 
-During an assessment, collect evidence for the existing versions first. Check each necessary fix in a local or preview candidate and record the result on the [requirement checklist](CRA-GETTING-STARTED.md#work-through-the-requirements). Apply the [release gate](CRA-GETTING-STARTED.md#release-gate) before a production build handoff or distribution. Verify the intended release artifacts before distribution and retain the store and deployment records once users can get the update.
+During an assessment, collect evidence for the existing versions first. Check each necessary fix in a local or preview candidate and record the result on the [requirement checklist](preparation.md#work-through-the-requirements). Apply the [release gate](release-gate.md) before a production build handoff or distribution. Verify the intended release artifacts before distribution and retain the store and deployment records once users can get the update.
 
 ## Collect evidence for one build
 
@@ -16,7 +16,7 @@ Open the store’s release page or the hosting provider’s deployment record. W
 | Dated install or usage snapshot            | Which builds still have installs or activity under the provider’s metric. Keep the metric, date range and any limits with the numbers. An install-base count measures presence on devices. Usage or connection evidence measures activity.                                                                     |
 | Dependency inventory                       | Which components and versions your evidence can identify. Record the exact input, tool and version, and which parts of the product the inventory covers. For example, an inventory from Android build metadata can cover native libraries while the embedded web app and backend need separate evidence.       |
 
-A dependency inventory in a format tools can read is called a software bill of materials, or SBOM. Where the CRA requirement applies, Annex I Part II point 1 calls for an SBOM in a commonly used machine-readable format that covers at least the product’s direct dependencies. Link partial inventories to the release and record the coverage gaps. [CRA Annex I Part II point 1](https://publications.europa.eu/resource/cellar/343ab8c4-d80e-11ef-be2a-01aa75ed71a1.0001.03/DOC_3#page=62) · [Regulatory source registry](REGULATORY-SOURCES.md).
+A dependency inventory in a format tools can read is called a software bill of materials, or SBOM. Where the CRA requirement applies, Annex I Part II point 1 calls for an SBOM in a commonly used machine-readable format that covers at least the product’s direct dependencies. Link partial inventories to the release and record the coverage gaps. [CRA Annex I Part II point 1](https://publications.europa.eu/resource/cellar/343ab8c4-d80e-11ef-be2a-01aa75ed71a1.0001.03/DOC_3#page=62) · [Regulatory source registry](regulatory-sources.md).
 
 ## Keep a build record for the next release
 
@@ -40,11 +40,11 @@ node src/cli.mjs release-check --record examples/cra-release/record.json
 
 In the fictional example, the build and inventory files match their fingerprints. No source revision has been established and the store confirmation is pending. A real build record can reach this stage before upload. Save the check with the other evidence, then add the source or distribution information when you have it and rerun the check. If a fingerprint differs, find the original file for that build before updating the record.
 
-A `passed` result confirms the checks listed for the supplied evidence. Read the source and distribution statuses separately and use the [release gate](CRA-GETTING-STARTED.md#release-gate) for the candidate as a whole.
+A `passed` result confirms the checks listed for the supplied evidence. Read the source and distribution statuses separately and use the [release gate](release-gate.md) for the candidate as a whole.
 
-When checking your own build, put your [record](../examples/cra-release/record.json) and the evidence files in one approved private folder. Use file paths relative to that folder. After distribution, open the original store or provider record and verify that it shows availability on the intended channel. Then record the app ID, version and build from that receipt. The tool checks file fingerprints and the identities you entered. An upload or test-track receipt can carry the same identifiers as a public release. Keep customer distribution pending until you have the record that shows it. [Build record fields](../schemas/release-record.json).
+When checking your own build, put your [record](../../examples/cra-release/record.json) and the evidence files in one approved private folder. Use file paths relative to that folder. After distribution, open the original store or provider record and verify that it shows availability on the intended channel. Then record the app ID, version and build from that receipt. The tool checks file fingerprints and the identities you entered. An upload or test-track receipt can carry the same identifiers as a public release. Keep customer distribution pending until you have the record that shows it. [Build record fields](../../schemas/release-record.json).
 
-After verification and final review, use the [cleanup checklist](CRA-DOCUMENTS.md#close-out-the-working-files) to decide which downloaded artifacts the team needs to keep.
+After verification and final review, use the [cleanup checklist](../shared/cleanup.md) to decide which downloaded artifacts the team needs to keep.
 
 ### Make your build collect this evidence
 
@@ -56,7 +56,7 @@ Ask your agent, “Can you make our build save the evidence we need for each rel
 4. **Save the evidence and check it.** Write the build record and its evidence files to the approved private location, then run `release-check` against the record. Keep the existing signing, approval and publishing steps in the product's workflow. When a later store or deployment confirmation is available, link it to the same build.
 5. **Try the collector on one disposable build.** Run it through the project's normal build entry point. Check that the generated record verifies. Change a file in a copy or substitute a different build to confirm the check fails. Verify that distribution stays pending until there is a matching receipt. Show the user which check failed and what to inspect.
 
-The [release-record schema](../schemas/release-record.json) and [fictional example](../examples/cra-release/record.json) give collectors a common format. Use the build tools available in the user's project to gather the evidence.
+The [release-record schema](../../schemas/release-record.json) and [fictional example](../../examples/cra-release/record.json) give collectors a common format. Use the build tools available in the user's project to gather the evidence.
 
 ## Find the evidence in your release workflow
 
@@ -91,4 +91,4 @@ Imagine a scheduling app whose build 28 is available to every eligible user. A d
 
 Record the minimum operating system for each mobile build. If the newer build raised it, check whether users on older systems can update their device, and which versions the store still offers for those devices. A dated install or usage breakdown helps you decide who may need another way to get the fix. If a dashboard displays insufficient data, record the count as unknown. For example, Apple's active-device metric depends on users opting in to share usage data. [Apple app usage metrics](https://developer.apple.com/help/app-store-connect-analytics/engagement/app-usage).
 
-Save the release and usage records with the product’s private evidence. Add any unresolved question to the [risk assessment](CRA-RISK.md), with an owner and a date or event that will trigger a recheck. Use the records to decide which versions the product will support, how customers get a fix, and what to tell users who cannot update. If evidence suggests a security incident may already have occurred, use the [incident guide](CRA-REPORTING.md#what-brings-you-here).
+Save the release and usage records with the product’s private evidence. Add any unresolved question to the [risk assessment](risk.md), with an owner and a date or event that will trigger a recheck. Use the records to decide which versions the product will support, how customers get a fix, and what to tell users who cannot update. If evidence suggests a security incident may already have occurred, use the [incident guide](incident-intake.md).

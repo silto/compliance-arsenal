@@ -10,6 +10,7 @@ import {
   readdirSync,
   readlinkSync,
   realpathSync,
+  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -22,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 const toolkit = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
 const cli = join(toolkit, 'src', 'cli.mjs');
 const guide = 'docs/CRA-REPORTING.md';
-const preparationGuide = 'docs/CRA-GETTING-STARTED.md';
+const workflowIndex = 'references/cra/workflows.md';
 const profile = 'compliance/cra/reporting-profile.json';
 const template = 'compliance/cra/reporting-profile.template.json';
 const ignoreRules = 'compliance/cra/.gitignore';
@@ -340,7 +341,7 @@ test('local storage initialization previews without writing, applies once, and r
   assert.equal(agents.split(startMarker).length, 2);
   assert.equal(agents.split(endMarker).length, 2);
   assert.match(agents, /docs\/CRA-REPORTING\.md/);
-  assert.ok(agents.includes(preparationGuide));
+  assert.ok(agents.includes(workflowIndex));
   const projectGuide = read(repo, guide);
   assert.match(projectGuide, /references\/cra\/incident-intake\.md/);
   assert.match(projectGuide, /references\/cra\/enisa-reporting-portal\.md/);
@@ -376,6 +377,66 @@ test('local storage initialization previews without writing, applies once, and r
     '--case-destination',
     'https://cases.example.invalid/private/fiction',
   );
+});
+
+test('setup links a custom monorepo guide path and reuses it on later previews', (t) => {
+  const { repo } = testRepo(t);
+  const customGuide = 'packages/mobile/Team Runbooks/CRA (incident).md';
+  const flags = [...localStorage, '--guide-path', customGuide];
+  const before = snapshot(repo);
+  const preview = succeeds(repo, ...flags);
+
+  assert.equal(preview.guidePath, customGuide);
+  assert.ok(
+    preview.changes.some((change) => change.path === customGuide && change.action === 'create'),
+  );
+  assert.deepEqual(snapshot(repo), before);
+  assert.deepEqual(succeeds(repo, '--apply', ...flags).changes, preview.changes);
+  assert.match(
+    read(repo, 'AGENTS.md'),
+    /\]\(packages\/mobile\/Team%20Runbooks\/CRA%20%28incident%29\.md\)/,
+  );
+  assert.match(read(repo, customGuide), /<!-- compliance-arsenal:reporting-guide -->/);
+  assert.equal(existsSync(join(repo, guide)), false);
+
+  const rerun = succeeds(repo, '--apply');
+  assert.equal(rerun.guidePath, customGuide);
+  assert.deepEqual(rerun.changes, []);
+});
+
+test('setup updates the managed link after the owner has moved the guide', (t) => {
+  const { repo } = testRepo(t);
+  const movedGuide = 'ops/reporting.md';
+  const flags = ['--guide-path', movedGuide];
+  succeeds(repo, '--apply', ...localStorage);
+  const contents = read(repo, guide) + '\nUse the project incident channel for escalation.\n';
+  write(repo, guide, contents);
+  assertConflict(repo, /move the existing guide/i, ...flags);
+
+  mkdirSync(join(repo, 'ops'));
+  renameSync(join(repo, guide), join(repo, movedGuide));
+  const before = snapshot(repo);
+  const changes = [{ path: 'AGENTS.md', action: 'update' }];
+  assert.deepEqual(succeeds(repo, ...flags).changes, changes);
+  assert.deepEqual(snapshot(repo), before);
+  assert.deepEqual(succeeds(repo, '--apply', ...flags).changes, changes);
+  assert.ok(read(repo, 'AGENTS.md').includes('](ops/reporting.md)'));
+  assert.equal(read(repo, movedGuide), contents);
+  assert.equal(existsSync(join(repo, guide)), false);
+  assert.deepEqual(succeeds(repo, '--apply').changes, []);
+});
+
+test('setup rejects guide paths outside the project or in private and reserved locations', (t) => {
+  const { repo } = testRepo(t);
+  for (const path of [
+    '../runbook.md',
+    '/tmp/runbook.md',
+    '.git/runbook.md',
+    'AGENTS.md',
+    `${cases}/runbook.md`,
+  ]) {
+    assertConflict(repo, /project-relative Markdown file/, ...localStorage, '--guide-path', path);
+  }
 });
 
 test('external storage requires a destination before applying', (t) => {

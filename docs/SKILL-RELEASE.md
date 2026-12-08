@@ -53,7 +53,7 @@ npm run skill:build -- '/tmp/compliance-arsenal-release'
 
 The builder copies the allowlisted files in `scripts/skill-release.mjs`. It installs locked production packages in a temporary build directory with lifecycle scripts disabled and includes their published files and licenses. The `git-source` directory contains the versioned `skills/compliance-arsenal/` tree and line-ending rules. The sibling archive contains that same skill folder. Its checksum identifies the exact archive for distribution. The release manifest records the runtime range, dependency versions, CRA source snapshot and the SHA-256 of every payload file.
 
-Maintain the incident intake and ENISA walkthrough in `skills/compliance-arsenal/references/cra/`. The builder copies both as ordinary references under the single skill entry point.
+The skill directory owns the routing index, procedures, regulatory sources and runtime reference material. The builder copies the allowlisted references along with the CLI and its dependencies. The source repository's `docs/` directory holds maintainer documentation about installation, building and releasing the project.
 
 Use the [Agent Skills reference validator](https://github.com/agentskills/agentskills/tree/main/skills-ref) and run the two source verification commands on the resulting skill.
 
@@ -63,7 +63,7 @@ npm run skill:verify -- '/tmp/compliance-arsenal-release/git-source/skills/compl
 npm run skill:smoke -- '/tmp/compliance-arsenal-release/git-source/skills/compliance-arsenal'
 ```
 
-The payload verifier checks the installed file inventory, checksums and local Markdown file targets. The smoke command uses a separate synthetic Git workspace with spaces and an apostrophe in its path. It checks catalogue and schemas, setup preview and apply, a simulated case, build and inventory evidence, and a complete printable unsigned declaration.
+The payload verifier checks the installed file inventory, checksums and local Markdown file targets. The smoke command uses a separate synthetic Git workspace with spaces and an apostrophe in its path. It checks that every workflow route opens its canonical file. It also checks the catalogue and schemas, setup preview and apply, a simulated case, build and inventory evidence, and a complete printable unsigned declaration.
 
 Repeat verification from both installed locations in fresh Codex projects with access to the source checkout blocked. For the Skills CLI path, use a tagged disposable Git source or an approved private release source. Test a pinned upgrade and rollback. For the archive path, verify the checksum and confirm Codex discovery with Node unavailable. Exercise the missing-runtime offer and verify a returned deterministic result in an approved runner. Record the platform, host and exact versions used, and distinguish native host verification from command syntax review. Retain the verified archive checksum alongside the release record.
 

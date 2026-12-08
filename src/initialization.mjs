@@ -17,7 +17,6 @@ import { fileURLToPath } from 'node:url';
 import { loadProfile } from './validation.mjs';
 
 const paths = {
-  guide: 'docs/CRA-REPORTING.md',
   profile: 'compliance/cra/reporting-profile.json',
   starter: 'compliance/cra/reporting-profile.template.json',
   ignore: 'compliance/cra/.gitignore',
@@ -28,6 +27,8 @@ const paths = {
 };
 const start = '<!-- compliance-arsenal:incident-intake:start -->';
 const end = '<!-- compliance-arsenal:incident-intake:end -->';
+const defaultGuidePath = 'docs/CRA-REPORTING.md';
+const guideLink = /(\[project’s CRA incident guide\]\()(?:<([^>\r\n]+)>|([^\s)]+))\)/;
 const guideMarker = '<!-- compliance-arsenal:reporting-guide -->';
 const lockName = '.compliance-arsenal-init';
 const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
@@ -238,6 +239,34 @@ function template(toolkit, name) {
   return readFileSync(join(toolkit, 'templates/initialization', name), 'utf8');
 }
 
+function normalizeGuidePath(value) {
+  const path = value.replaceAll('\\', '/').replace(/^\.\//, '');
+  const parts = path.split('/');
+  const insidePrivateCases = path.toLowerCase().startsWith(paths.cases + '/');
+  const isAgentFile = /^agents(?:\.override)?\.md$/i.test(parts.at(-1));
+  if (
+    !/\.md$/i.test(path) ||
+    /[<>:"|?*\u0000-\u001f\u007f]/.test(path) ||
+    parts.some(
+      (part) => !part || /[. ]$/.test(part) || /^\.git$|^\.compliance-arsenal-init$/i.test(part),
+    ) ||
+    insidePrivateCases ||
+    isAgentFile
+  ) {
+    throw new Error(
+      '--guide-path must name a project-relative Markdown file outside private case storage and reserved paths.',
+    );
+  }
+  return path;
+}
+
+function guideHref(path) {
+  return path
+    .split('/')
+    .map((part) => encodeURIComponent(part).replaceAll('(', '%28').replaceAll(')', '%29'))
+    .join('/');
+}
+
 function plan(root, toolkit, options) {
   const files = [];
   const reused = [];
@@ -247,13 +276,6 @@ function plan(root, toolkit, options) {
     else files.push({ path, before, bytes: Buffer.from(content), mode });
   }
 
-  const guide = file(root, paths.guide);
-  if (guide && !guide.content.includes(guideMarker)) {
-    throw new Error(
-      paths.guide +
-        ' already exists. Review the existing reporting setup and use its private storage and agent instructions.',
-    );
-  }
   const override = file(root, 'AGENTS.override.md');
   const agentPath = override?.bytes.length ? 'AGENTS.override.md' : 'AGENTS.md';
   const agents = agentPath === 'AGENTS.override.md' ? override : file(root, agentPath);
@@ -261,16 +283,37 @@ function plan(root, toolkit, options) {
   const starts = instructions.split(start);
   const ends = instructions.split(end);
   const hasMarkers = starts.length > 1 || ends.length > 1;
+  const managedBlock = starts[1]?.split(end)[0];
+  const savedLink = managedBlock?.match(guideLink);
   if (
     hasMarkers &&
     (starts.length !== 2 ||
       ends.length !== 2 ||
-      !/\]\((?:\.\/)?docs\/CRA-REPORTING\.md\)/.test(starts[1].split(end)[0]) ||
+      !savedLink ||
       instructions.indexOf(end) < instructions.indexOf(start))
   ) {
     throw new Error(
       agentPath +
         ' has an incomplete or duplicate Compliance Arsenal block. Review the existing instructions.',
+    );
+  }
+  const savedPath =
+    savedLink && normalizeGuidePath(decodeURIComponent(savedLink[2] ?? savedLink[3]));
+  const guidePath =
+    options['guide-path'] === undefined
+      ? (savedPath ?? defaultGuidePath)
+      : normalizeGuidePath(options['guide-path']);
+  const guide = file(root, guidePath);
+  if (guide && !guide.content.includes(guideMarker)) {
+    throw new Error(
+      guidePath +
+        ' already exists. Review the existing reporting setup and use its private storage and agent instructions.',
+    );
+  }
+  const relinkGuide = savedPath && guidePath !== savedPath;
+  if (relinkGuide && (file(root, savedPath) || !guide)) {
+    throw new Error(
+      `The reporting guide is recorded at ${savedPath}. Move the existing guide to ${guidePath}, then preview again to update its link.`,
     );
   }
   checkPrivateIndex(root);
@@ -307,25 +350,36 @@ function plan(root, toolkit, options) {
     else write(paths.starter, null, template(toolkit, 'reporting-profile.template.json'));
     nextSteps.push(
       'Open ' +
-        paths.guide +
+        guidePath +
         ' and confirm the product, manufacturer, national team and responsible roles. Complete ' +
         paths.profile +
         ' from the starter when those facts are available.',
     );
   }
-  if (guide) reused.push(paths.guide);
-  else write(paths.guide, null, template(toolkit, 'project-guide.md'));
+  if (guide) reused.push(guidePath);
+  else write(guidePath, null, template(toolkit, 'project-guide.md'));
 
-  if (hasMarkers) reused.push(agentPath);
-  else
+  if (relinkGuide) {
+    const updatedBlock = managedBlock.replace(
+      guideLink,
+      (_, prefix) => prefix + guideHref(guidePath) + ')',
+    );
+    write(agentPath, agents, starts[0] + start + updatedBlock + end + ends[1]);
+  } else if (hasMarkers) reused.push(agentPath);
+  else {
     write(
       agentPath,
       agents,
-      append(instructions, template(toolkit, 'agent-instructions.md'), true),
+      append(
+        instructions,
+        template(toolkit, 'agent-instructions.md').replace('{{guidePath}}', guideHref(guidePath)),
+        true,
+      ),
     );
+  }
 
   // A higher-level ignore rule can hide the portable setup from collaborators.
-  for (const path of new Set([paths.guide, agentPath, ...files.map(({ path }) => path)])) {
+  for (const path of new Set([guidePath, agentPath, ...files.map(({ path }) => path)])) {
     if (protectedPaths.includes(path)) continue;
     if (ignoreSource(root, path, false)) {
       throw new Error(
@@ -340,6 +394,7 @@ function plan(root, toolkit, options) {
     reused,
     nextSteps,
     storage,
+    guidePath,
   };
 }
 
@@ -514,6 +569,7 @@ export function initializeProject(options) {
   if (work.createCases) changes.push({ path: paths.cases, action: 'create' });
   return {
     mode: shouldApply ? 'apply' : 'preview',
+    guidePath: work.guidePath,
     caseStorage: work.storage.mode,
     changes,
     reused: work.reused,

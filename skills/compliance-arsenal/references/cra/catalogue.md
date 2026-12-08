@@ -2,7 +2,7 @@
 
 Use the catalogue to find a Cyber Resilience Act rule and record whether it applies to a particular product. The output helps you decide what to check, which facts are still missing and what evidence to collect.
 
-Start with a description of what your product does, who offers it and how customers get it. An agent can use those facts to find relevant rules and explain each decision in plain English. For example, knowing that customers install a mobile app tells you to check that app and the online functions it relies on. If a necessary fact is unclear, record the open question before proceeding. When you need to deal with a possible incident now, start with the [incident guide](CRA-REPORTING.md#what-brings-you-here).
+Start with a description of what your product does, who offers it and how customers get it. An agent can use those facts to find relevant rules and explain each decision in plain English. For example, knowing that customers install a mobile app tells you to check that app and the online functions it relies on. If a necessary fact is unclear, record the open question before proceeding. When you need to deal with a possible incident now, start with the [incident guide](incident-intake.md).
 
 ## Read the catalogue
 
@@ -19,7 +19,7 @@ Each entry identifies the action or rule, a stable ID, and the exact article or 
 
 ## Record a product decision
 
-Keep the assessment in the product’s approved storage. Use the [applicability schema](../schemas/cra-applicability.json) for the file and record its product ID and the date of the assessment. Keep the toolkit revision with a reviewed assessment so you can reproduce the source snapshot. For each duty, document item or conformity route under review, use its catalogue ID and record the reason, along with private evidence references where useful. Ask only for the fact that would change an unclear decision.
+Keep the assessment in the product’s approved storage. Use the [applicability schema](../../schemas/cra-applicability.json) for the file and record its product ID and the date of the assessment. Keep the toolkit revision with a reviewed assessment so you can reproduce the source snapshot. For each duty, document item or conformity route under review, use its catalogue ID and record the reason, along with private evidence references where useful. Ask only for the fact that would change an unclear decision.
 
 When preparing the assessment file, use entries whose `kind` is `duty`, `document` or `route`. Link other entries, such as a rule that introduces a group of duties, in the written evidence review. Record product decisions for the individual duties in that group.
 
@@ -31,9 +31,9 @@ When preparing the assessment file, use entries whose `kind` is `duty`, `documen
 | `unresolved` | A product fact, a legal interpretation or the relevant evidence needs review. |
 | `not-applicable` | The facts support a reason the requirement does not apply to this product. Record that reason and the evidence. |
 
-Add the approving role and date after the authorized person confirms a decision. Try the [fictional assessment](../examples/cra-applicability/workshop-ledger.json), then use the path to your own assessment.
+Add the approving role and date after the authorized person confirms a decision. Try the [fictional assessment](../../examples/cra-applicability/workshop-ledger.json), then use the path to your own assessment.
 
-Use the [requirement checklist](CRA-GETTING-STARTED.md#work-through-the-requirements) to track the result of the evidence check next to each applicability decision. For example, a rule can apply now while its safeguard still needs verification, or a team can verify a safeguard it is adopting early.
+Use the [requirement checklist](preparation.md#work-through-the-requirements) to track the result of the evidence check next to each applicability decision. For example, a rule can apply now while its safeguard still needs verification, or a team can verify a safeguard it is adopting early.
 
 ```sh
 node src/cli.mjs catalogue --section manufacturer \
@@ -68,6 +68,6 @@ If the proposed route needs a notified body, check the [live NANDO list of activ
 
 ## Maintain the sources
 
-Use the [regulatory source registry](REGULATORY-SOURCES.md) when reviewing updates, including authentic language versions, corrigenda and later effective dates. The catalogue’s checked date records a review of the source snapshot. When a provision changes, retain the stable ID where its meaning is preserved and update its provision, source version, timing and conditions. When meaning changes materially, document what previous product decisions need to be reopened.
+Use the [regulatory source registry](regulatory-sources.md) when reviewing updates, including authentic language versions, corrigenda and later effective dates. The catalogue’s checked date records a review of the source snapshot. When a provision changes, retain the stable ID where its meaning is preserved and update its provision, source version, timing and conditions. When meaning changes materially, document what previous product decisions need to be reopened.
 
-The [Article 14 workflow](CRA-REPORTING.md) carries the detailed steps and calculator for an actual incident. The catalogue links that duty to the rest of the manufacturer’s work.
+The [Article 14 workflow](reporting-records.md) carries the detailed steps and calculator for an actual incident. The catalogue links that duty to the rest of the manufacturer’s work.
