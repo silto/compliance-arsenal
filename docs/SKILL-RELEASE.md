@@ -63,7 +63,7 @@ npm run skill:verify -- '/tmp/compliance-arsenal-release/git-source/skills/compl
 npm run skill:smoke -- '/tmp/compliance-arsenal-release/git-source/skills/compliance-arsenal'
 ```
 
-The payload verifier checks the installed file inventory, checksums and local Markdown file targets. The smoke command uses a separate synthetic Git workspace with spaces and an apostrophe in its path. It checks that every workflow route opens its canonical file. It also checks the catalogue and schemas, setup preview and apply, a simulated case, build and inventory evidence, and a complete printable unsigned declaration.
+The payload verifier checks the installed file inventory, checksums and local Markdown file targets. The smoke command uses a separate synthetic Git workspace with spaces and an apostrophe in its path. It checks that every workflow route opens its canonical file. It also checks the catalogue and schemas, setup preview and apply, a simulated case, build and inventory evidence, a complete printable unsigned declaration, and resumption from a checkpoint in existing Markdown notes.
 
 Repeat verification from both installed locations in fresh Codex projects with access to the source checkout blocked. For the Skills CLI path, use a tagged disposable Git source or an approved private release source. Test a pinned upgrade and rollback. For the archive path, verify the checksum and confirm Codex discovery with Node unavailable. Exercise the missing-runtime offer and verify a returned deterministic result in an approved runner. Record the platform, host and exact versions used, and distinguish native host verification from command syntax review. Retain the verified archive checksum alongside the release record.
 

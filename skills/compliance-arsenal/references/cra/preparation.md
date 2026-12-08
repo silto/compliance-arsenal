@@ -23,7 +23,7 @@ Use current official sources and the product's EU supply and modification eviden
 
 ## Start the assessment
 
-Preview and confirm unresolved [document destinations](../shared/destinations.md). Carry forward the confirmed scope, route, briefing, evidence references, open decisions and next action in the approved assessment record.
+Preview and confirm unresolved [document destinations](../shared/destinations.md). [Save the briefing in the approved progress document](../shared/resume.md#save-the-owner-readable-record). Carry forward the confirmed scope, route, expected deliverables and any future formal-issue trigger, evidence references, open decisions and next action.
 
 Show progress across scope, requirement checks, production handoff, distribution evidence and closeout. Plan a coordinated release if changes are needed. An unchanged version with sufficient evidence can be the assessed release.
 
@@ -38,7 +38,11 @@ Keep one checklist in the approved product workspace. Start with the [manufactur
 
 Use **To check**, **Needs an answer**, **Fix and retest**, **Evidence recorded**, or **Does not apply**. Mark a row complete when its evidence or reason for inapplicability is recorded. Tie evidence to the release, setting or test it covers. After each row, explain the finding, show how many rows have decisions and state what the next check will establish.
 
-Give credit for existing verified safeguards. At the start of the row, identify and explain the requirement using the [operating rules](../operating-rules.md#explain-the-current-action). When a fix is needed, explain the affected behavior, timing, evidence and smallest effective change. Keep optional hardening separate. Ask for the owner's decision before changing agreed scope. Group related fixes for the same candidate, retest the affected checks and reopen them when the candidate changes.
+At the start of the row, identify and explain the requirement using the [operating rules](../operating-rules.md#explain-the-current-action). As you find gaps, [add only the work the assessment needs](../operating-rules.md#add-work-when-it-closes-a-compliance-gap). Group related fixes for the same candidate, retest the affected checks and reopen them when the candidate changes.
+
+## Check coverage before closeout
+
+Compare the saved checklist with the applicable catalogue rows and the evidence and deliverables required by the selected route. Check that the recorded dispositions cover the actual product and candidate. Use current evidence for already reviewed areas and narrow further investigation to gaps that could change a disposition, deliverable or release decision. Resolve those gaps before calling the assessment complete.
 
 ## Review and close the release
 

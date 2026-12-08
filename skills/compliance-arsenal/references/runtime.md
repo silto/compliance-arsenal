@@ -23,3 +23,5 @@ node 'C:\absolute\path\to\compliance-arsenal\src\cli.mjs' release-check --record
 ```
 
 Use `catalogue` for the packaged requirements, `init` and `document-destination` for setup previews, `check` and `report` for reporting records, `release-check` for release evidence and `conformity` for the document review. Read `--help` for the arguments. Pass only an approved new private output path when generating review documents. Inspect the result, including any blockers or missing evidence, before reporting completion. A verified file or generated draft leaves legal conclusions and authorization to the manufacturer.
+
+Use `progress-read` and `progress-save` to [resume and update an assessment in its approved Markdown document](shared/resume.md).

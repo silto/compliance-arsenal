@@ -148,6 +148,54 @@ describe(`${manifest.name} ${manifest.version} on Node ${process.versions.node}`
     assert.match(run(process.execPath, [cli, 'report', ...incidentArgs]), /simulation/i);
   });
 
+  test('recovers the open question from a checkpoint in the existing project notes', () => {
+    const record = join(product, 'Practice review.md');
+    const input = join(product, 'Practice checkpoint.json');
+    const notes = '# Practice review\n\nNotes from the fictional product owner.\n';
+    const state = {
+      version: 1,
+      assessment: {
+        id: 'practice',
+        regulation: 'cra',
+        sourceVersion: 'practice baseline',
+        scope: 'Fictional practice product',
+        workflow: 'preparation',
+        workflowVersion: '1',
+        stage: 'assessment',
+      },
+      inputs: {},
+      steps: [
+        {
+          id: 'support',
+          title: 'Review the support period',
+          status: 'waiting-for-fact',
+          reason: 'The current note records no end date.',
+          action: 'Ask for the support end date.',
+          owner: 'Product owner',
+          inputs: [],
+          dependsOn: [],
+          pendingFact: {
+            source: 'Practice review notes',
+            question: 'When does security support end?',
+            resolvedWhen: 'The product owner records an end date.',
+          },
+        },
+      ],
+      approvals: [],
+      deliverables: [],
+      publication: { status: 'unissued' },
+    };
+    writeFileSync(record, notes);
+    writeFileSync(input, JSON.stringify(state));
+    const { revision } = json(['progress-read', '--record', record]);
+    json(['progress-save', '--record', record, '--state', input, '--revision', revision]);
+    const { next } = json(['progress-read', '--record', record]);
+    assert.equal(next.status, 'needs-fact');
+    assert.equal(next.pendingFact.question, 'When does security support end?');
+    assert.ok(readFileSync(record, 'utf8').startsWith(notes));
+    assert.match(readFileSync(record, 'utf8'), /Review the support period/);
+  });
+
   test('verifies the build and inventory while leaving distribution pending', () => {
     const release = 'release evidence';
     cpSync(join(examples, 'cra-release'), join(product, release), { recursive: true });

@@ -3,6 +3,7 @@ import { loadCatalogue } from './catalogue.mjs';
 import { checkCase } from './check.mjs';
 import { checkConformity } from './conformity.mjs';
 import { configureDocumentDestination, initializeProject } from './initialization.mjs';
+import { readProgress, saveProgress } from './progress.mjs';
 import { checkRelease } from './release.mjs';
 import { renderReport } from './report.mjs';
 import { loadInputs } from './validation.mjs';
@@ -17,6 +18,8 @@ const usage = [
   '       node src/cli.mjs conformity --record <file> [--output <new-private-directory>]',
   '       node src/cli.mjs document-destination --repo <repo-root> [--apply]',
   '         [--storage <local|external> --destination <folder-or-reference>] [--connector <name>]',
+  '       node src/cli.mjs progress-read --record <markdown> [--observed <json-file|->]',
+  '       node src/cli.mjs progress-save --record <markdown> --state <json-file|-> --revision <revision>',
 ].join('\n');
 const [command, ...args] = process.argv.slice(2);
 
@@ -93,6 +96,21 @@ function main() {
     if (result.status === 'blocked') process.exitCode = 1;
     return;
   }
+  if (command === 'progress-read' || command === 'progress-save') {
+    const options =
+      command === 'progress-read'
+        ? { record: { type: 'string' }, observed: { type: 'string' } }
+        : { record: { type: 'string' }, state: { type: 'string' }, revision: { type: 'string' } };
+    const { values, tokens } = parseArgs({ args, options, tokens: true });
+    if (!values.record || tokens.length !== Object.keys(values).length) throw new Error(usage);
+    if (command === 'progress-save' && (!values.state || !values.revision)) throw new Error(usage);
+    const result =
+      command === 'progress-read'
+        ? readProgress(values.record, values.observed)
+        : saveProgress(values.record, values.state, values.revision);
+    process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+    return;
+  }
   if (command !== 'check' && command !== 'report') throw new Error(usage);
   const { values, tokens } = parseArgs({
     args,
@@ -115,6 +133,7 @@ try {
   if (command === 'release-check') label = 'Release evidence';
   if (command === 'conformity') label = 'Conformity review';
   if (command === 'document-destination') label = 'Document destination';
+  if (command === 'progress-read' || command === 'progress-save') label = 'Project progress';
   process.stderr.write(`${label}: ${error.message}\n`);
   process.exitCode = 1;
 }

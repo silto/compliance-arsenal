@@ -14,7 +14,7 @@ Continue authorized inspection, verification and drafting while useful work rema
 
 ## Keep a record the next session can resume
 
-Find the existing assessment, release record or private case through the product's instructions, README or release checklist. Use the existing approved location and format. Keep the regulation (`cra`), product scope and versions, applicable source or catalogue version, current step and evidence in the record. Include the last verified result, any open decision, approval scope, who acts next and the exact next action and timing. For read-only discovery, keep results in the conversation or temporary notes. Carry the confirmed facts into the assessment when the user chooses to proceed. [Resumption guide](shared/resume.md)
+For assessment and release work, [save and resume the checkpoint in the approved progress document](shared/resume.md). Keep the visible checklist and next action current after each meaningful result. For a live or practice incident, use its [case record](cra/reporting-resume.md). For read-only discovery, keep results in the conversation or temporary notes. Carry the confirmed facts into the assessment when the user chooses to proceed.
 
 Before relying on a record after an interruption, check the current evidence and candidate. Reopen decisions affected by changes to the product, sources, build or evidence. Obtain fresh approval where an earlier approval no longer applies. Keep local verification, store approval and distribution evidence distinct.
 
@@ -22,6 +22,10 @@ Before relying on a record after an interruption, check the current evidence and
 
 Reuse approved destinations. Preview changes to instructions, ignore rules and storage configuration. Confirm the exact approved destination privately before applying changes to case storage or writing private documents to a new destination. Keep the release and evidence records in product storage. Take private data into a connector, runner or other environment only with approval covering that destination and those inputs. [Case storage](cra/reporting-setup.md#select-private-case-storage) · [Document destinations](shared/destinations.md)
 
-When reviewing a requirement, record the affected behavior, evidence, coverage and next action. Give existing safeguards credit when the evidence covers the requirement. Explain an inapplicable decision. For an open requirement, identify the smallest effective fix and how to verify it. Track optional improvements outside the release gate.
+## Add work when it closes a compliance gap
+
+Before adding or extending a task, name the applicable requirement and the concrete gap in behavior or evidence. If a missing fact could change the decision, use the smallest check or owner question that can resolve it. Give existing safeguards credit where the evidence covers the requirement. Where a fix is necessary, propose the smallest change that satisfies the requirement and explain how to verify it.
+
+Present improvements beyond what the requirement needs as optional recommendations. Explain their practical benefit and leave them out of the compliance plan and release gate unless the owner explicitly elects to add them to the agreed work. Record any such choice as an owner commitment separately from the legal requirement. Close discovery for a row once its evidence supports a disposition. Reopen it when a relevant fact changes or new evidence puts that disposition in doubt.
 
 Treat Official Journal texts and applicable corrigenda as binding and keep legal sources, interpretations, engineering controls and evidence distinct. Check current sources before advising on a real product, release or incident. If a necessary fact or source cannot be verified, keep that conclusion open. Obtain the manufacturer's approval on the exact scope or artifacts before any approval-dependent action. The authorized human decides conformity, signs, files and approves publication. [Source registry](cra/regulatory-sources.md)
