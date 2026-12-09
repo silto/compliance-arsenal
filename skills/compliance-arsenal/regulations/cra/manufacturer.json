@@ -1,0 +1,1710 @@
+[
+  {
+    "id": "article-13-1",
+    "title": "Ensure product cybersecurity at placement",
+    "summary": "Ensure that design, development and production meet the cybersecurity requirements in Annex I Part I.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(1)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "At placement on the EU market."
+  },
+  {
+    "id": "article-13-2",
+    "title": "Assess product cybersecurity risks",
+    "summary": "Assess the cybersecurity risks of the product.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(2)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "In preparation for placement."
+  },
+  {
+    "id": "article-13-2-lifecycle",
+    "title": "Use risk assessment across the product lifecycle",
+    "summary": "Apply the assessment findings to reduce risks, prevent incidents and limit their impact, including on user health and safety.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(2)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Planning, design, development, production, delivery and maintenance."
+  },
+  {
+    "id": "article-13-3",
+    "title": "Document and update the risk assessment",
+    "summary": "Maintain the documented cybersecurity risk assessment.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(3), first subparagraph"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Document by placement under 13(4). Update as appropriate during support.",
+    "deadline": "Document by product placement and update as appropriate during support."
+  },
+  {
+    "id": "article-13-3-risk-assessment-content",
+    "title": "Analyse product risks and use conditions",
+    "summary": "Analyse cybersecurity risk for intended purpose, reasonably foreseeable use and use conditions, accounting for expected use time. Use relevant conditions such as the operating environment and assets to protect.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(3), second subparagraph"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "When assessing the product."
+  },
+  {
+    "id": "article-13-3-risk-applicability",
+    "title": "Record applicable product requirements and implementation",
+    "summary": "Record which requirements apply, the manner in which they apply and how the risk assessment informs their implementation.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(3), third subparagraph, first sentence"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "When assessing the Annex I Part I(2) measures."
+  },
+  {
+    "id": "article-13-3-risk-treatment",
+    "title": "Record how overarching and vulnerability handling requirements apply",
+    "summary": "Explain how the manufacturer will apply the risk-based product requirement in Part I(1) and the vulnerability handling requirements in Part II.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(3), third subparagraph, second sentence"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "When assessing and documenting Annex I implementation."
+  },
+  {
+    "id": "article-13-4",
+    "title": "Include the risk assessment in the technical file",
+    "summary": "Include the 13(3) risk assessment in the Article 31 and Annex VII technical documentation.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(4), first subparagraph, first sentence"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "At placement."
+  },
+  {
+    "id": "article-13-4-combined-risk-assessment",
+    "title": "Option to integrate the risk assessment under other Union legislation",
+    "summary": "The manufacturer may integrate its CRA risk assessment into the assessment required by other applicable Union legislation. The enacted EHDS amendment adds the Article 32(5a) route to this option.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(4), first subparagraph, second sentence"
+      },
+      {
+        "sourceId": "EU-EHDS-CRA",
+        "provision": "Articles 104(1) and 105"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "An Article 12 product, or an EHR system under Article 32(5a) once applicable, is subject to other Union legislation that also requires a risk assessment."
+  },
+  {
+    "id": "article-13-4-inapplicability-justification",
+    "title": "Explain inapplicable essential requirements in the technical file",
+    "summary": "Put a clear explanation of inapplicability in the technical documentation.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(4), second subparagraph"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "An essential requirement is inapplicable."
+  },
+  {
+    "id": "article-13-5",
+    "title": "Perform third-party component due diligence",
+    "summary": "Perform due diligence on components so that integration preserves the product's cybersecurity.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(5)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Integrating third-party components, including FOSS supplied outside commercial activity."
+  },
+  {
+    "id": "article-13-6-component-report",
+    "title": "Report vulnerabilities to component manufacturers or maintainers",
+    "summary": "Report it to the component's manufacturer or maintainer.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(6), first subparagraph"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 9.2.1, paragraphs 222–225"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "On identifying a vulnerability in an integrated component, including open source."
+  },
+  {
+    "id": "article-13-6-component-remediation",
+    "title": "Remediate vulnerabilities in integrated components",
+    "summary": "Address it and remediate it in the product.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(6), first subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "On identifying that vulnerability, using the Part II requirements."
+  },
+  {
+    "id": "article-13-6-upstream-fix-sharing",
+    "title": "Share component fixes upstream",
+    "summary": "Share relevant code or documentation with the component manufacturer or maintainer, using a machine-readable format when appropriate.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(6), second subparagraph"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 9.2.1, paragraphs 226–229"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Manufacturer developed a software or hardware change to address the component vulnerability.",
+    "deadline": "When the manufacturer has developed a modification to address the component vulnerability. The paragraph sets no fixed interval."
+  },
+  {
+    "id": "article-13-7-cybersecurity-records",
+    "title": "Document cybersecurity information systematically",
+    "summary": "Record relevant cybersecurity matters, including vulnerabilities the manufacturer learns of and relevant information supplied by third parties.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(7)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Systematically, in proportion to the product's nature and risks."
+  },
+  {
+    "id": "article-13-7-risk-assessment-update",
+    "title": "Update the risk assessment when applicable",
+    "summary": "Update the product's cybersecurity risk assessment.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(7)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Where applicable as cybersecurity matters are identified."
+  },
+  {
+    "id": "article-13-8",
+    "title": "Handle product and component vulnerabilities during support",
+    "summary": "Handle product and component vulnerabilities effectively under Annex I Part II.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(8), first subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "At placement and throughout support."
+  },
+  {
+    "id": "article-13-8-support-determination",
+    "title": "Set support based on expected use time",
+    "summary": "Set support to reflect expected use time. Weigh reasonable user expectations, product nature and intended purpose, and relevant EU law on product lifetime. Apply the factors proportionately.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(8), second and fourth subparagraphs"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Sections 5 and 5.1, paragraphs 125–135"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "In setting the support period."
+  },
+  {
+    "id": "article-13-8-support-optional-factors",
+    "title": "Optional factors in determining the support period",
+    "summary": "May consider support for comparable products, operating environment availability, support for integrated third-party components with core functions, and relevant ADCO or Commission guidance.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(8), third subparagraph"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Optional factors when setting support."
+  },
+  {
+    "id": "article-13-8-support-minimum",
+    "title": "Apply the statutory support-period minimum",
+    "summary": "Apply a minimum of five years while reflecting expected use. If expected use is under five years, support must match that expected use time.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(8), fifth subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "When setting support."
+  },
+  {
+    "id": "article-13-8-support-basis-documentation",
+    "title": "Document the basis of the support period",
+    "summary": "Record the information used to determine the support period.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(8), seventh subparagraph"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "In the Annex VII technical documentation."
+  },
+  {
+    "id": "article-13-8-vulnerability-policies",
+    "title": "Maintain vulnerability handling and disclosure procedures",
+    "summary": "Maintain suitable procedures and policies for processing and remediating reports, including the coordinated vulnerability disclosure policy in Annex I Part II(5).",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(8), eighth subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Vulnerabilities potentially reported from internal or external sources, during support."
+  },
+  {
+    "id": "article-13-9",
+    "title": "Keep issued security updates available",
+    "summary": "Keep each security update available for at least 10 years after issue or until the support period ends, whichever is later.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(9)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Each Part II(8) update made available during support, measured from its own issue date.",
+    "deadline": "At least 10 years after each update is issued or until the end of support, whichever is later."
+  },
+  {
+    "id": "article-13-10",
+    "title": "Derogation for remediation of superseded software versions",
+    "summary": "May limit compliance with Annex I Part II(2) to that last version.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(10)"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 5, paragraphs 128–131"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Optional after placing subsequent substantially modified software versions on the market. Earlier-version users can access the last version placed free and incur zero additional hardware or software environment adjustment costs."
+  },
+  {
+    "id": "article-13-11",
+    "title": "Warn users about unsupported archived software",
+    "summary": "The manufacturer may publish historical software versions. An archive must give users a clear, readily accessible warning about using unsupported software.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(11)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "If the manufacturer maintains a public archive of historical software versions."
+  },
+  {
+    "id": "article-13-12",
+    "title": "Prepare technical documentation before placement",
+    "summary": "Prepare Article 31 technical documentation.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(12), first subparagraph"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Before placement.",
+    "deadline": "Before placing the product on the market."
+  },
+  {
+    "id": "article-13-12-conformity-assessment",
+    "title": "Complete the chosen conformity assessment",
+    "summary": "Carry out or arrange the chosen Article 32 conformity assessment.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(12), second subparagraph"
+      }
+    ],
+    "kind": "route",
+    "timing": "general",
+    "when": "Before placement.",
+    "deadline": "Before placing the product on the market."
+  },
+  {
+    "id": "article-13-12-declaration",
+    "title": "Prepare the EU declaration of conformity",
+    "summary": "Prepare the Article 28 EU declaration of conformity.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(12), third subparagraph"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "Conformity assessment demonstrates conformity of the product with Annex I Part I and of the manufacturer's processes with Part II."
+  },
+  {
+    "id": "article-13-12-ce-marking",
+    "title": "Affix the CE marking",
+    "summary": "Affix the CE marking.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(12), third subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Conformity assessment demonstrates conformity of the product with Annex I Part I and of the manufacturer's processes with Part II.",
+    "deadline": "Before placing the product on the market."
+  },
+  {
+    "id": "article-13-13",
+    "title": "Retain conformity records for market surveillance",
+    "summary": "Keep both the technical documentation and EU declaration available to market surveillance authorities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(13)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "deadline": "At least 10 years after product placement or throughout support, whichever is longer."
+  },
+  {
+    "id": "article-13-14",
+    "title": "Maintain conformity in series production",
+    "summary": "Establish procedures to keep these products conformant.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(14), first subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "For products in series production."
+  },
+  {
+    "id": "article-13-14-series-change-control",
+    "title": "Address changes that affect series conformity",
+    "summary": "Account for changes in development, production, design and product characteristics. Account for changes to referenced harmonised standards, European cybersecurity certification schemes and common specifications under Article 27 used in declaring or verifying conformity.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(14), second subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Relevant changes during series production."
+  },
+  {
+    "id": "article-13-15",
+    "title": "Provide product identification",
+    "summary": "Mark each product with a type, batch, serial number or other identifying element. If product marking is impossible, use packaging or an accompanying document.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(15)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Product identification at placement."
+  },
+  {
+    "id": "article-13-16",
+    "title": "Supply manufacturer identification and contact details",
+    "summary": "Give manufacturer name, registered trade name or trademark, postal address and an email or other digital contact. Include the contact website where applicable. Put the details on the product, packaging or an accompanying document.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(16), first subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "At placement."
+  },
+  {
+    "id": "article-13-16-manufacturer-contact-instructions",
+    "title": "Include manufacturer contact details in user instructions",
+    "summary": "Include the manufacturer identification and contact details in the Annex II material as well.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(16), first subparagraph"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "When supplying user information and instructions."
+  },
+  {
+    "id": "article-13-16-manufacturer-contact-language",
+    "title": "Use an understandable language for manufacturer contact details",
+    "summary": "Use a language that users and market surveillance authorities can easily understand.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(16), second subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "When providing contact details."
+  },
+  {
+    "id": "article-13-17",
+    "title": "Designate a single point of contact for users",
+    "summary": "Designate one point of contact.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(17), first subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "For direct and rapid user communication, including vulnerability reports."
+  },
+  {
+    "id": "article-13-17-publish-user-contact-point",
+    "title": "Make the point of contact identifiable",
+    "summary": "Make it easy to identify and include it in Annex II information and instructions.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(17), second subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "When exposing the point of contact to users."
+  },
+  {
+    "id": "article-13-17-user-contact-channels",
+    "title": "Provide a choice of communication channels",
+    "summary": "Let users choose their preferred means of communication and offer means beyond automated tools.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(17), third subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "When designing contact channels."
+  },
+  {
+    "id": "article-13-18",
+    "title": "Provide understandable instructions for secure use",
+    "summary": "Supply Annex II information on paper or electronically in language users and market surveillance authorities can readily understand. Use clear, readable instructions for secure installation, operation and use.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(18), first subparagraph"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "With the product."
+  },
+  {
+    "id": "article-13-18-user-instructions-retention",
+    "title": "Keep instructions available to users and authorities",
+    "summary": "Keep the Annex II material available to users and market surveillance authorities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(18), second subparagraph"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "At least 10 years after placement or throughout support, whichever is longer.",
+    "deadline": "At least 10 years after product placement or throughout support, whichever is longer."
+  },
+  {
+    "id": "article-13-18-online-instructions-retention",
+    "title": "Keep online instructions accessible and available",
+    "summary": "Keep the online material available, accessible and easy to use.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(18), third subparagraph"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "If provided online, over the same placement/support retention window.",
+    "deadline": "At least 10 years after product placement or throughout support, whichever is longer."
+  },
+  {
+    "id": "article-13-19",
+    "title": "Disclose the support end date at purchase",
+    "summary": "Clearly show the support end date, including at least month and year, in a readily accessible way. Use the product, packaging or digital means where applicable.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(19), first subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "At purchase."
+  },
+  {
+    "id": "article-13-19-support-expiry-notice",
+    "title": "Display a notice when support ends",
+    "summary": "Display a notice to users that support has ended.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(19), second subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "At the end of support, where the product's nature makes a display technically feasible."
+  },
+  {
+    "id": "article-13-20",
+    "title": "Provide a declaration of conformity with the product",
+    "summary": "Supply either the EU declaration of conformity or the simplified declaration.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(20), first sentence"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "With the product."
+  },
+  {
+    "id": "article-13-20-full-declaration-address",
+    "title": "Link the simplified declaration to the full declaration",
+    "summary": "Include the exact internet address of the full declaration.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(20), second sentence"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "If supplying a simplified declaration."
+  },
+  {
+    "id": "article-13-21",
+    "title": "Act immediately on Annex I nonconformity",
+    "summary": "Act immediately to restore conformity or withdraw or recall the product, as appropriate.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(21)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "From placement through the support period, on knowledge or reason to believe the product or manufacturer processes fail Annex I.",
+    "deadline": "Act immediately upon knowledge or reason to believe there is nonconformity, from product placement through the support period."
+  },
+  {
+    "id": "article-13-22",
+    "title": "Provide conformity material on a reasoned request",
+    "summary": "Give the authority all material needed to show Annex I product and process conformity. Supply it on paper or electronically in language the authority can easily understand.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(22), first subparagraph"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "On a reasoned request from a market surveillance authority."
+  },
+  {
+    "id": "article-13-22-authority-cooperation",
+    "title": "Cooperate with measures to eliminate cybersecurity risks",
+    "summary": "Cooperate with measures to eliminate cybersecurity risks from the product the manufacturer placed on the market.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(22), second subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "When a market surveillance authority requests cooperation."
+  },
+  {
+    "id": "article-13-23",
+    "title": "Inform market surveillance before cessation",
+    "summary": "Notify the relevant market surveillance authorities of the impending cessation.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(23)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Manufacturer will cease operations and consequently cannot comply, before cessation takes effect.",
+    "deadline": "Before cessation takes effect."
+  },
+  {
+    "id": "article-13-23-cessation-users",
+    "title": "Inform affected users before cessation",
+    "summary": "Notify users of affected products already placed on the market.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(23)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Same trigger and time, to the extent possible using available means.",
+    "deadline": "Before cessation takes effect."
+  },
+  {
+    "id": "article-13-25-sbom-request",
+    "title": "Market surveillance requests for dependency assessment SBOMs",
+    "summary": "Article 13(25) authorises this request. Identify the relevant bill of materials under Annex I Part II(1) and determine the response under applicable authority powers.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(25), second subparagraph"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "A market surveillance authority requests an SBOM for a product category in ENISA's EU-wide dependency assessment."
+  },
+  {
+    "id": "article-13-8-category-support-period",
+    "title": "Commission powers to establish minimum support periods",
+    "summary": "May set category-specific minimum support periods by Article 61 delegated act.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(8), sixth subparagraph"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Commission after considering ADCO recommendations under 52(16), where surveillance data suggest insufficient support."
+  },
+  {
+    "id": "article-13-24",
+    "title": "Commission powers to specify SBOM format and contents",
+    "summary": "May specify the Annex I Part II(1) SBOM format and elements by implementing act.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(24)"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Commission using the Article 62(2) examination procedure and considering standards and best practices."
+  },
+  {
+    "id": "article-13-25",
+    "title": "ENISA powers to assess software-component dependency",
+    "summary": "May assess Union and Member State software-component dependencies, especially on FOSS.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(25), first subparagraph"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "ENISA for selected categories."
+  },
+  {
+    "id": "article-13-25-aggregate-information",
+    "title": "Authority aggregation and sharing with ENISA",
+    "summary": "Market surveillance authorities may provide ENISA with anonymised, aggregated dependency information.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(25), second subparagraph"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Market surveillance authorities for that assessment."
+  },
+  {
+    "id": "article-13-25-dependency-report",
+    "title": "ENISA reports dependency assessment results",
+    "summary": "Reports results to the NIS2 Cooperation Group.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 13(25), third subparagraph"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "ENISA after its dependency assessment."
+  },
+  {
+    "id": "article-14-1",
+    "title": "Report an actively exploited product vulnerability",
+    "summary": "Report through the Article 16 Single Reporting Platform to the coordinating CSIRT under paragraph 7 and ENISA simultaneously.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(1)"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Articles 3(42) and 69(3)"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 9.1, paragraphs 209–218"
+      }
+    ],
+    "kind": "duty",
+    "timing": "reporting",
+    "when": "The manufacturer becomes aware of an actively exploited vulnerability in the product. Active exploitation requires reliable evidence of exploitation by a malicious actor without the system owner's permission."
+  },
+  {
+    "id": "article-14-2-a",
+    "title": "Submit the actively exploited vulnerability early warning",
+    "summary": "Submit the early warning. Identify Member States where known and applicable in which the product was made available.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(2)(a)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "reporting",
+    "when": "The manufacturer becomes aware of an actively exploited vulnerability.",
+    "deadline": "Without undue delay and within 24 hours of awareness."
+  },
+  {
+    "id": "article-14-2-b",
+    "title": "Submit the actively exploited vulnerability notification",
+    "summary": "Submit the vulnerability notification. Give available general information on the product, exploitation and vulnerability. Include mitigation or corrective steps already taken and steps users can take. Indicate the information's sensitivity where applicable.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(2)(b)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "reporting",
+    "when": "The manufacturer becomes aware of an actively exploited vulnerability and has yet to provide the relevant information.",
+    "deadline": "Without undue delay and within 72 hours of awareness."
+  },
+  {
+    "id": "article-14-2-c",
+    "title": "Submit the actively exploited vulnerability final report",
+    "summary": "Submit a final vulnerability report with the elements listed in Article 14(2)(c)(i)–(iii).",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(2)(c)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "reporting",
+    "when": "A corrective or mitigating measure is available and the relevant information has yet to be provided.",
+    "deadline": "No later than 14 days after a corrective or mitigating measure becomes available."
+  },
+  {
+    "id": "article-14-2-c-i",
+    "title": "Describe the vulnerability and its severity and impact",
+    "summary": "Describe the vulnerability, severity and impact.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(2)(c)(i)"
+      }
+    ],
+    "kind": "document",
+    "timing": "reporting",
+    "when": "In the final vulnerability report."
+  },
+  {
+    "id": "article-14-2-c-ii",
+    "title": "Include available information about malicious actors",
+    "summary": "Identify what is known about malicious actors who exploited or are exploiting the vulnerability.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(2)(c)(ii)"
+      }
+    ],
+    "kind": "document",
+    "timing": "reporting",
+    "when": "In the final vulnerability report if information is available."
+  },
+  {
+    "id": "article-14-2-c-iii",
+    "title": "Describe corrective measures made available",
+    "summary": "Describe the security update or other corrective measures made available to remedy the vulnerability.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(2)(c)(iii)"
+      }
+    ],
+    "kind": "document",
+    "timing": "reporting",
+    "when": "In the final vulnerability report."
+  },
+  {
+    "id": "article-14-3",
+    "title": "Report a severe product security incident",
+    "summary": "Report through the Single Reporting Platform to the coordinating CSIRT under paragraph 7 and ENISA simultaneously.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(3)"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Articles 3(43)–(44), 14(5) and 69(3)"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 9.1, paragraphs 209–215"
+      }
+    ],
+    "kind": "duty",
+    "timing": "reporting",
+    "when": "Manufacturer becomes aware of a severe incident that impacts product security."
+  },
+  {
+    "id": "article-14-4-a",
+    "title": "Submit the severe incident early warning",
+    "summary": "Submit an early warning stating whether unlawful or malicious causation is suspected. Indicate known and applicable Member States where the product was made available.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(4)(a)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "reporting",
+    "when": "The manufacturer becomes aware of a severe product security incident.",
+    "deadline": "Without undue delay and within 24 hours of awareness."
+  },
+  {
+    "id": "article-14-4-b",
+    "title": "Submit the severe incident notification",
+    "summary": "Submit the incident notification. Give available general information on its nature and the initial assessment, measures already taken and measures users can take. Indicate information sensitivity where applicable.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(4)(b)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "reporting",
+    "when": "The manufacturer becomes aware of a severe product security incident and has yet to provide the relevant information.",
+    "deadline": "Without undue delay and within 72 hours of awareness."
+  },
+  {
+    "id": "article-14-4-c",
+    "title": "Submit the severe incident final report",
+    "summary": "Submit a final incident report with the elements listed in Article 14(4)(c)(i)–(iii).",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(4)(c)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "reporting",
+    "when": "The manufacturer submitted the point (b) incident notification and has yet to provide the relevant information.",
+    "deadline": "Within one month after actual submission of the point (b) incident notification."
+  },
+  {
+    "id": "article-14-4-c-i",
+    "title": "Describe the incident and its severity and impact",
+    "summary": "Give a detailed incident description, including severity and impact.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(4)(c)(i)"
+      }
+    ],
+    "kind": "document",
+    "timing": "reporting",
+    "when": "In the final incident report."
+  },
+  {
+    "id": "article-14-4-c-ii",
+    "title": "Describe the likely threat or root cause",
+    "summary": "Give the likely threat type or root cause.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(4)(c)(ii)"
+      }
+    ],
+    "kind": "document",
+    "timing": "reporting",
+    "when": "In the final incident report."
+  },
+  {
+    "id": "article-14-4-c-iii",
+    "title": "Describe applied and ongoing incident mitigation",
+    "summary": "Describe applied and ongoing mitigation measures.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(4)(c)(iii)"
+      }
+    ],
+    "kind": "document",
+    "timing": "reporting",
+    "when": "In the final incident report."
+  },
+  {
+    "id": "article-14-5-a",
+    "title": "Assess impact on sensitive data or important functions",
+    "summary": "An incident is severe if it impairs or could impair the product's protection of the availability, authenticity, integrity or confidentiality of sensitive or important data or functions.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(5)(a)"
+      }
+    ],
+    "kind": "rule",
+    "timing": "reporting",
+    "when": "This is one of two alternative severe-incident conditions under Article 14(5)."
+  },
+  {
+    "id": "article-14-5-b",
+    "title": "Assess introduction or execution of malicious code",
+    "summary": "An incident is severe if it introduced or executed malicious code, or could do so, in the product or in a user's network and information systems.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(5)(b)"
+      }
+    ],
+    "kind": "rule",
+    "timing": "reporting",
+    "when": "This is one of two alternative severe-incident conditions under Article 14(5)."
+  },
+  {
+    "id": "article-14-6",
+    "title": "Provide an intermediate status report if requested",
+    "summary": "Supply relevant status updates for the qualifying vulnerability or incident. The paragraph sets no fixed numerical interval.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(6)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "reporting",
+    "when": "When the coordinating CSIRT that initially received the notification requests an intermediate report as necessary."
+  },
+  {
+    "id": "article-14-7",
+    "title": "Use the coordinating CSIRT endpoint",
+    "summary": "Use the designated coordinating CSIRT endpoint for that Member State through the Single Reporting Platform, with simultaneous access by ENISA.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(7), first subparagraph"
+      }
+    ],
+    "kind": "route",
+    "timing": "reporting",
+    "when": "At submission for a manufacturer with an EU main establishment."
+  },
+  {
+    "id": "article-14-7-eu-main-establishment",
+    "title": "Determine the Union main establishment",
+    "summary": "Use the EU Member State where cybersecurity decisions about the manufacturer's products are chiefly made. If that cannot be determined, use the Member State of the manufacturer's EU establishment with the most employees.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(7), second subparagraph"
+      }
+    ],
+    "kind": "route",
+    "timing": "reporting",
+    "when": "When identifying the EU main establishment."
+  },
+  {
+    "id": "article-14-7-a",
+    "title": "Determine the endpoint using the authorised representative",
+    "summary": "Use the Member State where the authorised representative acting for the highest number of the manufacturer's products is based.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(7), third subparagraph (a)"
+      }
+    ],
+    "kind": "route",
+    "timing": "reporting",
+    "when": "No EU main establishment. First criterion, using information available."
+  },
+  {
+    "id": "article-14-7-b",
+    "title": "Determine the endpoint using the importer",
+    "summary": "Use the State where the importer placing the most of the manufacturer's products on the market is based.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(7), third subparagraph (b)"
+      }
+    ],
+    "kind": "route",
+    "timing": "reporting",
+    "when": "Next criterion if (a) does not determine the State."
+  },
+  {
+    "id": "article-14-7-c",
+    "title": "Determine the endpoint using the distributor",
+    "summary": "Use the State where the distributor making the most of the manufacturer's products available on the market is based.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(7), third subparagraph (c)"
+      }
+    ],
+    "kind": "route",
+    "timing": "reporting",
+    "when": "Next criterion if (b) does not determine the State."
+  },
+  {
+    "id": "article-14-7-d",
+    "title": "Determine the endpoint using the user population",
+    "summary": "Use the State with the highest number of users of the manufacturer's products.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(7), third subparagraph (d)"
+      }
+    ],
+    "kind": "route",
+    "timing": "reporting",
+    "when": "Last criterion if (c) does not determine the State."
+  },
+  {
+    "id": "article-14-7-repeat-endpoint",
+    "title": "Option to reuse the first users-based CSIRT endpoint",
+    "summary": "May submit later reports to the same coordinating CSIRT as the first report.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(7), fourth subparagraph"
+      }
+    ],
+    "kind": "route",
+    "timing": "reporting",
+    "when": "Optional for later qualifying cases where first reporting used (d)."
+  },
+  {
+    "id": "article-14-8",
+    "title": "Inform affected users and, where appropriate, all users",
+    "summary": "Inform affected users and extend the communication to all users where appropriate.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(8), first subparagraph"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 9.1, paragraphs 219–221"
+      }
+    ],
+    "kind": "duty",
+    "timing": "reporting",
+    "when": "The manufacturer becomes aware of an actively exploited vulnerability or a severe product security incident.",
+    "deadline": "After awareness. The second subparagraph refers to timely communication."
+  },
+  {
+    "id": "article-14-8-user-notice-content",
+    "title": "Provide an actionable notice to users",
+    "summary": "Describe the vulnerability or incident. Include user-deployable mitigation and corrective steps where necessary. Where appropriate, use a structured format machines can readily process.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(8), first subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "reporting",
+    "when": "The manufacturer becomes aware of an actively exploited vulnerability or a severe product security incident and must notify users."
+  },
+  {
+    "id": "article-14-6-csirt-intermediate-request",
+    "title": "CSIRT power to request an intermediate report",
+    "summary": "The coordinating CSIRT that initially received the notification may request relevant status updates for the qualifying vulnerability or incident.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(6)"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Coordinating CSIRT that initially received the notification, as necessary."
+  },
+  {
+    "id": "article-14-8-csirt-user-notice",
+    "title": "Coordinating CSIRTs may inform users",
+    "summary": "May inform users when proportionate and necessary to prevent or mitigate harm.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(8), second subparagraph"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Notified coordinating CSIRTs, when the manufacturer fails to tell users in time."
+  },
+  {
+    "id": "article-14-9",
+    "title": "Commission delegation on delayed CSIRT dissemination",
+    "summary": "Specifies under Article 61 the cybersecurity grounds for a CSIRT to delay dissemination under 16(2). The resulting delegated act governs CSIRT dissemination. The manufacturer clocks continue under 14(2) and (4). [Delegated Regulation (EU) 2026/881, OJ 20 April 2026](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32026R0881)",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(9)"
+      },
+      {
+        "sourceId": "EU-CRA-DISSEMINATION",
+        "provision": "Articles 1 and 3–5"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Commission, obliged to adopt by 11 December 2025 in cooperation with the CSIRT network and ENISA."
+  },
+  {
+    "id": "article-14-10",
+    "title": "Commission powers over reporting format and procedures",
+    "summary": "May specify additional notification formats and procedures under Articles 14–16 by implementing act.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 14(10)"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Commission may act via Article 62(2), with the CSIRT network and ENISA."
+  },
+  {
+    "id": "annex-i-part-i-1",
+    "title": "Build the product to a risk-appropriate cybersecurity level",
+    "summary": "Give the product a level of cybersecurity appropriate to its risks.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(1)"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 7.2, paragraphs 164–166"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Design, development and production, assessed at placement."
+  },
+  {
+    "id": "annex-i-part-i-2",
+    "title": "Apply the product properties established by the risk assessment",
+    "summary": "Apply each Article 13(2) risk-assessed property in Annex I Part I(2) where applicable and document applicability and implementation under Article 13(3)–(4).",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Where applicable based on the Article 13(2) risk assessment."
+  },
+  {
+    "id": "annex-i-part-i-2-a",
+    "title": "Keep known exploitable vulnerabilities out of products made available",
+    "summary": "Make the product available free of known vulnerabilities that can be exploited under practical operating conditions.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)(a)"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 3(41)"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 9.2.2, paragraphs 230–237"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "If applicable under the product risk assessment. At making available on the market."
+  },
+  {
+    "id": "annex-i-part-i-2-b",
+    "title": "Provide secure defaults and original-state reset",
+    "summary": "Supply secure default configuration, with the ability to reset the product to its original state.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)(b)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "If applicable under the product risk assessment. At making available on the market. Tailor-made products have an exception when the manufacturer and business user agree otherwise."
+  },
+  {
+    "id": "annex-i-part-i-2-c",
+    "title": "Make remediation by security update possible",
+    "summary": "Design the product so security updates can address vulnerabilities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)(c)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "During design and operation, if applicable under the product risk assessment."
+  },
+  {
+    "id": "annex-i-part-i-2-c-automatic-updates-controls",
+    "title": "Provide applicable automatic updates and user controls",
+    "summary": "Notify users of available updates and allow temporary postponement. Where automatic updates apply, enable them by default, install them within an appropriate timeframe and offer a clear, easy opt-out.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)(c)"
+      },
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Recital 56"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "During operation, if applicable under the product risk assessment."
+  },
+  {
+    "id": "annex-i-part-i-2-d",
+    "title": "Protect against and report possible unauthorised access",
+    "summary": "Use suitable controls against unauthorised access, such as authentication or identity and access management. Report possible unauthorised access.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)(d)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "If applicable under the product risk assessment. While controlling access in operation."
+  },
+  {
+    "id": "annex-i-part-i-2-e",
+    "title": "Protect data confidentiality",
+    "summary": "Protect confidentiality of personal and other data. State-of-the-art encryption and other technical safeguards are examples.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)(e)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "If applicable under the product risk assessment. Whenever data are stored, transmitted or otherwise processed."
+  },
+  {
+    "id": "annex-i-part-i-2-f",
+    "title": "Protect integrity and report corruption",
+    "summary": "Protect the integrity of data, commands, programs and configuration from changes the user has not authorised. Report corruption.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)(f)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "If applicable under the product risk assessment. Whenever covered data or elements are handled, and if corruption occurs."
+  },
+  {
+    "id": "annex-i-part-i-2-g",
+    "title": "Minimise data processing",
+    "summary": "Limit processing to data that are adequate, relevant and necessary for the intended purpose.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)(g)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "If applicable under the product risk assessment. When processing personal or other data."
+  },
+  {
+    "id": "annex-i-part-i-2-h",
+    "title": "Preserve availability of essential and basic functions",
+    "summary": "Preserve availability of essential and basic functions with resilience measures such as denial-of-service mitigation.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)(h)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "If applicable under the product risk assessment. In operation, including after incidents."
+  },
+  {
+    "id": "annex-i-part-i-2-i",
+    "title": "Minimise availability impacts on other devices and networks",
+    "summary": "Minimise adverse effects of the product or connected devices on availability of services from other devices or networks.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)(i)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "If applicable under the product risk assessment. In operation, including when devices connect."
+  },
+  {
+    "id": "annex-i-part-i-2-j",
+    "title": "Limit attack surfaces and external interfaces",
+    "summary": "Limit the attack surface, including external interfaces.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)(j)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "If applicable under the product risk assessment. Design, development and production."
+  },
+  {
+    "id": "annex-i-part-i-2-k",
+    "title": "Reduce incident impact with exploitation mitigation",
+    "summary": "Use suitable exploitation-mitigation measures to reduce the impact of incidents.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)(k)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "If applicable under the product risk assessment. Design, development and production."
+  },
+  {
+    "id": "annex-i-part-i-2-l",
+    "title": "Record and monitor activity with user opt-out",
+    "summary": "Produce security information by recording and monitoring relevant internal activity, including access to or changes in data, services or functions. Give users an opt-out.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)(l)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "If applicable under the product risk assessment. In operation, with user choice."
+  },
+  {
+    "id": "annex-i-part-i-2-m",
+    "title": "Enable secure permanent erasure",
+    "summary": "Let users easily and securely delete all data and settings permanently.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)(m)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "If applicable under the product risk assessment. For user removal capability."
+  },
+  {
+    "id": "annex-i-part-i-2-m-secure-transfer",
+    "title": "Secure supported data transfers",
+    "summary": "Ensure the transfer is secure.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part I(2)(m)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "If applicable under the product risk assessment. Where data can be transferred to another product or system."
+  },
+  {
+    "id": "annex-i-part-ii-1",
+    "title": "Identify and document components and vulnerabilities",
+    "summary": "Identify and document vulnerabilities and components in the product.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part II(1)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "At placement and through support under 13(8)."
+  },
+  {
+    "id": "annex-i-part-ii-1-sbom",
+    "title": "Produce a machine-readable software bill of materials",
+    "summary": "Produce a software bill of materials in a commonly used, machine-readable format, covering at least top-level dependencies.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part II(1)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "As part of identifying and documenting components."
+  },
+  {
+    "id": "annex-i-part-ii-2",
+    "title": "Remediate vulnerabilities without delay",
+    "summary": "Address and remediate vulnerabilities, including by releasing security updates. Article 13(10) contains the narrowly specified software version derogation.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part II(2)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Without delay, in relation to product risk."
+  },
+  {
+    "id": "annex-i-part-ii-2-separate-updates",
+    "title": "Distribute security and feature updates separately when feasible",
+    "summary": "Provide security updates separately from functionality updates.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part II(2)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "When releasing new security updates, where technically feasible."
+  },
+  {
+    "id": "annex-i-part-ii-3",
+    "title": "Test and review product security regularly",
+    "summary": "Run effective security tests and reviews of the product.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part II(3)"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 9.2.3, paragraph 238"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Regularly throughout support."
+  },
+  {
+    "id": "annex-i-part-ii-4",
+    "title": "Publicly disclose fixed vulnerabilities",
+    "summary": "Share and publicly disclose the fixed vulnerabilities, their impacts and severity, how to identify affected products and clear, accessible remediation guidance.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part II(4)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A security update is available, subject to the delay in Annex I Part II(4).",
+    "deadline": "When the security update is available, subject to the delay in Annex I Part II(4)."
+  },
+  {
+    "id": "annex-i-part-ii-4-disclosure-delay",
+    "title": "Option to delay public disclosure on security grounds",
+    "summary": "May delay publication of information about the fixed vulnerability until users have had the chance to apply the relevant patch.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part II(4)"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "Optional on a duly justified determination that the security risks of publication outweigh its security benefits."
+  },
+  {
+    "id": "annex-i-part-ii-5",
+    "title": "Establish and enforce a coordinated disclosure policy",
+    "summary": "Establish and enforce a coordinated vulnerability disclosure policy.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part II(5)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "At placement and throughout support under 13(8)."
+  },
+  {
+    "id": "annex-i-part-ii-6",
+    "title": "Facilitate reporting and sharing vulnerability information",
+    "summary": "Facilitate sharing of vulnerability information, including a contact address for reporting vulnerabilities found in the product.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part II(6)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "For potential product and integrated third-party component vulnerabilities."
+  },
+  {
+    "id": "annex-i-part-ii-7",
+    "title": "Distribute updates securely and automatically where applicable",
+    "summary": "Provide mechanisms to distribute updates securely so vulnerabilities can be fixed or mitigated in a timely manner, with automatic distribution of security updates where applicable.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part II(7)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Maintain secure distribution at placement and throughout support. Provide automatic distribution for security updates where applicable."
+  },
+  {
+    "id": "annex-i-part-ii-8",
+    "title": "Release available security updates promptly and generally free of charge",
+    "summary": "Distribute it free of charge unless otherwise agreed by the manufacturer and a business user for a tailor-made product.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part II(8)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A security update is available for an identified issue.",
+    "deadline": "Without delay once the security update is available."
+  },
+  {
+    "id": "annex-i-part-ii-8-user-advisories",
+    "title": "Accompany security updates with user advisories",
+    "summary": "Include advisory messages giving users relevant information and potential action.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Annex I Part II(8)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "With the security update."
+  }
+]

@@ -1,0 +1,137 @@
+{
+  "title": "Compliance Arsenal project checkpoint",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "assessment", "inputs", "steps", "approvals", "deliverables", "publication"],
+  "properties": {
+    "version": { "const": 1 },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "regulation", "sourceVersion", "scope", "workflow", "workflowVersion", "stage"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "regulation": { "$ref": "#/definitions/id" },
+        "sourceVersion": { "$ref": "#/definitions/text" },
+        "scope": { "$ref": "#/definitions/text" },
+        "workflow": { "$ref": "#/definitions/id" },
+        "workflowVersion": { "$ref": "#/definitions/text" },
+        "stage": { "$ref": "#/definitions/text" }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/definitions/id" },
+      "additionalProperties": { "$ref": "#/definitions/input" }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/step" }
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step", "binding", "by", "at"],
+        "properties": {
+          "step": { "$ref": "#/definitions/id" },
+          "binding": { "$ref": "#/definitions/hash" },
+          "by": { "$ref": "#/definitions/text" },
+          "at": { "type": "string", "format": "utc-timestamp" }
+        }
+      }
+    },
+    "deliverables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "status"],
+        "properties": {
+          "name": { "$ref": "#/definitions/text" },
+          "status": { "enum": ["planned", "in-progress", "complete"] },
+          "reference": { "$ref": "#/definitions/text" },
+          "issueTrigger": { "$ref": "#/definitions/text" }
+        },
+        "if": { "properties": { "status": { "const": "complete" } } },
+        "then": { "required": ["reference"] }
+      }
+    },
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["unissued", "issued"] },
+        "reference": { "$ref": "#/definitions/text" }
+      },
+      "if": { "properties": { "status": { "const": "issued" } } },
+      "then": { "required": ["reference"] }
+    }
+  },
+  "definitions": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "text": { "type": "string", "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$" },
+    "hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "revision"],
+      "properties": {
+        "reference": { "$ref": "#/definitions/text" },
+        "revision": { "$ref": "#/definitions/text" }
+      }
+    },
+    "ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/definitions/id" }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "status", "reason", "action", "owner", "inputs", "dependsOn"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "title": { "$ref": "#/definitions/text" },
+        "status": { "enum": ["open", "waiting-for-fact", "complete", "not-applicable"] },
+        "reason": { "$ref": "#/definitions/text" },
+        "action": { "$ref": "#/definitions/text" },
+        "owner": { "$ref": "#/definitions/text" },
+        "inputs": { "$ref": "#/definitions/ids" },
+        "dependsOn": { "$ref": "#/definitions/ids" },
+        "requiresApproval": { "type": "boolean" },
+        "pendingFact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source", "question", "resolvedWhen"],
+          "properties": {
+            "source": { "$ref": "#/definitions/text" },
+            "question": { "$ref": "#/definitions/text" },
+            "resolvedWhen": { "$ref": "#/definitions/text" }
+          }
+        },
+        "timing": { "$ref": "#/definitions/text" },
+        "reviewed": { "$ref": "#/definitions/hash" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "waiting-for-fact" } } },
+          "then": { "required": ["pendingFact"] },
+          "else": { "not": { "required": ["pendingFact"] } }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["complete", "not-applicable"] } } },
+          "then": { "required": ["reviewed"] },
+          "else": { "not": { "required": ["reviewed"] } }
+        },
+        {
+          "if": { "required": ["requiresApproval"], "properties": { "requiresApproval": { "const": true } } },
+          "then": { "properties": { "inputs": { "type": "array", "minItems": 1 } } }
+        }
+      ]
+    }
+  }
+}

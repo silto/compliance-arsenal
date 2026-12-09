@@ -1,0 +1,812 @@
+[
+  {
+    "id": "article-69-1",
+    "title": "Validity of existing certificates and approvals",
+    "summary": "EU type-examination certificates and approval decisions issued for cybersecurity under other Union harmonisation legislation continue under the transitional validity rule. Commission guidance limits reliance to covered cybersecurity risks and requirements.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 69(1)"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 9.3.2, points 247–257"
+      }
+    ],
+    "kind": "rule",
+    "timing": "reference",
+    "when": "An EU type-examination certificate or approval decision already covers cybersecurity under other Union harmonisation legislation.",
+    "deadline": "Valid until 11 June 2028 unless it expires earlier or the other Union legislation specifies its validity."
+  },
+  {
+    "id": "article-69-2",
+    "title": "Substantial modification of a previously placed product",
+    "summary": "A product placed on the EU market before 11 December 2027 comes under general CRA requirements when substantially modified on or after that date. Keep the separate Article 14 reporting rule in Article 69(3).",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Articles 3(30) and 69(2)–(3)"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Sections 2.1 and 4.3–4.4"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "An in-scope product was placed before 11 December 2027 and a change meeting the statutory substantial-modification test occurs on or after that date."
+  },
+  {
+    "id": "article-69-2-software-placement",
+    "title": "Standalone software placement and later supply",
+    "summary": "Commission guidance dates placement of copies of completed standalone software to the initial commercial supply for EU use or distribution. Non-substantial iterations preserve the date. Software variants with different components, configurations or enabled functionality have their own placement dates.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Articles 3(21)–(22), 3(30), 4(2) and 69(2)"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 2.1, points 13–16, and section 2.7, points 33–39"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "Determining EU placement separately for a standalone software product or variant."
+  },
+  {
+    "id": "article-69-3",
+    "title": "Reporting for products placed before general application",
+    "summary": "Manufacturers follow Article 14 for in-scope products placed before 11 December 2027, including legacy products that have had no substantial modification. The Commission interprets reporting as continuing after support ends.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Articles 69(3) and 71(2), second subparagraph"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 9.1, points 209–217"
+      }
+    ],
+    "kind": "rule",
+    "timing": "reporting",
+    "when": "An in-scope previously placed product meets the relevant Article 14 reporting trigger.",
+    "deadline": "Article 14 applies from 11 September 2026. Individual clocks depend on the Article 14 provision."
+  },
+  {
+    "id": "article-71-1",
+    "title": "Entry into force",
+    "summary": "The CRA entered into force on 10 December 2024, the twentieth day after its 20 November 2024 Official Journal publication.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 71(1)"
+      }
+    ],
+    "kind": "rule",
+    "timing": "reference"
+  },
+  {
+    "id": "article-71-2-general",
+    "title": "General application date",
+    "summary": "The CRA generally applies from 11 December 2027. Article 69 governs the transition for previously placed products.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Articles 69 and 71(2), first subparagraph"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general"
+  },
+  {
+    "id": "article-71-2-reporting",
+    "title": "Article 14 application date",
+    "summary": "The Article 14 reporting phase applies from 11 September 2026.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 71(2), second subparagraph"
+      }
+    ],
+    "kind": "rule",
+    "timing": "reporting"
+  },
+  {
+    "id": "article-71-2-notified-bodies",
+    "title": "Conformity assessment body notification date",
+    "summary": "Chapter IV, Articles 35–51, applies from 11 June 2026. It governs notifying authorities and conformity assessment bodies.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 71(2), second subparagraph"
+      }
+    ],
+    "kind": "rule",
+    "timing": "notified-bodies"
+  },
+  {
+    "id": "article-15-1-2",
+    "title": "Voluntary reporting",
+    "summary": "Manufacturers and other persons may voluntarily inform a coordinating CSIRT or ENISA about a vulnerability, relevant cyber threat, product security incident or near miss. Article 15 sets a voluntary route.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 15(1)–(3) and (5)"
+      }
+    ],
+    "kind": "route",
+    "timing": "reference"
+  },
+  {
+    "id": "article-15-4",
+    "title": "Third-party reports forwarded to the manufacturer",
+    "summary": "The coordinating CSIRT informs the manufacturer when another person voluntarily reports an actively exploited vulnerability or a severe product security incident. The report can inform assessment of the manufacturer's awareness under Article 14.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Articles 14(1), 14(3) and 15(4)"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 9.1, points 211–215"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "deadline": "The CSIRT informs the manufacturer without undue delay."
+  },
+  {
+    "id": "article-16-1",
+    "title": "Single Reporting Platform",
+    "summary": "ENISA establishes and operates the Single Reporting Platform for Article 14(1) and (3) and Article 15(1) and (2) notifications.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 16(1)"
+      }
+    ],
+    "kind": "route",
+    "timing": "reference"
+  },
+  {
+    "id": "article-16-2",
+    "title": "Exceptional delay in onward notification dissemination",
+    "summary": "The initial coordinating CSIRT may exceptionally delay onward dissemination on justified cybersecurity grounds, including after a manufacturer request. The manufacturer's submission deadlines still apply.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Articles 14(9) and 16(2), (6)"
+      },
+      {
+        "sourceId": "EU-CRA-DISSEMINATION",
+        "provision": "Articles 1–3"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "The initial coordinating CSIRT determines whether the delegated act's conditions for delay are met.",
+    "deadline": "Any delay is limited to the period strictly necessary."
+  },
+  {
+    "id": "article-17-2",
+    "title": "Public disclosure required by a coordinating CSIRT",
+    "summary": "The manufacturer informs the public about an incident when the relevant coordinating CSIRT requires it after consulting the manufacturer.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 17(2)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Public awareness is necessary to prevent or mitigate a severe product security incident or handle an ongoing incident, or disclosure otherwise serves the public interest, and the CSIRT requires the manufacturer to inform the public."
+  },
+  {
+    "id": "article-17-4",
+    "title": "Liability associated with reporting",
+    "summary": "The act of notification under the specified mandatory or voluntary reporting provisions does not by itself increase the notifier's liability.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 17(4)"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference"
+  },
+  {
+    "id": "article-18-1",
+    "title": "Written appointment of an authorised representative",
+    "summary": "The manufacturer may appoint an authorised representative by written mandate.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 18(1)"
+      }
+    ],
+    "kind": "rule",
+    "timing": "reference"
+  },
+  {
+    "id": "article-18-2",
+    "title": "Limits of an authorised representative's mandate",
+    "summary": "The representative's mandate excludes Article 13(1)–(11), the first subparagraph of Article 13(12) and Article 13(14).",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 18(2)"
+      }
+    ],
+    "kind": "rule",
+    "timing": "reference",
+    "when": "A manufacturer appoints an authorised representative."
+  },
+  {
+    "id": "article-18-3-mandate",
+    "title": "Provide a copy of the mandate",
+    "summary": "The authorised representative performs the mandated tasks and supplies a copy of its mandate to the market surveillance authority on request.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 18(3), introductory text"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A market surveillance authority requests the representative's mandate."
+  },
+  {
+    "id": "article-18-3-a",
+    "title": "Representative retains conformity documentation",
+    "summary": "The representative keeps the EU declaration of conformity and technical documentation available to market surveillance authorities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 18(3)(a)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "A manufacturer has appointed an authorised representative.",
+    "deadline": "At least ten years after placement or for the support period, whichever is longer."
+  },
+  {
+    "id": "article-18-3-b",
+    "title": "Representative provides conformity information",
+    "summary": "The representative supplies the authority with the information and documentation it needs to establish product conformity.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 18(3)(b)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A market surveillance authority makes a reasoned request."
+  },
+  {
+    "id": "article-18-3-c",
+    "title": "Representative cooperates on product risk",
+    "summary": "The representative cooperates with a market surveillance authority on steps taken to eliminate risks from the product covered by its mandate.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 18(3)(c)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A market surveillance authority requests that cooperation."
+  },
+  {
+    "id": "article-19-3",
+    "title": "Importer holds placement and escalates significant risk",
+    "summary": "The importer holds placement until a product or manufacturer process it considers or has reason to believe is nonconforming is brought into conformity. It informs the manufacturer and market surveillance authorities of significant cybersecurity risk, and informs those authorities of suspected significant risk based on non-technical factors.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 19(3)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Before placement, suspected nonconformity or the significant-risk conditions in Article 19(3) arise."
+  },
+  {
+    "id": "article-19-5-corrective-action",
+    "title": "Importer addresses nonconformity after placement",
+    "summary": "The importer corrects a nonconforming product it placed on the market or withdraws or recalls it, as appropriate.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 19(5), first subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "The importer knows or has reason to believe the placed product fails to conform.",
+    "deadline": "Immediately."
+  },
+  {
+    "id": "article-19-5-vulnerability-notice",
+    "title": "Importer informs the manufacturer of a vulnerability",
+    "summary": "The importer informs the manufacturer of a vulnerability it becomes aware of in the product.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 19(5), second subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "The importer becomes aware of a product vulnerability.",
+    "deadline": "Without undue delay."
+  },
+  {
+    "id": "article-19-5-authority-notice",
+    "title": "Importer reports significant risk to authorities",
+    "summary": "The importer informs the market surveillance authorities in the Member States where it made the product available, with details of any nonconformity and corrective measures.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 19(5), second subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "The product presents significant cybersecurity risk.",
+    "deadline": "Immediately."
+  },
+  {
+    "id": "article-19-6",
+    "title": "Importer retains conformity documentation",
+    "summary": "The importer keeps a copy of the EU declaration of conformity available and ensures the technical documentation can be provided to a market surveillance authority on request.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 19(6)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "deadline": "At least ten years after placement or for the support period, whichever is longer."
+  },
+  {
+    "id": "article-19-7",
+    "title": "Importer provides information and cooperates",
+    "summary": "The importer provides the information and documentation needed to demonstrate Annex I conformity of the product and manufacturer processes in paper or electronic form and a language the authority can readily understand. It cooperates on measures to eliminate risks from products it placed.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 19(7)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A market surveillance authority makes a reasoned request for proof of conformity or requests cooperation on risk elimination."
+  },
+  {
+    "id": "article-19-8",
+    "title": "Importer notifies after manufacturer cessation",
+    "summary": "The importer informs relevant market surveillance authorities and reaches users of the placed products by available means to the extent possible.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 19(8)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "The importer becomes aware that its manufacturer ceased operations and cannot comply with the CRA as a result."
+  },
+  {
+    "id": "article-20-3",
+    "title": "Distributor holds supply and escalates significant risk",
+    "summary": "The distributor suspends supply until a product or manufacturer process it considers or has reason to believe fails Annex I is brought into conformity. If the product presents significant cybersecurity risk, it promptly informs the manufacturer and market surveillance authorities.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 20(3)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Information in the distributor's possession points to product or process nonconformity, or the product poses a significant cybersecurity risk.",
+    "deadline": "Hold supply until conformity is restored. Give significant risk notices without undue delay."
+  },
+  {
+    "id": "article-20-4-corrective-action",
+    "title": "Distributor ensures correction after supply",
+    "summary": "The distributor ensures that corrective measures restore conformity of the product or manufacturer processes or that the product is withdrawn or recalled as appropriate.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 20(4), first subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "The distributor knows or has reason to believe, from information it has, that a product it made available or its manufacturer's processes do not conform."
+  },
+  {
+    "id": "article-20-4-vulnerability-notice",
+    "title": "Distributor informs the manufacturer of a vulnerability",
+    "summary": "The distributor informs the manufacturer of a vulnerability it becomes aware of in a product.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 20(4), second subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "The distributor becomes aware of a product vulnerability.",
+    "deadline": "Without undue delay."
+  },
+  {
+    "id": "article-20-4-authority-notice",
+    "title": "Distributor reports significant risk to authorities",
+    "summary": "The distributor informs the market surveillance authorities in the Member States where it made the product available, with details of any nonconformity and corrective measures.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 20(4), second subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "The product presents significant cybersecurity risk.",
+    "deadline": "Immediately."
+  },
+  {
+    "id": "article-20-5",
+    "title": "Distributor provides information and cooperates",
+    "summary": "The distributor supplies information and documentation on product and manufacturer-process conformity in paper or electronic form and a language the authority can readily understand. It cooperates on eliminating risks from products it made available.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 20(5)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A market surveillance authority makes a reasoned request for proof of conformity or requests cooperation on risk elimination."
+  },
+  {
+    "id": "article-20-6",
+    "title": "Distributor notifies after manufacturer cessation",
+    "summary": "The distributor informs relevant market surveillance authorities and reaches users of the placed products by available means to the extent possible.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 20(6)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "The distributor learns, from information it has, that the manufacturer ceased operations and cannot comply with the CRA as a result.",
+    "deadline": "Without undue delay."
+  },
+  {
+    "id": "article-21",
+    "title": "Importer or distributor becomes the manufacturer",
+    "summary": "An importer or distributor assumes CRA manufacturer status and Articles 13 and 14 obligations when it places the product under its own name or trademark or substantially modifies a product already placed.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 21"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 4.4.1, points 117–121"
+      }
+    ],
+    "kind": "rule",
+    "timing": "reference"
+  },
+  {
+    "id": "article-22-1",
+    "title": "Other modifier becomes the manufacturer",
+    "summary": "A natural or legal person other than the original manufacturer, importer or distributor assumes manufacturer status when it substantially modifies a product and makes the modified product available.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 22(1)"
+      }
+    ],
+    "kind": "rule",
+    "timing": "reference"
+  },
+  {
+    "id": "article-22-2",
+    "title": "Scope of obligations for another modifier",
+    "summary": "A person covered by Article 22(1) owes Articles 13 and 14 duties for the affected parts, or for the whole product if the modification affects overall product cybersecurity.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 22(2)"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 4.4.1, points 118–121"
+      }
+    ],
+    "kind": "rule",
+    "timing": "reference"
+  },
+  {
+    "id": "article-23-1",
+    "title": "Identify economic operators in the supply chain",
+    "summary": "The economic operator provides the names and addresses of upstream suppliers and, where available, downstream economic operators it supplied.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 23(1)(a)–(b)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A market surveillance authority requests the supply-chain information."
+  },
+  {
+    "id": "article-23-2",
+    "title": "Retain supply-chain identification information",
+    "summary": "The economic operator keeps the Article 23(1) information available for inspection.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 23(2)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "deadline": "Ten years after each applicable receipt or supply of the product."
+  },
+  {
+    "id": "article-24-1",
+    "title": "Steward cybersecurity policy",
+    "summary": "An open-source software steward establishes and verifiably documents a cybersecurity policy supporting secure development, vulnerability handling, voluntary reporting and information sharing.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 24(1)"
+      }
+    ],
+    "kind": "document",
+    "timing": "general",
+    "when": "The legal person acts as an open-source software steward for the product."
+  },
+  {
+    "id": "article-24-2",
+    "title": "Steward cooperation and policy documentation",
+    "summary": "The steward cooperates with market surveillance authorities to mitigate cybersecurity risks and provides its policy documentation in paper or electronic form and a language the authority can readily understand.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 24(2)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A market surveillance authority requests cooperation or makes a reasoned request for policy documentation."
+  },
+  {
+    "id": "article-24-3",
+    "title": "Reporting by open-source software stewards",
+    "summary": "The steward follows Article 14(1) to the extent it participates in product development. Article 14(3) and (8) apply to the extent qualifying severe incidents affect systems it provides for development.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Articles 24(3) and 71(2)"
+      },
+      {
+        "sourceId": "EC-CRA-GUIDANCE",
+        "provision": "Section 3.3.1, points 79–82, and section 9.1, point 216"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "The steward meets the applicable development or infrastructure condition and the relevant reporting or user communication trigger.",
+    "deadline": "Applies from 11 December 2027. The incorporated Article 14 provisions govern the relevant notification clocks."
+  },
+  {
+    "id": "article-52-1",
+    "title": "Union market surveillance framework",
+    "summary": "Regulation (EU) 2019/1020 applies to products covered by the CRA. Its market surveillance powers and procedural safeguards complement the CRA's specific procedures.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Articles 52(1), 54(1), 54(8) and 66"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference"
+  },
+  {
+    "id": "article-52-3",
+    "title": "Open-source steward corrective action",
+    "summary": "The steward ensures appropriate corrective action on its CRA obligations when required by the market surveillance authority.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 52(3)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A market surveillance authority finds that the steward fails to comply with Article 24 and requires correction."
+  },
+  {
+    "id": "article-52-7",
+    "title": "Data protection authority access to CRA documentation",
+    "summary": "An authority supervising Union data protection law may request and access CRA documentation needed for its tasks. That authority informs the relevant designated market surveillance authority.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 52(7)"
+      }
+    ],
+    "kind": "reference",
+    "timing": "reference",
+    "when": "The data protection authority needs the CRA documentation to fulfil its tasks."
+  },
+  {
+    "id": "article-53",
+    "title": "Market surveillance access to necessary data and documentation",
+    "summary": "The relevant economic operator grants the market surveillance authority access to data and pertinent internal documents about design, development, production and vulnerability handling in a language the authority can readily understand.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 53"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A market surveillance authority makes a reasoned request for access needed to assess Annex I conformity of the product or manufacturer processes."
+  },
+  {
+    "id": "article-54-1-cooperate",
+    "title": "Cooperate with a national market surveillance evaluation",
+    "summary": "Relevant economic operators cooperate as needed in the market surveillance authority's evaluation of a product and its vulnerability handling.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 54(1), first subparagraph"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "The authority is evaluating the product or vulnerability handling because it has sufficient reason to consider that the product presents significant cybersecurity risk."
+  },
+  {
+    "id": "article-54-1-correct",
+    "title": "Follow a national corrective action requirement",
+    "summary": "The relevant economic operator takes the appropriate corrective action prescribed by the market surveillance authority, which may require restoring conformity, withdrawing the product or recalling it.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 54(1), second and third subparagraphs"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "An Article 54 evaluation finds nonconformity and the authority requires action.",
+    "deadline": "Within the reasonable period set by the authority in proportion to the cybersecurity risk."
+  },
+  {
+    "id": "article-54-4",
+    "title": "Apply national corrective action throughout the Union",
+    "summary": "The economic operator ensures appropriate corrective action reaches every affected product it made available on the Union market.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 54(4)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "Corrective action is required through the Article 54 nonconformity procedure."
+  },
+  {
+    "id": "article-56-3",
+    "title": "Cooperate with ENISA in exceptional Union evaluation",
+    "summary": "Relevant economic operators cooperate with ENISA as necessary to support the Commission's evaluation.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 56(3)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "The Commission requests ENISA support in an immediate intervention concerning a product with significant cybersecurity risk, suspected ongoing nonconformity and no effective action by the relevant market surveillance authorities."
+  },
+  {
+    "id": "article-56-5",
+    "title": "Follow a Union nonconformity measure",
+    "summary": "The relevant economic operator complies with corrective or restrictive measures imposed in a Commission implementing act, including withdrawal or recall if ordered.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 56(4)–(7)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "The Commission adopts a measure following the applicable exceptional evaluation and consultation.",
+    "deadline": "Within the period specified by the measure, commensurate with the nature of the risk."
+  },
+  {
+    "id": "article-57-1",
+    "title": "Correct risks from a compliant product",
+    "summary": "A market surveillance authority can require proportionate risk mitigation, withdrawal or recall even when the product and manufacturer processes comply.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 57(1)(a)–(d)"
+      }
+    ],
+    "kind": "rule",
+    "timing": "general",
+    "when": "After an Article 54 evaluation the authority finds significant cybersecurity risk together with one or more additional risks specified in Article 57(1)."
+  },
+  {
+    "id": "article-57-2",
+    "title": "Apply corrective action for a compliant product throughout the Union",
+    "summary": "The manufacturer or other relevant economic operator ensures corrective action for the affected products it made available throughout the Union.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 57(2)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A market surveillance authority requires corrective measures under Article 57(1).",
+    "deadline": "Within the timeline set by that authority."
+  },
+  {
+    "id": "article-57-7",
+    "title": "Cooperate with ENISA on risk from a compliant product",
+    "summary": "Relevant economic operators cooperate with ENISA as necessary to support the Commission's evaluation of continuing risks.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 57(7)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "The Commission requests ENISA support for an immediate intervention because the Article 57(1) risks persist and national authorities have taken no effective measures."
+  },
+  {
+    "id": "article-57-9",
+    "title": "Follow a Union measure for a compliant product",
+    "summary": "The relevant economic operator complies with corrective or restrictive measures specified in a Commission implementing act, including withdrawal or recall if ordered.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 57(8)–(11)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "The Commission adopts a measure following the applicable exceptional risk evaluation and consultation.",
+    "deadline": "Within the period specified by the measure, commensurate with the nature of the risk."
+  },
+  {
+    "id": "article-58-1",
+    "title": "Correct formal nonconformity",
+    "summary": "The manufacturer resolves the relevant formal defect. The listed defects include CE marking, the EU declaration of conformity, a missing applicable notified-body identifier, and unavailable or incomplete technical documentation.",
+    "references": [
+      {
+        "sourceId": "EU-CRA",
+        "provision": "Article 58(1)(a)–(f) and (2)"
+      }
+    ],
+    "kind": "duty",
+    "timing": "general",
+    "when": "A market surveillance authority finds a listed defect and requires the manufacturer to correct it."
+  }
+]

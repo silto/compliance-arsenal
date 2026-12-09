@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-12-03",
+  "sources": {
+    "EU-CRA": {
+      "title": "Regulation (EU) 2024/2847 (Cyber Resilience Act)",
+      "kind": "binding",
+      "publishedOn": "2024-11-20",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+    },
+    "EU-CRA-CATEGORIES": {
+      "title": "Implementing Regulation (EU) 2025/2392 on important and critical products",
+      "kind": "binding",
+      "publishedOn": "2025-12-01",
+      "url": "https://eur-lex.europa.eu/eli/reg_impl/2025/2392/oj/eng"
+    },
+    "EU-CRA-DISSEMINATION": {
+      "title": "Delegated Regulation (EU) 2026/881 on delayed dissemination",
+      "kind": "binding",
+      "publishedOn": "2026-04-20",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2026/881/oj/eng"
+    },
+    "EU-EHDS-CRA": {
+      "title": "Regulation (EU) 2025/327 (European Health Data Space)",
+      "kind": "binding",
+      "publishedOn": "2025-03-05",
+      "url": "https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng"
+    },
+    "EC-CRA-GUIDANCE": {
+      "title": "Commission guidance on the application of the Cyber Resilience Act",
+      "kind": "interpretive",
+      "publishedOn": "2026-11-17",
+      "url": "https://publications.europa.eu/resource/cellar/dcbc848b-e227-11f1-aefc-01aa75ed71a1.0006.01/DOC_1"
+    }
+  },
+  "timing": {
+    "general": {
+      "startsOn": "2027-12-11",
+      "reference": { "sourceId": "EU-CRA", "provision": "Article 71(2), first subparagraph" },
+      "summary": "General application. Review Article 69 and the actual supply and modification facts for the relevant product."
+    },
+    "reporting": {
+      "startsOn": "2026-09-11",
+      "reference": {
+        "sourceId": "EU-CRA",
+        "provision": "Articles 69(3) and 71(2), second subparagraph"
+      },
+      "summary": "Article 14 applies from this date, including qualifying events for in-scope products placed on the market before general application."
+    },
+    "notified-bodies": {
+      "startsOn": "2026-06-11",
+      "reference": { "sourceId": "EU-CRA", "provision": "Article 71(2), second subparagraph" },
+      "summary": "Chapter IV (Articles 35 to 51) applies from this date. This window concerns notifying authorities and conformity assessment bodies."
+    },
+    "reference": {
+      "reference": { "sourceId": "EU-CRA", "provision": "Articles 69 and 71" },
+      "summary": "Check the cited provision for its context or separate timing. This entry has no default start date."
+    }
+  }
+}

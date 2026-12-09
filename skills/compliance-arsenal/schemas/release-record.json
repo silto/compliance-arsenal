@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "release-record.json",
+  "title": "Product release record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "productId", "platform", "channel", "build", "source", "artifact", "inventories"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "productId": { "$ref": "#/definitions/text" },
+    "platform": { "$ref": "#/definitions/text" },
+    "channel": { "$ref": "#/definitions/text" },
+    "build": { "$ref": "#/definitions/build" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["recorded", "candidate", "unknown"] },
+        "revision": { "type": "string", "pattern": "^[a-fA-F0-9]{40}(?:[a-fA-F0-9]{24})?$" }
+      },
+      "if": { "properties": { "status": { "const": "unknown" } } },
+      "then": { "properties": { "revision": false } },
+      "else": { "required": ["revision"] }
+    },
+    "artifact": { "$ref": "#/definitions/file" },
+    "inventories": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/inventory" }
+    },
+    "distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["build", "receipt"],
+      "properties": {
+        "build": { "$ref": "#/definitions/build" },
+        "receipt": { "$ref": "#/definitions/file" }
+      }
+    }
+  },
+  "definitions": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["applicationId", "version", "number"],
+      "properties": {
+        "applicationId": { "$ref": "#/definitions/text" },
+        "version": { "$ref": "#/definitions/text" },
+        "number": { "$ref": "#/definitions/text" }
+      }
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "$ref": "#/definitions/text" },
+        "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+      }
+    },
+    "inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "scope", "tool", "toolVersion", "file"],
+      "properties": {
+        "label": { "$ref": "#/definitions/text" },
+        "scope": { "$ref": "#/definitions/text" },
+        "tool": { "$ref": "#/definitions/text" },
+        "toolVersion": { "$ref": "#/definitions/text" },
+        "file": { "$ref": "#/definitions/file" }
+      }
+    }
+  }
+}

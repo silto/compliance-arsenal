@@ -1,0 +1,132 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "article-14-case.json",
+  "title": "Article 14 case record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "id", "mode", "productId", "affectedReleaseIds",
+    "firstSignalAt", "summary", "evidence", "assessments"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "#/definitions/text" },
+    "mode": { "enum": ["real", "simulation"] },
+    "productId": { "$ref": "#/definitions/text" },
+    "affectedReleaseIds": { "$ref": "#/definitions/references" },
+    "firstSignalAt": { "$ref": "#/definitions/timestamp" },
+    "firstReviewedAt": { "$ref": "#/definitions/timestamp" },
+    "summary": { "$ref": "#/definitions/text" },
+    "unknowns": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/text" }
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/evidence" }
+    },
+    "assessments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["severeIncident", "activelyExploitedVulnerability"],
+      "properties": {
+        "severeIncident": { "$ref": "#/definitions/assessment" },
+        "activelyExploitedVulnerability": { "$ref": "#/definitions/assessment" }
+      }
+    },
+    "actions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severeIncident": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "earlyWarning": { "$ref": "#/definitions/submission" },
+            "followUp": { "$ref": "#/definitions/submission" },
+            "finalReport": { "$ref": "#/definitions/submission" }
+          }
+        },
+        "activelyExploitedVulnerability": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "earlyWarning": { "$ref": "#/definitions/submission" },
+            "followUp": { "$ref": "#/definitions/submission" },
+            "finalReport": { "$ref": "#/definitions/submission" },
+            "mitigationAvailableAt": { "$ref": "#/definitions/timestamp" }
+          }
+        }
+      }
+    },
+    "userCommunication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["pending", "sent", "not-applicable"] },
+        "evidenceId": { "$ref": "#/definitions/text" }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["pending", "approved"] },
+        "role": { "$ref": "#/definitions/text" },
+        "at": { "$ref": "#/definitions/timestamp" }
+      }
+    }
+  },
+  "definitions": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "timestamp": { "type": "string", "format": "utc-timestamp" },
+    "references": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/definitions/text" }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "summary"],
+      "properties": {
+        "id": { "$ref": "#/definitions/text" },
+        "kind": { "enum": ["confirmed", "reported", "interpretation"] },
+        "summary": { "$ref": "#/definitions/text" },
+        "sourceReference": { "$ref": "#/definitions/text" },
+        "releaseId": { "$ref": "#/definitions/text" },
+        "artifact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path"],
+          "properties": {
+            "path": { "$ref": "#/definitions/text" },
+            "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+          }
+        }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason", "evidenceIds"],
+      "properties": {
+        "status": { "enum": ["met", "not-met", "under-assessment"] },
+        "reason": { "$ref": "#/definitions/text" },
+        "evidenceIds": { "$ref": "#/definitions/references" },
+        "awarenessAt": { "$ref": "#/definitions/timestamp" }
+      }
+    },
+    "submission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["submittedAt"],
+      "properties": {
+        "submittedAt": { "$ref": "#/definitions/timestamp" },
+        "receiptEvidenceId": { "$ref": "#/definitions/text" }
+      }
+    }
+  }
+}

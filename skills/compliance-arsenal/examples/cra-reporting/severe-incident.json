@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "SIM-LEDGER-01",
+  "mode": "simulation",
+  "productId": "workshop-ledger",
+  "affectedReleaseIds": ["mobile-1.4.0"],
+  "firstSignalAt": "2027-01-30T08:45:00Z",
+  "firstReviewedAt": "2027-01-30T09:00:00Z",
+  "summary": "Workshop users reported missing stock records or incorrect counts.",
+  "unknowns": [
+    "The cause and whether records were permanently lost remain under investigation."
+  ],
+  "evidence": [
+    {
+      "id": "support-alert",
+      "kind": "reported",
+      "summary": "Three teams reported missing records or incorrect counts. The total number of affected teams is unknown.",
+      "sourceReference": "LAB-42 (fictional support case)",
+      "releaseId": "mobile-1.4.0"
+    },
+    {
+      "id": "verified-stock-changes",
+      "kind": "confirmed",
+      "summary": "At 09:30 UTC, the team confirmed unauthorized changes to stock records and disruption to stock-count work.",
+      "releaseId": "mobile-1.4.0"
+    },
+    {
+      "id": "simulated-early-receipt",
+      "kind": "confirmed",
+      "summary": "The exercise records a simulated early warning at 12:00 UTC on 30 January."
+    },
+    {
+      "id": "simulated-follow-up-receipt",
+      "kind": "confirmed",
+      "summary": "The exercise records a simulated follow-up at 17:00 UTC on 31 January."
+    }
+  ],
+  "assessments": {
+    "severeIncident": {
+      "status": "met",
+      "reason": "Verified changes impaired the accuracy and availability of stock records, an important product function.",
+      "evidenceIds": ["verified-stock-changes"],
+      "awarenessAt": "2027-01-30T09:30:00Z"
+    },
+    "activelyExploitedVulnerability": {
+      "status": "under-assessment",
+      "reason": "The incident is confirmed, but the team has not established that a weakness in this release was used.",
+      "evidenceIds": ["verified-stock-changes"]
+    }
+  },
+  "actions": {
+    "severeIncident": {
+      "earlyWarning": {
+        "submittedAt": "2027-01-30T12:00:00Z",
+        "receiptEvidenceId": "simulated-early-receipt"
+      },
+      "followUp": {
+        "submittedAt": "2027-01-31T17:00:00Z",
+        "receiptEvidenceId": "simulated-follow-up-receipt"
+      }
+    }
+  },
+  "userCommunication": {
+    "status": "pending"
+  },
+  "approval": {
+    "status": "approved",
+    "role": "Product security lead",
+    "at": "2027-01-30T11:00:00Z"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "product": {
+    "id": "fictional-field-journal",
+    "name": "Field Journal (fictional)",
+    "type": "Offline desktop app",
+    "identification": "Field Journal 2.0.0, build 42"
+  },
+  "manufacturer": {
+    "name": "Field Journal Example Company",
+    "address": "1 Example Street, 75000 Example City, France"
+  },
+  "applicability": {
+    "status": "applies",
+    "route": "module-a",
+    "rationale": "In this fictional scenario, an ordinary desktop app is first placed on the EU market in January 2028."
+  },
+  "releases": [
+    {
+      "id": "desktop-42",
+      "description": "Field Journal 2.0.0, build 42, fictional production download",
+      "inventoryStatus": "complete",
+      "inventories": [
+        {
+          "path": "inventory.cdx.json",
+          "sha256": "3544149ad92bdffa51b37f97ef1e3ae2d08f8769e1f7a4625b0e27d69b84f979"
+        }
+      ]
+    }
+  ],
+  "technicalFile": {
+    "path": "technical-file.md",
+    "sha256": "931b59758a8158f4273ba4b5fb956da6cec85d9f0d7d944e86c3e8a08a5eb298"
+  },
+  "userInformation": [
+    {
+      "language": "en",
+      "path": "user-information.md",
+      "sha256": "087fc6e248c609116dcc9b97002ac8ab294e1fa2908c854b49427772291bba72"
+    }
+  ],
+  "blockers": [],
+  "declaration": {
+    "reference": "FICTIONAL-DO-NOT-USE-42",
+    "specifications": [],
+    "accompanies": "simplified",
+    "fullDeclarationUrl": "https://field-journal.example/conformity/2.0.0",
+    "cePlacement": "website",
+    "ceWebsiteUrl": "https://field-journal.example/download",
+    "requiredLanguages": ["en"]
+  }
+}

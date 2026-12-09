@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "cra-applicability.json",
+  "title": "Product CRA applicability decisions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "productId", "asOf", "decisions"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "productId": { "$ref": "#/definitions/text" },
+    "asOf": { "$ref": "#/definitions/date" },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requirementId", "status", "reason"],
+        "properties": {
+          "requirementId": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "status": {
+            "enum": ["currently-applicable", "future", "voluntary", "unresolved", "not-applicable"]
+          },
+          "reason": { "$ref": "#/definitions/text" },
+          "evidenceReferences": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "$ref": "#/definitions/text" }
+          },
+          "approval": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["role", "date"],
+            "properties": {
+              "role": { "$ref": "#/definitions/text" },
+              "date": { "$ref": "#/definitions/date" }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "status": { "const": "unresolved" } } },
+            "then": { "not": { "required": ["approval"] } }
+          }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "date": { "type": "string", "format": "iso-date" }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "compliance-arsenal",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "20.x || 22.x || 24.x"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  }
+}
