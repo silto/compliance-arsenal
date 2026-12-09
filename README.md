@@ -2,31 +2,29 @@
 
 EU regulations are making it harder and harder for small companies to launch and grow while staying compliant. First came the GDPR. Now we have the Cyber Resilience Act, the AI Act, and more. Big companies can afford compliance consultants. If you’re reading this, you probably can’t. Compliance Arsenal gives you a way to get compliant for free.
 
-Compliance Arsenal is an Agent Skill for software teams working through EU regulations. Start with your app and its next release. Codex helps you work out what applies, check the safeguards you already have, and prepare evidence and documents your team can maintain. The current focus is the EU Cyber Resilience Act (CRA).
+Compliance Arsenal is an Agent Skill for software teams working through EU regulations. Start with your app and its next release. Your agent helps you work out what applies, check the safeguards you already have, and prepare evidence and documents your team can maintain. The current focus is the EU Cyber Resilience Act (CRA).
 
 ## Install
 
 ### 1. Get the skill
 
-**Codex**
-
 ```sh
 npx skills@latest add silto/compliance_arsenal@v1.0.0
 ```
 
-Run this in your product repository. Choose **Project** and confirm that **Codex** is listed before approving the install.
+Run this in your product repository. Choose **Project** and follow the prompts for your agent.
 
-### 2. Try it in Codex
+### 2. Try the skill
 
-Open Codex in the same repository and try this prompt.
+Open your agent in the same repository and try this prompt.
 
-> Use $compliance-arsenal. Does the CRA apply to our product?
+> Use the compliance-arsenal skill. Does the CRA apply to our product?
 
-Codex is the tested host for v1. The installer uses Node 22.20 or newer. If you already have a verified release archive, extract it and copy the skill directly to start the review without Node. [Install, copy, or switch versions](docs/SKILL-RELEASE.md#install-the-reviewed-release-in-codex).
+V1 was tested on Codex. The installer uses Node 22.20 or newer. If you already have a verified release archive, extract it and copy the skill directly to start the review without Node. [Install, copy, or switch versions](docs/SKILL-RELEASE.md#install-the-reviewed-release-in-codex).
 
 ## Why it exists
 
-The hard part of compliance is connecting a requirement to something your team can check in the product. Evidence is often split between source code, build logs, product decisions, and release records. The Arsenal helps you find what you already have, see what is missing, and keep those decisions with the project so the next person or Codex session can pick up the work.
+The hard part of compliance is connecting a requirement to something your team can check in the product. Evidence is often split between source code, build logs, product decisions, and release records. The Arsenal helps you find what you already have, see what is missing, and keep those decisions with the project so the next person or a fresh agent session can pick up the work.
 
 ## What you can do
 
@@ -43,7 +41,7 @@ The first release covers the **EU Cyber Resilience Act**, including early prepar
 
 ### Main entry points
 
-Invoke `$compliance-arsenal` with a goal or ask where to start. The first-use menu offers two main paths.
+Ask your agent to use `compliance-arsenal` with a goal or ask where to start. The first-use menu offers two main paths.
 
 | What to ask | What opens |
 | --- | --- |
@@ -59,9 +57,9 @@ The same menu offers four shortcuts.
 | “Try a practice case.” | A fictional [reporting rehearsal](skills/compliance-arsenal/references/cra/practice-case.md). |
 | “Check an update I’m about to ship.” | [Update review](skills/compliance-arsenal/references/cra/review-update.md) for the exact release candidate. |
 
-### Secondary entry points Codex opens as needed
+### Secondary entry points your agent opens as needed
 
-These model-invoked workflows live inside the installed skill. Codex opens the relevant one from your request, saved progress, or the evidence it finds.
+These model-invoked workflows live inside the installed skill. Your agent opens the relevant one from your request, saved progress, or the evidence it finds.
 
 | When it opens | Workflow |
 | --- | --- |
