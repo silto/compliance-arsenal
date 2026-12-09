@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -256,4 +264,102 @@ test('required translations and software publication links are checked before si
   record.declaration.fullDeclarationUrl = 'https://notebook.example/document/182';
   result = run();
   assert.equal(result.report.status, 'awaiting-manufacturer-review');
+});
+
+test('retains the approved early dossier and printable declarations in the selected languages', (t) => {
+  const { record, file, run, approve, sign, output, directory } = fixture(t);
+  const retained = join(dirname(output), 'maintained-182');
+  const retain = () => run(['--output', retained, '--retain-early']);
+  record.applicability.status = 'preparing-early';
+  record.manufacturer = {
+    name: 'Fictional Example OÜ',
+    address: 'Example address, Tallinn, Estonia',
+  };
+  record.declaration = {
+    specifications: [],
+    accompanies: 'full',
+    cePlacement: 'declaration',
+    requiredLanguages: ['de', 'es'],
+  };
+  assert.match(retain().stderr, /complete early-preparation package/);
+  assert.equal(existsSync(retained), false);
+
+  const forms = {
+    de: [
+      '<!doctype html><html lang="de"><meta charset="utf-8">',
+      '<title>EU-Konformitätserklärung</title><h1>EU-Konformitätserklärung</h1>',
+      '<p>Fiktives Beispiel, nicht unterzeichnet und nicht ausgestellt.</p>',
+      '<p>Fictional Example OÜ, Tallinn. Produkt: notebook 3.2.1, Build 182.</p>',
+      '<p>Der Hersteller trägt die alleinige Verantwortung für diese Erklärung.</p>',
+      '<p>Verordnung (EU) 2024/2847. Interne Kontrolle (Modul A).</p>',
+      '<p>Ort und Datum: __________</p><p>Name und Funktion: __________</p>',
+      '<p>Unterschrift: __________</p></html>',
+    ].join('\n'),
+    es: [
+      '<!doctype html><html lang="es"><meta charset="utf-8">',
+      '<title>Declaración UE de conformidad</title><h1>Declaración UE de conformidad</h1>',
+      '<p>Ejemplo ficticio, sin firmar y sin emitir.</p>',
+      '<p>Fictional Example OÜ, Tallin. Producto: notebook 3.2.1, compilación 182.</p>',
+      '<p>El fabricante asume la responsabilidad exclusiva de esta declaración.</p>',
+      '<p>Reglamento (UE) 2024/2847. Control interno (módulo A).</p>',
+      '<p>Lugar y fecha: __________</p><p>Nombre y cargo: __________</p>',
+      '<p>Firma: __________</p></html>',
+    ].join('\n'),
+  };
+  record.declaration.translations = Object.entries(forms).map(([language, content]) => ({
+    language,
+    full: file(`dossier/annex-v-${language}.html`, content),
+  }));
+  record.userInformation = [
+    { language: 'de', ...file('dossier/users-de.md', '# Fiktive Benutzerinformationen\n') },
+    { language: 'es', ...file('dossier/users-es.md', '# Información ficticia para usuarios\n') },
+  ];
+  record.technicalEvidence = [
+    file('releases/build-182.txt', 'Fictional build evidence for 182.\n'),
+  ];
+  assert.equal(run(['--output', output]).report.status, 'prepared-early');
+  assert.match(retain().stderr, /internal manufacturer approval/);
+
+  approve();
+  assert.match(retain().stderr, /maintenance owner and future applicability trigger/);
+  record.earlyHandoff = {
+    owner: 'Example product security lead',
+    trigger: 'Reassess before the first EU supply of the reviewed product.',
+  };
+  assert.match(retain().stderr, /internal manufacturer approval/);
+
+  approve();
+  sign();
+  assert.match(retain().stderr, /without formal issue records/);
+  delete record.signedDeclaration;
+  assert.equal(existsSync(retained), false);
+  const result = retain();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.report.retainedEarly, true);
+  assert.equal(result.report.status, 'prepared-early');
+  assert.equal(result.report.reviewSha256, record.approval.reviewSha256);
+
+  rmSync(output, { recursive: true });
+  rmSync(directory, { recursive: true });
+  for (const [language, content] of Object.entries(forms)) {
+    assert.equal(
+      readFileSync(join(retained, `inputs/dossier/annex-v-${language}.html`), 'utf8'),
+      content,
+    );
+  }
+  assert.match(
+    readFileSync(join(retained, 'inputs/dossier/technical.md'), 'utf8'),
+    /technical file/,
+  );
+  assert.match(
+    readFileSync(join(retained, 'inputs/releases/build-182.txt'), 'utf8'),
+    /build evidence for 182/,
+  );
+  const handoff = readFileSync(join(retained, 'README.md'), 'utf8');
+  assert.match(handoff, /Supplied full declaration · de/);
+  assert.match(handoff, /Supplied full declaration · es/);
+  assert.match(handoff, /Example product security lead/);
+  assert.match(handoff, /Reassess before the first EU supply/);
+  assert.match(handoff, /Internal manufacturer review recorded/);
+  assert.doesNotMatch(handoff, /Human signature attested/);
 });

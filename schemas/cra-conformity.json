@@ -46,6 +46,15 @@
         "rationale": { "$ref": "#/definitions/text" }
       }
     },
+    "earlyHandoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "trigger"],
+      "properties": {
+        "owner": { "$ref": "#/definitions/text" },
+        "trigger": { "$ref": "#/definitions/text" }
+      }
+    },
     "releases": {
       "type": "array",
       "items": {

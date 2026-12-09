@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
 import { compileSchema, loadRecord, verifyArtifact } from './validation.mjs';
 
@@ -426,8 +426,8 @@ function renderReview(record, report) {
   if (preparingEarly) {
     lines.push(
       `- [${checked(report.status === 'prepared-early')}] Generate the full unsigned Annex V form for the completed preparation review.`,
-      '- [ ] Have the manufacturer review the finished preparation package and retain the unsigned declaration, user information and final evidence dossier in the maintained private location.',
-      '- [ ] Record who will handle ongoing reporting and security maintenance and when to review applicability again.',
+      `- [${checked(report.retainedEarly)}] Have the manufacturer review the finished preparation package and retain the unsigned declaration, user information and final evidence dossier in the maintained private location.`,
+      `- [${checked(record.earlyHandoff)}] Record who will handle ongoing reporting and security maintenance and when to review applicability again.`,
     );
   } else {
     lines.push(
@@ -477,6 +477,31 @@ function renderReview(record, report) {
       'Recheck the law, product and release before any formal issue. When it is due, use a fresh applicable conformity review for manufacturer approval, authorized signature and separate authorization for publication and CE marking.',
       '',
     );
+    if (record.earlyHandoff) {
+      lines.push(
+        `Maintenance and reporting owner · ${markdownText(record.earlyHandoff.owner)}`,
+        '',
+        `Applicability review trigger · ${markdownText(record.earlyHandoff.trigger)}`,
+        '',
+      );
+    }
+    if (report.retainedEarly) {
+      lines.push(
+        `Internal manufacturer review recorded by ${markdownText(record.approval.name)} on ${record.approval.date}.`,
+        '',
+      );
+    }
+    for (const translation of declaration.translations ?? []) {
+      if (
+        report.files.some(
+          ({ path, status }) => path === translation.full.path && status === 'verified',
+        )
+      ) {
+        lines.push(
+          `- [Supplied full declaration · ${markdownText(translation.language)}](${packageLink(translation.full.path)})`,
+        );
+      }
+    }
     return lines.join('\n');
   }
   lines.push(
@@ -520,36 +545,59 @@ function exportPackage(output, directory, record, report) {
     }
     throw error;
   }
-  const inputs = join(output, 'inputs');
-  mkdirSync(inputs, { mode: 0o700 });
-  const inputsRoot = realpathSync(inputs);
-  for (const file of report.files) {
-    if (file.status !== 'verified') continue;
-    const target = join(inputsRoot, file.path);
-    mkdirSync(dirname(target), { mode: 0o700, recursive: true });
-    copyFileSync(resolve(directory, file.path), target);
-    if (verifyArtifact(inputsRoot, file, 'private package') !== 'verified') {
-      throw new Error(
-        'An input changed while copying. Regenerate the review in a new private directory.',
-      );
+  try {
+    const inputs = join(output, 'inputs');
+    mkdirSync(inputs, { mode: 0o700 });
+    const inputsRoot = realpathSync(inputs);
+    for (const file of report.files) {
+      if (file.status !== 'verified') continue;
+      const target = join(inputsRoot, file.path);
+      mkdirSync(dirname(target), { mode: 0o700, recursive: true });
+      copyFileSync(resolve(directory, file.path), target);
+      if (verifyArtifact(inputsRoot, file, 'private package') !== 'verified') {
+        throw new Error('An input changed while copying. Recheck the evidence before exporting.');
+      }
     }
+    const write = (filename, content) =>
+      writeFileSync(join(output, filename), content, { mode: 0o600, flag: 'wx' });
+    write('annex-vii.md', renderTechnicalIndex(record, report));
+    write('annex-v-en.html', renderDeclaration(record, report));
+    if (record.declaration.accompanies === 'simplified') {
+      write('annex-vi-en.html', simplifiedDraft(record, report));
+    }
+    write('source-record.json', `${JSON.stringify(record, null, 2)}\n`);
+    write('review.json', `${JSON.stringify(report, null, 2)}\n`);
+    write('README.md', renderReview(record, report));
+  } catch (error) {
+    rmSync(output, { recursive: true, force: true });
+    throw error;
   }
-  const write = (filename, content) =>
-    writeFileSync(join(output, filename), content, { mode: 0o600, flag: 'wx' });
-  write('annex-vii.md', renderTechnicalIndex(record, report));
-  write('annex-v-en.html', renderDeclaration(record, report));
-  if (record.declaration.accompanies === 'simplified') {
-    write('annex-vi-en.html', simplifiedDraft(record, report));
-  }
-  write('source-record.json', `${JSON.stringify(record, null, 2)}\n`);
-  write('review.json', `${JSON.stringify(report, null, 2)}\n`);
-  write('README.md', renderReview(record, report));
 }
 
-export function checkConformity(recordFile, output) {
+export function checkConformity(recordFile, output, { retainEarly } = {}) {
   const record = loadRecord(recordFile, 'Conformity record', validateConformity);
   const directory = realpathSync(dirname(resolve(recordFile)));
   const report = inspectRecord(record, directory);
+  if (retainEarly) {
+    if (
+      !output ||
+      report.status !== 'prepared-early' ||
+      record.signedDeclaration ||
+      record.publication
+    )
+      throw new Error(
+        'Retain only a complete early-preparation package without formal issue records.',
+      );
+    if (record.approval?.reviewSha256 !== report.reviewSha256)
+      throw new Error('An internal manufacturer approval for this exact review is required.');
+    if (!record.earlyHandoff)
+      throw new Error(
+        'Record the maintenance owner and future applicability trigger before retaining.',
+      );
+    report.retainedEarly = true;
+    report.nextAction =
+      'Keep the retained dossier private and unissued. Follow the recorded handoff.';
+  }
   if (output) exportPackage(output, directory, record, report);
   return report;
 }

@@ -206,7 +206,15 @@ describe(`${manifest.name} ${manifest.version} on Node ${process.versions.node}`
     assert.equal(releaseResult.distribution.status, 'pending');
   });
 
-  test('generates an unsigned Annex V declaration with blank issue and signature fields', () => {
+  test('exposes the standalone release collector and its build provenance arguments', () => {
+    const collector = join(skill, 'scripts', 'collect-sbom.mjs');
+    const help = run(process.execPath, [collector, '--help']);
+    assert.match(help, /--npm-version <exact npm version>/);
+    assert.match(help, /--source-revision <full Git revision from the build>/);
+    assert.match(help, /--evidence-dir <approved persistent evidence directory>/);
+  });
+
+  test('retains the reviewed early dossier with its unsigned Annex V declaration', () => {
     const conformity = join(product, 'conformity evidence');
     const output = join(product, 'private review output');
     cpSync(join(examples, 'cra-conformity'), conformity, { recursive: true });
@@ -214,9 +222,29 @@ describe(`${manifest.name} ${manifest.version} on Node ${process.versions.node}`
     const record = JSON.parse(readFileSync(recordPath, 'utf8'));
     record.applicability.status = 'preparing-early';
     record.applicability.rationale = 'Fictional preparation before formal issue applies.';
+    record.earlyHandoff = {
+      owner: 'Fictional release lead',
+      trigger: 'Reassess before first EU distribution.',
+    };
     writeFileSync(recordPath, JSON.stringify(record));
-    const declaration = json(['conformity', '--record', recordPath, '--output', output]);
+    const review = json(['conformity', '--record', recordPath]);
+    record.approval = {
+      name: 'Fictional product owner',
+      role: 'Manufacturer representative',
+      date: '2026-12-08',
+      reviewSha256: review.reviewSha256,
+    };
+    writeFileSync(recordPath, JSON.stringify(record));
+    const declaration = json([
+      'conformity',
+      '--record',
+      recordPath,
+      '--output',
+      output,
+      '--retain-early',
+    ]);
     assert.equal(declaration.status, 'prepared-early');
+    assert.equal(declaration.retainedEarly, true);
     const form = readFileSync(join(output, 'annex-v-en.html'), 'utf8');
     assert.match(form, /<h1>EU Declaration of Conformity<\/h1>/);
     assert.match(form, /Unsigned and unissued/);

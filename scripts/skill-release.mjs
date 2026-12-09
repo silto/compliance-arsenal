@@ -71,6 +71,7 @@ const sharedFiles = [
   'schemas/cra-conformity.json',
   'schemas/project-progress.json',
   'schemas/release-record.json',
+  'scripts/collect-sbom.mjs',
   'src/catalogue.mjs',
   'src/check.mjs',
   'src/cli.mjs',

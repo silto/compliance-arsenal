@@ -15,7 +15,7 @@ const usage = [
   '         [--case-storage <local|external>] [--case-destination <reference>] [--case-connector <name>]',
   '       node src/cli.mjs catalogue [--section <id>] [--assessment <file>]',
   '       node src/cli.mjs release-check --record <file>',
-  '       node src/cli.mjs conformity --record <file> [--output <new-private-directory>]',
+  '       node src/cli.mjs conformity --record <file> [--output <new-private-directory> [--retain-early]]',
   '       node src/cli.mjs document-destination --repo <repo-root> [--apply]',
   '         [--storage <local|external> --destination <folder-or-reference>] [--connector <name>]',
   '       node src/cli.mjs progress-read --record <markdown> [--observed <json-file|->]',
@@ -87,11 +87,18 @@ function main() {
   if (command === 'conformity') {
     const { values, tokens } = parseArgs({
       args,
-      options: { record: { type: 'string' }, output: { type: 'string' } },
+      options: {
+        record: { type: 'string' },
+        output: { type: 'string' },
+        'retain-early': { type: 'boolean' },
+      },
       tokens: true,
     });
     if (!values.record || tokens.length !== Object.keys(values).length) throw new Error(usage);
-    const result = checkConformity(values.record, values.output);
+    if (values['retain-early'] && !values.output) throw new Error(usage);
+    const result = checkConformity(values.record, values.output, {
+      retainEarly: values['retain-early'],
+    });
     process.stdout.write(JSON.stringify(result, null, 2) + '\n');
     if (result.status === 'blocked') process.exitCode = 1;
     return;

@@ -6,7 +6,7 @@ Start with the exact product or release and the result the user wants. Reuse an 
 
 After establishing the route and before starting the requirements review or proposing product changes, show the expected result in chat. Explain why the route fits and who decides. With Module A, the manufacturer reviews the evidence and takes responsibility for the conformity decision. When an external assessment is required, use the [external assessment handoff](applicability.md#hand-off-an-external-assessment) and explain which work the assessor owns.
 
-For each planned deliverable, explain its purpose and intended reader. State where the agreed copy will live, or propose a location and confirm it before writing.
+For each planned deliverable, explain its purpose and intended reader. State where the agreed copy will live, or propose a location and confirm it before writing. Confirm and record the team's chosen working language for the internal dossier. Agree on the languages for the declaration and customer information based on the intended readers and markets. Reuse an existing choice.
 
 | Deliverable | What it does and who uses it |
 | --- | --- |
@@ -25,7 +25,7 @@ Use current official sources and the product's EU supply and modification eviden
 
 Preview and confirm unresolved [document destinations](../shared/destinations.md). [Save the briefing in the approved progress document](../shared/resume.md#save-the-owner-readable-record). Carry forward the confirmed scope, route, expected deliverables and any future formal-issue trigger, evidence references, open decisions and next action.
 
-Show progress across scope, requirement checks, production handoff, distribution evidence and closeout. Plan a coordinated release if changes are needed. An unchanged version with sufficient evidence can be the assessed release.
+Show progress through the requirement checks, candidate review and closeout. Look at the release workflow and agree which product versions, components and channels the work covers. Record the expected rollout and its relationship to the promised documents. Reuse an existing version when its controls and evidence suffice. If fixes are needed, plan one coordinated release for the affected components.
 
 ## Work through the requirements
 
@@ -38,7 +38,11 @@ Keep one checklist in the approved product workspace. Start with the [manufactur
 
 Use **To check**, **Needs an answer**, **Fix and retest**, **Evidence recorded**, or **Does not apply**. Mark a row complete when its evidence or reason for inapplicability is recorded. Tie evidence to the release, setting or test it covers. After each row, explain the finding, show how many rows have decisions and state what the next check will establish.
 
-At the start of the row, identify and explain the requirement using the [operating rules](../operating-rules.md#explain-the-current-action). As you find gaps, [add only the work the assessment needs](../operating-rules.md#add-work-when-it-closes-a-compliance-gap). Group related fixes for the same candidate, retest the affected checks and reopen them when the candidate changes.
+At the start of the row, identify and explain the requirement using the [operating rules](../operating-rules.md#explain-the-current-action). Start with the product's existing control and evidence. Record what the evidence covers, any remaining gap and the smallest check that can resolve it. [Add only the work the assessment needs](../operating-rules.md#add-work-when-it-closes-a-compliance-gap).
+
+Group necessary fixes that share a candidate or verification step. Before changing the product, show the owner the affected behavior, proposed change, baseline and focused retest. Use the [checkpoint](../shared/resume.md#save-the-owner-readable-record) to bind implementation approval to that scope and proposal. Save the verified result against the actual source revision or build and reopen dependent decisions when the result changes.
+
+Use local and preview runs to verify individual fixes. Keep those findings and evidence references in the checkpoint as work accumulates. Generate the final dossier and its release inventories when the [reviewed candidate is frozen](release-gate.md#verify-the-frozen-candidate). Keep any interim deployment and its evidence separate from the coordinated release record.
 
 ## Check coverage before closeout
 
@@ -48,4 +52,4 @@ Compare the saved checklist with the applicable catalogue rows and the evidence 
 
 Apply the [release gate](release-gate.md) before production handoff. Use [release evidence](release-evidence.md) to verify the exact artifacts and settings, including changed third-party data flows. Where formal issue applies, follow [signing and publication](signing-and-publication.md) before distribution. Keep time-sensitive reporting and security fixes on their own clocks.
 
-After the reviewed rollout, verify what users can access and attach store or deployment receipts to the exact reviewed versions. Keep the final technical file, customer information and applicable declaration in the maintained location. Use [closeout](../shared/cleanup.md) to review retained evidence and approved cleanup.
+Compare the retained documents, release evidence and owner handoff with the original briefing. In early preparation, [retain the complete unsigned and unissued dossier](signing-and-publication.md#finish-early-preparation) in the approved maintained location. After an approved rollout, [verify customer availability and attach actual receipts](release-gate.md#verify-what-customers-can-access) for the exact reviewed versions. Update checkpoint deliverables with their retained references, any remaining work and who acts next. Use [closeout](../shared/cleanup.md) once the maintained evidence is accessible.
