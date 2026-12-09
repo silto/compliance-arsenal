@@ -48,6 +48,7 @@ const skillFiles = [
   'references/utilities/erasure.md',
 ];
 const sharedFiles = [
+  'LICENSE',
   'examples/cra-applicability/workshop-ledger.json',
   'examples/cra-conformity/inventory.cdx.json',
   'examples/cra-conformity/record.json',
@@ -142,10 +143,11 @@ function bundleDependencies(root, scratch) {
     cpSync(join(scratch, path), join(root, path), { recursive: true });
     dependencies.push({ path, version: dependency.version, license: dependency.license });
   }
-  const { name, version, private: privatePackage, type, engines } = pkg;
+  const { name, version, license, private: privatePackage, type, engines } = pkg;
   writeJson(join(root, 'package.json'), {
     name,
     version,
+    license,
     private: privatePackage,
     type,
     engines,
@@ -234,6 +236,7 @@ function build(output) {
       files,
     });
     verify(skill);
+    copyFileSync(join(skill, 'LICENSE'), join(gitSource, 'LICENSE'));
     // Keep byte-level checksums valid across Git checkouts with different line-ending settings.
     writeFileSync(join(gitSource, '.gitattributes'), '* -text\n');
     const archiveName = `${skillName}-${runtime.version}.tar.gz`;

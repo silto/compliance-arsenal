@@ -1,6 +1,7 @@
 ---
 name: compliance-arsenal
 description: Help with explicit EU Cyber Resilience Act (CRA) applicability, compliance preparation, release review, document refresh, and incident reporting. Also handle product data erasure and credible evidence of product compromise found during an authorized investigation.
+license: MIT
 compatibility: Discovery needs only file access. Deterministic checks use a Node.js runtime listed in release-manifest.json. The installed skill bundles its CLI and dependencies. Checking current legal sources requires internet access.
 ---
 
