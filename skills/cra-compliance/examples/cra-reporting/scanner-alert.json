@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "SIM-LEDGER-03",
+  "mode": "simulation",
+  "productId": "workshop-ledger",
+  "affectedReleaseIds": [],
+  "firstSignalAt": "2027-02-02T10:00:00Z",
+  "firstReviewedAt": "2027-02-02T10:15:00Z",
+  "summary": "A dependency scanner flagged a component listed in a source lockfile.",
+  "unknowns": [
+    "Whether the affected dependency shipped in the mobile app is unconfirmed."
+  ],
+  "evidence": [
+    {
+      "id": "dependency-scan",
+      "kind": "reported",
+      "summary": "A lockfile check reported a dependency advisory. It did not inspect the released app."
+    }
+  ],
+  "assessments": {
+    "severeIncident": {
+      "status": "not-met",
+      "reason": "The available signal does not show an incident affecting important data or functions.",
+      "evidenceIds": ["dependency-scan"]
+    },
+    "activelyExploitedVulnerability": {
+      "status": "under-assessment",
+      "reason": "Check the released build and the component's applicability. The scanner alert supplies no evidence that someone used the weakness in this product.",
+      "evidenceIds": ["dependency-scan"]
+    }
+  },
+  "approval": {
+    "status": "pending"
+  }
+}

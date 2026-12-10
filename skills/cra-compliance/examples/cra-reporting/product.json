@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "product": {
+    "id": "workshop-ledger",
+    "name": "Workshop Ledger (fictional)",
+    "manufacturer": {
+      "name": "Example Workshop Software (fictional)",
+      "reportingCountry": "IE",
+      "coordinator": "Ireland NCSC"
+    },
+    "releases": [
+      {
+        "id": "mobile-1.4.0",
+        "component": "mobile",
+        "version": "1.4.0"
+      },
+      {
+        "id": "mobile-1.4.1",
+        "component": "mobile",
+        "version": "1.4.1"
+      }
+    ]
+  },
+  "reporting": {
+    "primaryRole": "Product security lead",
+    "relayRole": "Support lead",
+    "alternateFiler": null
+  }
+}

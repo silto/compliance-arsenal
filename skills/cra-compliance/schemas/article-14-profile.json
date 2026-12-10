@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "article-14-profile.json",
+  "title": "Article 14 product profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "product", "reporting"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "manufacturer", "releases"],
+      "properties": {
+        "id": { "$ref": "#/definitions/text" },
+        "name": { "$ref": "#/definitions/text" },
+        "manufacturer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "reportingCountry", "coordinator"],
+          "properties": {
+            "name": { "$ref": "#/definitions/text" },
+            "reportingCountry": { "$ref": "#/definitions/text" },
+            "coordinator": { "$ref": "#/definitions/text" }
+          }
+        },
+        "releases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "component", "version"],
+            "properties": {
+              "id": { "$ref": "#/definitions/text" },
+              "component": { "$ref": "#/definitions/text" },
+              "version": { "$ref": "#/definitions/text" }
+            }
+          }
+        }
+      }
+    },
+    "reporting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primaryRole"],
+      "properties": {
+        "primaryRole": { "$ref": "#/definitions/text" },
+        "relayRole": { "$ref": "#/definitions/text" },
+        "alternateFiler": {
+          "anyOf": [
+            { "$ref": "#/definitions/text" },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  },
+  "definitions": {
+    "text": { "type": "string", "pattern": "\\S" }
+  }
+}

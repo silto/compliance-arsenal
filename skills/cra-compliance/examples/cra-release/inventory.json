@@ -1,0 +1,4 @@
+{
+  "scope": "Fictional example of packages in a web bundle",
+  "components": [{ "name": "example-calendar", "version": "2.0.0" }]
+}

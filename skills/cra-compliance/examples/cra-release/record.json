@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "productId": "example-scheduler",
+  "platform": "ios",
+  "channel": "production",
+  "build": {
+    "applicationId": "com.example.scheduler",
+    "version": "2.4",
+    "number": "28"
+  },
+  "source": { "status": "unknown" },
+  "artifact": {
+    "path": "build.txt",
+    "sha256": "59db2cdb4dfdfbbf2248ba2168c610f2e8eccd820c4ff49e834768bb6c71958f"
+  },
+  "inventories": [
+    {
+      "label": "Web libraries",
+      "scope": "Fictional package list for the embedded JavaScript",
+      "tool": "Example Scheduler build",
+      "toolVersion": "1.0",
+      "file": {
+        "path": "inventory.json",
+        "sha256": "08d27ca7f056f2da1a4aea033f7aa554c3a7204fe44279f65d392b6cd43a957a"
+      }
+    }
+  ]
+}

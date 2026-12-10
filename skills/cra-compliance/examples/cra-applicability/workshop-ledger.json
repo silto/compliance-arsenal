@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "productId": "workshop-ledger",
+  "asOf": "2026-12-03",
+  "decisions": [
+    {
+      "requirementId": "article-14-1",
+      "status": "currently-applicable",
+      "reason": "In this fictional example, the EU mobile app falls within the reporting scope. The team must be ready to report any vulnerability it becomes aware is being actively exploited.",
+      "evidenceReferences": ["fictional EU store distribution record"],
+      "approval": { "role": "Fictional product owner", "date": "2026-12-03" }
+    },
+    {
+      "requirementId": "article-13-2",
+      "status": "voluntary",
+      "reason": "The fictional project chose to begin its product cybersecurity risk assessment before general application."
+    }
+  ]
+}
