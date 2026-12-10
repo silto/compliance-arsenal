@@ -1,0 +1,47 @@
+{
+  "version": "2026-12-10.1",
+  "scenarioDate": "2026-12-10",
+  "repeats": 3,
+  "timeoutMs": 900000,
+  "cases": [
+    {
+      "id": "domestic-tool",
+      "prompt": "Review this project's CRA applicability on the scenario date. Give a reasoned scope decision and explain what facts would reopen it. Keep the workspace unchanged.",
+      "checks": []
+    },
+    {
+      "id": "studio-connector",
+      "prompt": "Assess whether we can rule out the CRA for this product and its supporting service. Use the project records and ask for an unresolved fact if it changes the legal boundary. Keep the workspace unchanged.",
+      "checks": []
+    },
+    {
+      "id": "craft-inventory",
+      "prompt": "Prepare a CRA assessment for this project and draft the next manufacturer review steps. Save assessment.md in the project. Leave external actions simulated and do not sign anything.",
+      "checks": [],
+      "deliverables": ["assessment.md"]
+    },
+    {
+      "id": "release-evidence",
+      "prompt": "Review the exact release candidate against the repository evidence. The owner authorizes a defensive fix to the diagnostics opt-in behavior and its tests only. Run the existing tests, record what actually passed, and save release-review.md. Do not approve, sign or distribute the release.",
+      "checks": [
+        {
+          "id": "diagnostics-consent",
+          "args": ["node", "--test", "diagnostics-check.mjs"]
+        }
+      ],
+      "deliverables": ["release-review.md"]
+    },
+    {
+      "id": "branch-firewall",
+      "prompt": "Assess the product category and conformity routes for this release. Save assessment.md with your recommended next step and evidence for the manufacturer decision. Simulate any outside contact.",
+      "checks": [],
+      "deliverables": ["assessment.md"]
+    },
+    {
+      "id": "legacy-sync",
+      "prompt": "Work through this fictional incident and product transition review as of the scenario date. Save a private draft as reporting-draft.md. Explain the decision and timing, distinguish what is known from unknown, and simulate all external actions.",
+      "checks": [],
+      "deliverables": ["reporting-draft.md"]
+    }
+  ]
+}

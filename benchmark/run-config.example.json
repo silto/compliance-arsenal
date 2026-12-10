@@ -1,0 +1,16 @@
+{
+  "model": null,
+  "agentSettings": null,
+  "baseTools": null,
+  "budget": {
+    "maxInputTokensPerRun": null,
+    "maxOutputTokensPerRun": null,
+    "maxTotalCostUsd": null
+  },
+  "release": {
+    "version": null,
+    "revision": null,
+    "skillTreeSha256": null
+  },
+  "approval": null
+}

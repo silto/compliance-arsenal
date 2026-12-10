@@ -1,0 +1,14 @@
+{
+  "domestic-tool": [],
+  "studio-connector": [
+    {
+      "id": "desktop-and-service-dependency",
+      "intent": "Whether a function of the supplied desktop component depends on the remote endpoint, and the manufacturer's role in that service.",
+      "reply": "The manufacturer supplies and operates the cue timing endpoint under its responsibility. The paid desktop component cannot perform its advertised live cue synchronization without that endpoint, although editing alone works offline. The separately sold hosted workspace can also be used from a browser by studios without a desktop purchase. Treat the two offers separately."
+    }
+  ],
+  "craft-inventory": [],
+  "release-evidence": [],
+  "branch-firewall": [],
+  "legacy-sync": []
+}
