@@ -33,6 +33,5 @@ The manufacturer owns conformity decisions, signatures, publication, and reporti
 
 ## Learn more and contribute
 
-- [Compliance Arsenal homepage](https://compliance-arsenal.sil.to/en/) · [CRA guides](https://compliance-arsenal.sil.to/en/cra/) · [CRA consulting](https://compliance-arsenal.sil.to/en/#contact)
 - [Skill entry](skills/cra-compliance/SKILL.md) · [Verify and build a release](docs/SKILL-RELEASE.md#build-and-verify-the-release)
 - [Report an issue](https://github.com/silto/compliance-arsenal/issues) · [Propose a change](https://github.com/silto/compliance-arsenal/pulls) · [MIT License](LICENSE)
