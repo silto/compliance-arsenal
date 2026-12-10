@@ -13,13 +13,13 @@ Use the installed skill's absolute `src/cli.mjs` path and explicit paths to prod
 For example, from a product workspace in a POSIX shell:
 
 ```sh
-node "/absolute/path/to/compliance-arsenal/src/cli.mjs" release-check --record "/absolute/path/to/product/release record.json"
+node "/absolute/path/to/cra-compliance/src/cli.mjs" release-check --record "/absolute/path/to/product/release record.json"
 ```
 
 In PowerShell:
 
 ```powershell
-node 'C:\absolute\path\to\compliance-arsenal\src\cli.mjs' release-check --record 'C:\absolute\path\to\product\release record.json'
+node 'C:\absolute\path\to\cra-compliance\src\cli.mjs' release-check --record 'C:\absolute\path\to\product\release record.json'
 ```
 
 Use `catalogue` for the packaged requirements, `init` and `document-destination` for setup previews, `check` and `report` for reporting records, `release-check` for release evidence and `conformity` for the document review. Read `--help` for the arguments. Pass only an approved new private output path when generating review documents. Inspect the result, including any blockers or missing evidence, before reporting completion. A verified file or generated draft leaves legal conclusions and authorization to the manufacturer.

@@ -5,9 +5,9 @@ When a report or investigation reveals credible indications of a product securit
 
 ## Find the shared toolkit
 
-Use the installed Compliance Arsenal skill. Open `references/cra/incident-intake.md` for triage and `references/cra/enisa-reporting-portal.md` for the portal panels. If the skill is unavailable, keep the timeline and evidence private, alert the reporting lead and continue triage while you restore access.
+Use the installed `cra-compliance` skill. Open `references/cra/incident-intake.md` for triage and `references/cra/enisa-reporting-portal.md` for the portal panels. If the skill is unavailable, keep the timeline and evidence private, alert the reporting lead and continue triage while you restore access.
 
-On a new machine, install the same approved release in the product repository.
+On a new machine, make the same approved release available to your agent.
 
 ## Provide this project's facts
 
@@ -16,12 +16,12 @@ On a new machine, install the same approved release in the product repository.
 
 ## Check a case and prepare a draft
 
-Set `CRA_CASE` to the absolute path of a case JSON file in approved private storage, or an approved temporary snapshot for external cases. Use a fictional case while rehearsing. From the product repository root, confirm Node compatibility and run these POSIX shell commands with the completed profile and the project-local installation.
+Set `CRA_CASE` to the absolute path of a case JSON file in approved private storage, or an approved temporary snapshot for external cases. Use a fictional case while rehearsing. Set `CRA_SKILL_DIR` to the folder containing the installed skill's `SKILL.md`. From the product repository root, confirm Node compatibility and run these POSIX shell commands with the completed profile.
 
 ```sh
-node ".agents/skills/compliance-arsenal/src/cli.mjs" check \
+node "$CRA_SKILL_DIR/src/cli.mjs" check \
   --profile compliance/cra/reporting-profile.json --case "$CRA_CASE"
-node ".agents/skills/compliance-arsenal/src/cli.mjs" report \
+node "$CRA_SKILL_DIR/src/cli.mjs" report \
   --profile compliance/cra/reporting-profile.json --case "$CRA_CASE"
 ```
 

@@ -12,11 +12,11 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const sourceRoot = fileURLToPath(new URL('../', import.meta.url));
-const skillName = 'compliance-arsenal';
+const skillName = 'cra-compliance';
 const skillSource = `skills/${skillName}`;
 const manifestName = 'release-manifest.json';
 const skillFiles = [
@@ -126,7 +126,11 @@ function bundleDependencies(root, scratch) {
   if (!npm) throw new Error('Run the build through npm run skill:build.');
   const pkg = readJson(join(sourceRoot, 'package.json'));
   const lock = readJson(join(sourceRoot, 'package-lock.json'));
-  if (lock.version !== pkg.version || lock.packages[''].version !== pkg.version) {
+  const lockPackage = lock.packages[''];
+  if ([pkg, lock, lockPackage].some(({ name }) => name !== skillName)) {
+    throw new Error(`The package and lockfile must use the ${skillName} name.`);
+  }
+  if (lock.version !== pkg.version || lockPackage.version !== pkg.version) {
     throw new Error('The package version and lockfile version must agree.');
   }
   for (const file of ['package.json', 'package-lock.json']) {
@@ -189,6 +193,12 @@ function verify(root) {
   if (entries.length !== 1 || entries[0] !== 'SKILL.md') {
     throw new Error('The release must contain one root SKILL.md.');
   }
+  const skill = readFileSync(join(root, 'SKILL.md'), 'utf8');
+  const frontmatter = skill.match(/^---\r?\n([\s\S]*?)^---\s*$/m)?.[1];
+  const name = frontmatter?.match(/^name: *(\S+) *\r?$/m)?.[1];
+  if (basename(root) !== skillName || name !== skillName) {
+    throw new Error(`The skill directory and SKILL.md name must both be ${skillName}.`);
+  }
   if (JSON.stringify(files.filter((file) => file !== manifestName)) !== JSON.stringify(expected)) {
     throw new Error('The installed file list differs from the release manifest.');
   }
@@ -205,7 +215,7 @@ function build(output) {
   if (existsSync(output)) throw new Error('Choose a new release output directory.');
   const parent = dirname(output);
   mkdirSync(parent, { recursive: true });
-  const scratch = mkdtempSync(join(parent, '.compliance-arsenal-build-'));
+  const scratch = mkdtempSync(join(parent, `.${skillName}-build-`));
   try {
     const staging = join(scratch, 'release');
     const gitSource = join(staging, 'git-source');
@@ -224,7 +234,7 @@ function build(output) {
       version: runtime.version,
       workflowCompatibilityVersion: 1,
       nodeRuntime: runtime.nodeRuntime,
-      skillsCli: { version: '1.9.0', nodeRuntime: '>=22.20.0' },
+      skillsCli: { version: '1.10.1', nodeRuntime: '>=22.20.0' },
       regulations: {
         cra: {
           catalogueSchemaVersion: catalogue.schemaVersion,

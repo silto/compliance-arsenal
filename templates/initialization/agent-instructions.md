@@ -1,11 +1,11 @@
 <!-- compliance-arsenal:incident-intake:start -->
 ## Product security incidents
 
-When a report or investigation reveals credible signs of a product security incident, including evidence discovered during routine bug diagnosis, explain the finding and follow the [project’s CRA incident guide]({{guidePath}}). Open the installed Compliance Arsenal incident workflow, preserve the timeline and escalate to the reporting lead for a decision.
+When a report or investigation reveals credible signs of a product security incident, including evidence discovered during routine bug diagnosis, explain the finding and follow the [project’s CRA incident guide]({{guidePath}}). Open the incident workflow in the installed `cra-compliance` skill, preserve the timeline and escalate to the reporting lead for a decision.
 
 ## CRA preparation and release evidence
 
-When a user asks about CRA applicability, preparation, release review, document refresh, or resuming an assessment, open the installed Compliance Arsenal skill and follow `references/cra/workflows.md`. Continue routine engineering through the normal project workflow.
+When a user asks about CRA applicability, preparation, release review, document refresh, or resuming an assessment, open the installed `cra-compliance` skill and follow `references/cra/workflows.md`. Continue routine engineering through the normal project workflow.
 
 Before a production build or signing handoff, store submission or deployment covered by the CRA assessment, apply `references/cra/release-gate.md` in the installed skill. Use the recorded project scope, including any product checks the team agreed to finish early.
 <!-- compliance-arsenal:incident-intake:end -->

@@ -345,7 +345,9 @@ test('local storage initialization previews without writing, applies once, and r
   const projectGuide = read(repo, guide);
   assert.match(projectGuide, /references\/cra\/incident-intake\.md/);
   assert.match(projectGuide, /references\/cra\/enisa-reporting-portal\.md/);
-  assert.match(projectGuide, /\.agents\/skills\/compliance-arsenal\/src\/cli\.mjs/);
+  assert.ok(projectGuide.includes('`cra-compliance`'));
+  assert.match(projectGuide, /node "\$CRA_SKILL_DIR\/src\/cli\.mjs" check/);
+  assert.doesNotMatch(projectGuide, /\.agents\/skills\//);
   if (process.platform !== 'win32') {
     assert.equal(mode(repo, cases), 0o700);
   }

@@ -1,11 +1,11 @@
 ---
-name: compliance-arsenal
-description: Help with explicit EU Cyber Resilience Act (CRA) applicability, compliance preparation, release review, document refresh, and incident reporting. Also handle product data erasure and credible evidence of product compromise found during an authorized investigation.
+name: cra-compliance
+description: Assess EU Cyber Resilience Act (CRA) applicability and conformity, prepare release evidence and documents, and review Article 14 reporting after credible signs of a product security incident. Use for explicit CRA work, resuming a CRA assessment, or product data erasure and restore checks.
 license: MIT
 compatibility: Discovery needs only file access. Deterministic checks use a Node.js runtime listed in release-manifest.json. The installed skill bundles its CLI and dependencies. Checking current legal sources requires internet access.
 ---
 
-# Compliance Arsenal
+# CRA Compliance
 
 Start with the user's goal and product. Use the [CRA routing index](references/cra/workflows.md) to open the focused procedure for an explicit goal or an existing record. Follow the [operating rules](references/operating-rules.md) for progress, evidence and approvals.
 

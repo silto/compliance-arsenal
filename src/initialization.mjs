@@ -294,7 +294,7 @@ function plan(root, toolkit, options) {
   ) {
     throw new Error(
       agentPath +
-        ' has an incomplete or duplicate Compliance Arsenal block. Review the existing instructions.',
+        ' has an incomplete or duplicate CRA Compliance block. Review the existing instructions.',
     );
   }
   const savedPath =
@@ -536,13 +536,13 @@ export function initializeProject(options) {
   const { repo, apply: shouldApply } = options;
   const root = rootOf(repo);
   const toolkit = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
-  const hasSkill = ['', 'skills/compliance-arsenal/'].some(
+  const hasSkill = ['', 'skills/cra-compliance/'].some(
     (prefix) =>
       file(toolkit, prefix + 'SKILL.md') &&
       file(toolkit, prefix + 'references/cra/incident-intake.md'),
   );
   if (!hasSkill) {
-    throw new Error('Run init from the Compliance Arsenal skill or its development repository.');
+    throw new Error('Run init from the CRA Compliance skill or its development repository.');
   }
   if (root === toolkit) throw new Error('--repo must point to the product checkout.');
 

@@ -241,7 +241,7 @@ function renderSection(state) {
   const { next, steps } = assessProgress(state, state.inputs);
   const entries = [
     start,
-    '## Compliance Arsenal progress',
+    '## CRA Compliance progress',
     '',
     '**Scope** · ' + text(assessment.scope),
     '',

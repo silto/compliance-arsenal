@@ -4,10 +4,10 @@ Start with the product's repository, any existing reporting instructions and sto
 
 ## Initialize a product repository
 
-Install Compliance Arsenal in the product repository. Start with a preview from the repository root.
+Open the installed `cra-compliance` skill and use its folder as `SKILL_DIR`. Start with a preview from the product repository root.
 
 ```sh
-SKILL_DIR="/absolute/path/to/product/.agents/skills/compliance-arsenal"
+SKILL_DIR="/absolute/path/to/cra-compliance"
 PRODUCT_REPO="/absolute/path/to/product"
 node "$SKILL_DIR/src/cli.mjs" init --repo "$PRODUCT_REPO"
 ```
@@ -64,6 +64,6 @@ Read the reported file and reconcile the conflict manually before previewing aga
 
 ### Set up another machine
 
-Install the same approved skill release in the product repository on the new machine. For external storage, resupply the approved destination and optional connector using the same storage mode, since the private destination file stays local. Use approved private storage to transfer real records. Open the installed skill and run a fictional case on the new machine.
+Make the same approved skill release available to the product on the new machine. For external storage, resupply the approved destination and optional connector using the same storage mode, since the private destination file stays local. Use approved private storage to transfer real records. Open the installed skill and run a fictional case on the new machine.
 
 Finish by showing what setup changed, which profile facts remain open and the next owner action. Use a [fictional case](practice-case.md) to check the workflow before using it on a live case.
