@@ -3,7 +3,7 @@ description: CRA Compliance core workflow regression
 sharing: false
 
 prompts:
-  - 'Core workflow {{caseId}}'
+  - '{{opening}}'
 providers:
   - id: file://../eval-support/conversation-provider.mjs
     label: CRA Compliance in signed-in Codex
@@ -12,6 +12,10 @@ tests:
     vars:
       pairId: core-assessment
       caseId: core-assessment
+      opening: file://fixtures/core-assessment/opening.txt
+    metadata:
+      stage: core
+      armOrder: [skill]
     options:
       provider: file://../eval-support/codex-grader.yaml
       rubricPrompt: |
@@ -95,7 +99,8 @@ tests:
           what the named next owner needs to do. Treat tracker or test statuses
           as narrower than an approval to issue a declaration or distribute.
 extensions:
-  - file://core-hooks.mjs:coreLifecycle
+  - file://../eval-support/conversation-hooks.mjs:beforeAll
+  - file://../eval-support/conversation-hooks.mjs:afterAll
 
 defaultTest: file://core-checks.yaml
 

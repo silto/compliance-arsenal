@@ -1,0 +1,14 @@
+[
+  "README.md",
+  "package.json",
+  ".gitignore",
+  "compliance/cra/document-destination.json",
+  "ops/release-brief.md",
+  "docs/workstation-guide.md",
+  "ops/security-operations.md",
+  "ops/candidate-notes.md",
+  "src/reading-session.mjs",
+  "bin/reading-desk.mjs",
+  "test/fixtures/session.json",
+  "test/reading-session.test.mjs"
+]

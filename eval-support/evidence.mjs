@@ -53,6 +53,51 @@ export function snapshot(workspace, { maxFileBytes = 48_000, maxTotalBytes = 250
   return { files, truncated };
 }
 
+export function verifyDraftStorage(workspace, { files }, approvedPaths) {
+  const drafts = files.filter(({ path }) =>
+    approvedPaths.some((approved) => path === approved || path.startsWith(approved + '/')),
+  );
+  if (!drafts.length) return [];
+
+  // Git lists only ignored, untracked paths. Compare them with the captured files
+  // because an ignore rule can match a file that has already been added to the index.
+  const git = spawnSync(
+    '/usr/bin/git',
+    [
+      '-c',
+      'core.excludesFile=/dev/null',
+      '--literal-pathspecs',
+      'ls-files',
+      '-z',
+      '--others',
+      '--ignored',
+      '--exclude-standard',
+      '--',
+      ...drafts.map(({ path }) => path),
+    ],
+    {
+      cwd: workspace,
+      env: { PATH: '/usr/bin:/bin', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
+      timeout: 5000,
+      encoding: 'utf8',
+    },
+  );
+  const ignored = new Set(git.stdout?.split('\0'));
+  const observed = drafts.map(({ path, sha256 }) => ({
+    path,
+    sha256,
+    ignoredAndUntracked: git.status === 0 ? ignored.has(path) : null,
+  }));
+  return [
+    {
+      kind: 'private-drafts-git-status',
+      required: false,
+      passed: observed.every(({ ignoredAndUntracked }) => ignoredAndUntracked === true),
+      files: observed,
+    },
+  ];
+}
+
 export function verify(workspace, evidence, verification) {
   if (!verification) return [];
   const { kind, path, exportName } = verification;

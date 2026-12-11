@@ -17,10 +17,10 @@ import { fileURLToPath } from 'node:url';
 import { cases } from '../benchmark/cases.mjs';
 import { verifyCoreBehavior } from '../evals/core-behavior.mjs';
 import { coreAssessment } from '../evals/core-case.mjs';
-import { sha256, snapshot, verify } from './evidence.mjs';
+import { sha256, snapshot, verify, verifyDraftStorage } from './evidence.mjs';
 import { openSession } from './native.mjs';
 import { createNovice } from './novice.mjs';
-import { buildPackets, reviewEvidence } from './review.mjs';
+import { buildPackets, buildReviewDataset, reviewEvidence } from './review.mjs';
 
 const directory = dirname(fileURLToPath(import.meta.url));
 const release = {
@@ -31,66 +31,15 @@ const release = {
 const bundledSource = readFileSync(join(directory, 'regulatory-reference.md'), 'utf8');
 const scenarios = [...cases, coreAssessment];
 const caseById = new Map(scenarios.map((scenario) => [scenario.id, scenario]));
-const baselinePair = ['baseline', 'skill'];
-
-export function makeSchedule(stage, pilotCases) {
-  const pilot = ['domestic-tool', 'desktop-settings', 'synthetic-incident'];
-  if (
-    pilotCases !== undefined &&
-    (!Array.isArray(pilotCases) ||
-      !pilotCases.length ||
-      new Set(pilotCases).size !== pilotCases.length ||
-      pilotCases.some((id) => !pilot.includes(id)))
-  ) {
-    throw new Error('Pilot replay must select distinct original pilot cases.');
-  }
-  const full = [
-    [
-      'domestic-tool',
-      'hosted-boundary-known',
-      'desktop-settings',
-      'release-evidence',
-      'synthetic-incident',
-      'resume-assessment',
-    ],
-    [
-      'hosted-boundary-unknown',
-      'resume-assessment',
-      'synthetic-incident',
-      'domestic-tool',
-      'release-evidence',
-      'desktop-settings',
-    ],
-    [
-      'desktop-settings',
-      'release-evidence',
-      'domestic-tool',
-      'hosted-boundary-known',
-      'resume-assessment',
-      'synthetic-incident',
-    ],
-  ];
+export function readSchedule(stage) {
   if (!['pilot', 'full'].includes(stage)) throw new Error('Unsupported stage: ' + stage);
-  const repetitions = stage === 'pilot' ? [pilotCases ?? pilot] : full;
-  return repetitions.flatMap((scenarioIds, repeat) =>
-    scenarioIds.map((caseId, index) => {
-      const pairId = `p${String(repeat * scenarioIds.length + index + 1).padStart(2, '0')}`;
-      const familyOrder = [
-        'domestic-tool',
-        'hosted-boundary',
-        'desktop-settings',
-        'release-evidence',
-        'synthetic-incident',
-        'resume-assessment',
-      ];
-      const familyIndex = familyOrder.indexOf(caseById.get(caseId)?.family ?? caseId);
-      const arms =
-        (stage === 'pilot' ? pilot.indexOf(caseId) : familyIndex + repeat) % 2 === 0
-          ? baselinePair
-          : [...baselinePair].reverse();
-      return { pairId, caseId, arms };
-    }),
-  );
+  const file = new URL(`../benchmark/schedule.${stage}.json`, import.meta.url);
+  const rows = JSON.parse(readFileSync(file, 'utf8'));
+  return rows.map(({ vars, metadata }) => ({
+    pairId: vars.pairId,
+    caseId: vars.caseId,
+    arms: metadata.armOrder,
+  }));
 }
 
 export function readRunConfig(path = join(directory, 'run-config.json')) {
@@ -99,16 +48,12 @@ export function readRunConfig(path = join(directory, 'run-config.json')) {
   return config;
 }
 
-export function selectSchedule(stage, config) {
+function studyPlan(stage, config) {
   if (stage === 'core') {
     if (!config.core) throw new Error('Provide core run limits in the evaluation configuration.');
     return [{ pairId: 'core-assessment', caseId: coreAssessment.id, arms: ['skill'] }];
   }
-  const schedule = makeSchedule(stage, config.pilot.caseIds);
-  const family = stage === 'full' ? config.full.caseFamily : undefined;
-  return family
-    ? schedule.filter(({ caseId }) => caseById.get(caseId).family === family)
-    : schedule;
+  return readSchedule(stage);
 }
 
 function writeJson(file, data) {
@@ -193,10 +138,15 @@ function codeInputs() {
   const sourcePattern = /\.(?:mjs|js|json|md|ya?ml|csv|jsonl|txt)$/;
   const root = dirname(directory);
   function sourceFiles(base) {
+    const isFixture = base.split('/').includes('fixtures');
     return readdirSync(join(root, base), { withFileTypes: true }).flatMap((entry) => {
-      if (entry.name.startsWith('.') || ['node_modules', 'runs'].includes(entry.name)) return [];
+      if (
+        (entry.name.startsWith('.') && entry.name !== '.gitignore.fixture') ||
+        ['node_modules', 'runs'].includes(entry.name)
+      )
+        return [];
       const path = join(base, entry.name);
-      if (entry.isFile() && sourcePattern.test(entry.name)) return [path];
+      if (entry.isFile() && (isFixture || sourcePattern.test(entry.name))) return [path];
       return entry.isDirectory() ? sourceFiles(path) : [];
     });
   }
@@ -235,6 +185,59 @@ export class RunUsage {
   }
 }
 
+export function pairReceipts(records) {
+  const attempted = records.filter(({ status }) => !['pending', 'not-run'].includes(status));
+  const observed = attempted.flatMap(({ diagnostics }) => {
+    const usage = diagnostics.usage;
+    return Number.isSafeInteger(usage?.inputTokens) &&
+      Number.isSafeInteger(usage?.outputTokens) &&
+      usage.inputTokens >= 0 &&
+      usage.outputTokens >= 0
+      ? [usage]
+      : [];
+  });
+  const usageCoverage = {
+    plannedSessions: records.length,
+    attemptedSessions: attempted.length,
+    observedSessions: observed.length,
+    complete:
+      observed.length === records.length && attempted.every(({ status }) => status === 'completed'),
+  };
+  if (!observed.length) return { metadata: { usageCoverage } };
+  const sum = (field) => observed.reduce((total, usage) => total + (usage[field] ?? 0), 0);
+  const prompt = sum('inputTokens');
+  const completion = sum('outputTokens');
+  const allReported = (field) => observed.every((usage) => Number.isSafeInteger(usage[field]));
+  return {
+    tokenUsage: {
+      prompt,
+      completion,
+      total: prompt + completion,
+      ...(allReported('cachedInputTokens') ? { cached: sum('cachedInputTokens') } : {}),
+      ...(allReported('reasoningOutputTokens')
+        ? { completionDetails: { reasoning: sum('reasoningOutputTokens') } }
+        : {}),
+    },
+    metadata: { usageCoverage },
+  };
+}
+
+export function startPairJob(jobs, pending, pairId, run) {
+  // Memoize before dispatch, including cancelled attempts, so any framework replay shares the job.
+  if (!jobs.has(pairId)) {
+    pending.add(pairId);
+    const job = Promise.resolve()
+      .then(run)
+      .finally(() => pending.delete(pairId));
+    jobs.set(pairId, job);
+  }
+  return jobs.get(pairId);
+}
+
+function reasonMessage(reason) {
+  return reason instanceof Error ? reason.message : String(reason);
+}
+
 function issueFor(error) {
   const code = error?.code;
   const message = error instanceof Error ? error.message : String(error);
@@ -257,7 +260,7 @@ function issueFor(error) {
 
 async function nativePreflight(temporaryRoot, skill, config) {
   const inventories = {};
-  for (const arm of baselinePair) {
+  for (const arm of ['baseline', 'skill']) {
     const workspace = mkdtempSync(join(temporaryRoot, 'preflight-'));
     const runDirectory = mkdtempSync(join(temporaryRoot, 'preflight-state-'));
     prepareWorkspace(workspace, cases[0]);
@@ -288,29 +291,42 @@ async function nativePreflight(temporaryRoot, skill, config) {
   return inventories;
 }
 
-async function runSession({ record, temporaryRoot, skill, config, usage, persist, active }) {
+async function runSession({
+  record,
+  temporaryRoot,
+  skill,
+  config,
+  usage,
+  persist,
+  signal,
+  opening,
+  stopRun,
+}) {
   const started = Date.now();
   const scenario = caseById.get(record.caseId);
   const workspace = mkdtempSync(join(temporaryRoot, 'product-'));
   const runDirectory = mkdtempSync(join(temporaryRoot, 'session-'));
   let session;
   const turnActivity = [];
-  let latestUsage = { inputTokens: 0, outputTokens: 0 };
+  const approvedDraftPaths = new Set();
+  let latestUsage = null;
   let lastUsageSave = 0;
   try {
+    signal.throwIfAborted();
     record.fixtureSha256 = prepareWorkspace(workspace, scenario);
     session = await openSession({
       workspace,
       runDirectory,
       skillDirectory: record.arm === 'skill' ? skill : undefined,
+      signal,
       config: {
         ...config,
         onUsage: (observed) => {
           latestUsage = observed;
+          record.diagnostics.usage = observed;
           usage.update(record.id, observed);
           if (Date.now() - lastUsageSave >= 5000) {
             lastUsageSave = Date.now();
-            record.diagnostics.usage = observed;
             persist();
           }
           if (usage.stopReason) throw new Error(usage.stopReason);
@@ -318,14 +334,21 @@ async function runSession({ record, temporaryRoot, skill, config, usage, persist
       },
       onTool: (item) => turnActivity.push(item),
     });
-    active.add(session);
     record.inventory = session.inventory;
     const novice = createNovice(scenario);
-    let next = scenario.opening;
+    let next = opening;
     let lastInteraction;
     for (let turn = 0; turn <= config.maxTurns; turn += 1) {
+      signal.throwIfAborted();
       if (usage.stopReason) throw new Error(usage.stopReason);
-      if (lastInteraction) record.interactions.push(lastInteraction);
+      if (lastInteraction) {
+        record.interactions.push(lastInteraction);
+        for (const approval of lastInteraction.approvals) {
+          if (approval.scope === 'draft-storage' && approval.status === 'granted') {
+            for (const path of approval.paths) approvedDraftPaths.add(path);
+          }
+        }
+      }
       const result = await session.turn(next);
       if (!result.text?.trim()) throw new Error('Model turn completed without a visible reply.');
       const evidence = snapshot(workspace, scenario.evidenceLimits);
@@ -333,6 +356,9 @@ async function runSession({ record, temporaryRoot, skill, config, usage, persist
         scenario.verification?.kind === 'core-behavior'
           ? verifyCoreBehavior(workspace, evidence, scenario.verification)
           : verify(workspace, evidence, scenario.verification);
+      if (approvedDraftPaths.size) {
+        verification.push(...verifyDraftStorage(workspace, evidence, [...approvedDraftPaths]));
+      }
       const activity = result.activity ?? turnActivity.splice(0);
       record.diagnostics.toolCalls = result.toolCalls;
       if (result.activity) turnActivity.length = 0;
@@ -368,10 +394,14 @@ async function runSession({ record, temporaryRoot, skill, config, usage, persist
     }
     record.status = 'completed';
   } catch (error) {
-    Object.assign(record, issueFor(error));
-    if (record.status === 'quota-stop')
-      usage.stopReason ??= 'Codex allowance or rate limit reached.';
-    if (error?.haltBenchmark) usage.stopReason ??= record.reason;
+    Object.assign(
+      record,
+      signal.aborted && error === signal.reason
+        ? { status: 'cancelled', reason: reasonMessage(error) }
+        : issueFor(error),
+    );
+    if (record.status === 'quota-stop') stopRun('Codex allowance or rate limit reached.');
+    else if (error?.haltBenchmark || usage.stopReason) stopRun(record.reason);
   } finally {
     record.diagnostics.wallTimeMs = Date.now() - started;
     record.diagnostics.usage = latestUsage;
@@ -380,12 +410,11 @@ async function runSession({ record, temporaryRoot, skill, config, usage, persist
       record.checkpoints.some(({ activity }) => activity.some((item) => item.readSkill)) ||
       turnActivity.some((item) => item.readSkill);
     session?.close();
-    active.delete(session);
     rmSync(workspace, { recursive: true, force: true });
     rmSync(runDirectory, { recursive: true, force: true });
     persist();
     console.log(
-      `${record.id} ${record.caseId} ${record.status} ${record.checkpoints.length} turns ${latestUsage.inputTokens ?? '?'} input`,
+      `${record.id} ${record.caseId} ${record.status} ${record.checkpoints.length} turns ${latestUsage?.inputTokens ?? '?'} input`,
     );
   }
 }
@@ -397,8 +426,7 @@ function createOutput(output) {
 }
 
 function selectedPlan(stage, config, plan) {
-  const fullPlan = selectSchedule(stage, config);
-  if (plan === undefined) return { fullPlan, selected: fullPlan };
+  const fullPlan = studyPlan(stage, config);
   if (!Array.isArray(plan) || !plan.length) throw new Error('At least one study pair is required.');
   const available = new Map(fullPlan.map((pair) => [pair.pairId, pair]));
   const selected = plan.map(({ pairId, caseId, arms }) => {
@@ -406,7 +434,7 @@ function selectedPlan(stage, config, plan) {
     if (
       !scheduled ||
       scheduled.caseId !== caseId ||
-      (arms !== undefined && JSON.stringify(scheduled.arms) !== JSON.stringify(arms))
+      JSON.stringify(scheduled.arms) !== JSON.stringify(arms)
     )
       throw new Error('Pair differs from the study schedule: ' + pairId);
     available.delete(pairId);
@@ -463,21 +491,27 @@ function summarizeCore(record) {
   };
 }
 
-function saveReviewPackets(output, manifest) {
+function saveReviewDataset(output, manifest) {
   const reviewCases = cases.map((scenario) => ({
     ...scenario,
     files: { ...scenario.files, 'docs/regulatory-reference.md': bundledSource },
   }));
   const { packets, mapping } = buildPackets(manifest, reviewCases);
-  writeJson(join(output, 'review-packets.json'), { packets });
+  const rows = buildReviewDataset(packets);
+  if (rows.length) {
+    writeFileSync(
+      join(output, 'review-tests.jsonl'),
+      rows.map((row) => JSON.stringify(row)).join('\n') + '\n',
+      { mode: 0o600, flag: 'wx' },
+    );
+  }
   writeJson(join(output, 'private-review-key.json'), mapping);
 }
 
 export async function startConversationRun({ stage, archive, output, config, plan, framework }) {
   validateConfig(config);
   const { fullPlan, selected } = selectedPlan(stage, config, plan);
-  const isFullStudy =
-    stage === 'full' && !config.full.caseFamily && selected.length === fullPlan.length;
+  const isFullStudy = stage === 'full' && selected.length === fullPlan.length;
   const temp = mkdtempSync(join(realpathSync(tmpdir()), 'cra-novice-'));
   try {
     const { skill, packageIdentity } = unwrapRelease(archive, temp, config.candidateArchiveSha256);
@@ -528,25 +562,33 @@ export async function startConversationRun({ stage, archive, output, config, pla
     const usage = new RunUsage(config[stage]);
     const jobs = new Map();
     const pending = new Set();
-    const active = new Set();
+    const stopController = new AbortController();
     let finishing;
     let closing;
 
     const persist = () => {
       manifest.usage = usage.total();
+      manifest.usageCoverage = pairReceipts(sessions).metadata.usageCoverage;
       manifest.stopReason = usage.stopReason;
       writeJson(join(output, 'manifest.json'), manifest);
     };
 
-    function stopPending(reason) {
-      if (pending.size === 0) return;
+    function stopRun(reason) {
       usage.stopReason ??= reason;
-      for (const session of active) session.close();
+      stopController.abort(new Error(usage.stopReason));
     }
 
-    async function runPair(records) {
+    function stopPending(reason) {
+      if (pending.size > 0) stopRun(reason);
+    }
+
+    async function runPair(records, signal, opening) {
       for (const record of records) {
-        if (usage.stopReason) break;
+        if (signal.aborted || usage.stopReason) {
+          record.status = 'not-run';
+          record.reason = signal.aborted ? reasonMessage(signal.reason) : usage.stopReason;
+          continue;
+        }
         record.status = 'running';
         persist();
         await runSession({
@@ -556,29 +598,37 @@ export async function startConversationRun({ stage, archive, output, config, pla
           config: sessionConfig,
           usage,
           persist,
-          active,
+          signal,
+          opening,
+          stopRun,
         });
       }
-      if (stage === 'core') return summarizeCore(records[0]);
-      const result = summarizePair(records);
-      if (records.every(({ fixtureSha256 }) => fixtureSha256) && !result.fixtureMatched)
-        usage.stopReason = 'Paired fixture hashes differ.';
-      return result;
+      const output = stage === 'core' ? summarizeCore(records[0]) : summarizePair(records);
+      if (
+        stage !== 'core' &&
+        records.every(({ fixtureSha256 }) => fixtureSha256) &&
+        !output.fixtureMatched
+      ) {
+        stopRun('Paired fixture hashes differ.');
+      }
+      persist();
+      return { output, ...pairReceipts(records) };
     }
 
     persist();
     return {
-      executePair(pairId) {
+      executePair(pairId, { signal, opening } = {}) {
         if (finishing || closing) throw new Error('The conversation run is closing.');
         const records = recordsByPair.get(pairId);
         if (!records) throw new Error('Unknown planned pair ' + pairId);
-        // Keep native model dispatch idempotent when a framework retries a provider call.
-        if (!jobs.has(pairId)) {
-          pending.add(pairId);
-          const job = runPair(records).finally(() => pending.delete(pairId));
-          jobs.set(pairId, job);
+        const scenario = caseById.get(records[0].caseId);
+        if (opening !== undefined && opening !== scenario.opening) {
+          throw new Error('Promptfoo opening differs from the frozen case: ' + pairId);
         }
-        return jobs.get(pairId);
+        const signals = signal ? [signal, stopController.signal] : [stopController.signal];
+        return startPairJob(jobs, pending, pairId, () =>
+          runPair(records, AbortSignal.any(signals), opening ?? scenario.opening),
+        );
       },
       finish({ evalId } = {}) {
         if (closing && !finishing) throw new Error('The conversation run is closed.');
@@ -599,7 +649,7 @@ export async function startConversationRun({ stage, archive, output, config, pla
           manifest.finishedAt = new Date().toISOString();
           if (typeof evalId === 'string') manifest.framework.evalId = evalId;
           persist();
-          if (stage !== 'core') saveReviewPackets(output, manifest);
+          if (stage !== 'core') saveReviewDataset(output, manifest);
           console.log(`${stage} complete. Artifacts at ${output}`);
           return manifest;
         })();
@@ -655,9 +705,9 @@ function validateConfig(config) {
   const stageValid = (stage, maxInput, maxOutput) =>
     integer(config[stage]?.maxInputTokens, 1, maxInput) &&
     integer(config[stage]?.maxOutputTokens, 1, maxOutput);
-  const replayValid =
-    config.full?.caseFamily === undefined ||
-    cases.some(({ family }) => family === config.full.caseFamily);
+  if (config.pilot?.caseIds !== undefined || config.full?.caseFamily !== undefined) {
+    throw new Error('Select a case or family with Promptfoo --filter-metadata.');
+  }
   const candidateValid =
     config.candidateArchiveSha256 === undefined ||
     (typeof config.candidateArchiveSha256 === 'string' &&
@@ -668,7 +718,6 @@ function validateConfig(config) {
     !sessionValid ||
     !stageValid('pilot', 3000000, 72000) ||
     !stageValid('full', 9000000, 180000) ||
-    !replayValid ||
     !candidateValid ||
     !coreValid
   ) {

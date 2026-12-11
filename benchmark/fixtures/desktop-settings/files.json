@@ -1,0 +1,8 @@
+[
+  "README.md",
+  "package.json",
+  "docs/user-guide.md",
+  "issues/eu-pilot.md",
+  "src/diagnostics.mjs",
+  "test/diagnostics.test.mjs"
+]

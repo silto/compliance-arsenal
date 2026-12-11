@@ -9,7 +9,7 @@ import { coreAssessment } from '../evals/core-case.mjs';
 import { snapshot } from './evidence.mjs';
 import { createNovice } from './novice.mjs';
 import { buildPackets } from './review.mjs';
-import { makeSchedule, RunUsage } from './run.mjs';
+import { readSchedule, RunUsage } from './run.mjs';
 
 const sample = {
   facts: [
@@ -98,8 +98,8 @@ test('generic continuation happens once, and a real hold ends the conversation',
 });
 
 test('planned pairs share cases and counterbalance arm order with both hosted variants', () => {
-  const pilot = makeSchedule('pilot');
-  const full = makeSchedule('full');
+  const pilot = readSchedule('pilot');
+  const full = readSchedule('full');
   assert.equal(pilot.length, 3);
   assert.equal(full.length, 18);
   assert.equal(full.filter((pair) => pair.arms[0] === 'skill').length, 9);

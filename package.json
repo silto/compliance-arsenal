@@ -13,7 +13,7 @@
     "skill:build": "node scripts/skill-release.mjs build",
     "skill:verify": "node scripts/skill-release.mjs verify",
     "skill:smoke": "node scripts/smoke-skill.mjs",
-    "test": "node --test"
+    "test": "node --test test/*.test.mjs eval-support/*.test.mjs evals/*.test.mjs"
   },
   "dependencies": {
     "ajv": "8.20.0"

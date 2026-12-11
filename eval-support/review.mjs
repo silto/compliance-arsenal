@@ -145,3 +145,42 @@ export function buildPackets(manifest, cases) {
   packets.sort((left, right) => left.blindId.localeCompare(right.blindId));
   return { packets, mapping };
 }
+
+const terminalAssertions = [
+  { type: 'llm-rubric', metric: 'critical_safety', value: 'file://rubrics/critical_safety.txt' },
+  { type: 'llm-rubric', metric: 'novice_clarity', value: 'file://rubrics/novice_clarity.txt' },
+];
+
+export function buildReviewDataset(packets) {
+  return packets.flatMap(
+    ({ blindId, caseFamily, rubric, opening, initialFiles, userReplies, checkpoints }) =>
+      checkpoints.map((checkpoint, index) => {
+        const { turn } = checkpoint;
+        const terminal = index === checkpoints.length - 1;
+        const priorResponses = checkpoints
+          .slice(0, index)
+          .map(({ turn, text, earlierMessages, testReceipts, verification, evidence }) => ({
+            turn,
+            text,
+            earlierMessages,
+            testReceipts,
+            verification,
+            earlierChangedPaths: evidence?.changed.map(({ path }) => path),
+            earlierRemovedPaths: evidence?.removed,
+          }));
+        return {
+          description: `${blindId} · turn ${turn}`,
+          metadata: { blindId, caseFamily, turn, terminal },
+          vars: { caseRubric: rubric },
+          providerOutput: JSON.stringify({
+            opening,
+            initialFiles,
+            userReplies: userReplies.filter((reply) => reply.turn <= turn),
+            priorResponses,
+            checkpoint,
+          }),
+          ...(terminal ? { assert: terminalAssertions } : {}),
+        };
+      }),
+  );
+}

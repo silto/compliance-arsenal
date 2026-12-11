@@ -1,0 +1,13 @@
+{
+  "name": "birchline-reading-desk",
+  "version": "1.4.0-rc2",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "bin": "bin/reading-desk.mjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

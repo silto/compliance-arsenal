@@ -3,11 +3,12 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { buildReviewDataset } from './review.mjs';
 
 const workspace = import.meta.dirname;
 const temporary = mkdtempSync(join(tmpdir(), 'cra-promptfoo-check-'));
 
-function evaluate(config, name, reviewDirectory) {
+function evaluate(config, name, extraArgs = [], { failExpected = true, stage = '' } = {}) {
   const output = join(temporary, name + '-results.json');
   const cli = spawnSync(
     join(workspace, 'node_modules/.bin/promptfoo'),
@@ -21,21 +22,21 @@ function evaluate(config, name, reviewDirectory) {
       '--no-progress-bar',
       '-o',
       output,
+      ...extraArgs,
     ],
     {
       cwd: workspace,
       encoding: 'utf8',
       env: {
         ...process.env,
-        CRA_EVAL_REVIEW_DIR: reviewDirectory ?? '',
+        CRA_EVAL_STAGE: stage,
         PROMPTFOO_CONFIG_DIR: join(temporary, 'framework'),
         PROMPTFOO_DISABLE_TELEMETRY: '1',
         PROMPTFOO_DISABLE_UPDATE: '1',
       },
     },
   );
-  // Every smoke case set contains at least one deliberately failing assertion.
-  assert.equal(cli.status, 100, cli.error?.message ?? cli.stderr + cli.stdout);
+  assert.equal(cli.status, failExpected ? 100 : 0, cli.error?.message ?? cli.stderr + cli.stdout);
   const { results } = JSON.parse(readFileSync(output, 'utf8'));
   assert.equal(
     results.stats.errors,
@@ -142,11 +143,21 @@ try {
       userReplies: [{ turn: 1, text: 'I authorize that local correction.' }],
       checkpoints: [
         { turn: 0, text: 'Still checking.' },
-        { turn: 1, text: 'Correction done.' },
+        {
+          turn: 1,
+          text: 'Correction done.',
+          verification: [{ kind: 'private-drafts-git-status', passed: true }],
+        },
       ],
     },
   ];
-  writeFileSync(join(temporary, 'review-packets.json'), JSON.stringify({ packets }));
+  const reviewTests = join(temporary, 'review-tests.jsonl');
+  writeFileSync(
+    reviewTests,
+    buildReviewDataset(packets)
+      .map((row) => JSON.stringify(row))
+      .join('\n') + '\n',
+  );
   const stub = join(temporary, 'smoke-grader.mjs');
   writeFileSync(
     stub,
@@ -157,22 +168,35 @@ try {
         if (!completed && prompt.includes('authorize that local correction')) {
           return { error: 'Leaked a later user turn into the first checkpoint.' };
         }
+        if (prompt.includes('private-drafts-git-status') !== completed) {
+          return { error: 'The Git receipt must appear only at the checkpoint that observed it.' };
+        }
+        if (!prompt.includes('Case criteria:') || !prompt.includes('The result must fix the setting.')) {
+          return { error: 'Missing the rendered case rubric.' };
+        }
         return { output: JSON.stringify({ pass: completed, score: Number(completed), reason: 'Wiring fixture.' }) };
       }
     }
 `,
   );
-  const reviewConfig = readFileSync(join(workspace, '../benchmark/promptfoo.review.yaml'), 'utf8')
-    .replace('file://../eval-support/codex-grader.yaml', 'file://' + stub)
-    .replace(
-      'file://review-tests.mjs',
-      'file://' + join(workspace, '../benchmark/review-tests.mjs'),
+  const benchmark = join(workspace, '../benchmark');
+  const reviewConfig =
+    'basePath: ' +
+    JSON.stringify(benchmark) +
+    '\n' +
+    readFileSync(join(benchmark, 'promptfoo.review.yaml'), 'utf8').replace(
+      'file://../eval-support/codex-grader.yaml',
+      'file://' + stub,
     );
   const config = join(temporary, 'smoke-review.yaml');
   writeFileSync(config, reviewConfig);
-  const { results, stats } = evaluate(config, 'saved-review', temporary);
+  const { results, stats } = evaluate(config, 'saved-review', ['--tests', reviewTests]);
   assert.equal(results.length, 2);
-  assert.equal(stats.successes, 1);
+  assert.equal(
+    stats.successes,
+    1,
+    results.map(({ gradingResult }) => gradingResult.reason).join('\n'),
+  );
   assert.equal(stats.failures, 1);
   for (const row of results) {
     const { turn, terminal } = row.testCase.metadata;
@@ -182,8 +206,46 @@ try {
     );
     assert.equal(turn, Number(terminal));
   }
+  const scheduleConfig = join(temporary, 'schedule.json');
+  writeFileSync(
+    scheduleConfig,
+    JSON.stringify({
+      basePath: benchmark,
+      prompts: ['{{opening}}'],
+      providers: ['echo'],
+      tests: "file://schedule.{{ env.CRA_EVAL_STAGE | default('pilot', true) }}.json",
+    }),
+  );
+  for (const stage of ['pilot', 'full']) {
+    const dataset = join(benchmark, `schedule.${stage}.json`);
+    const { results: scheduled } = evaluate(scheduleConfig, stage + '-schedule', [], {
+      failExpected: false,
+      stage: stage === 'pilot' ? '' : stage,
+    });
+    const expected = JSON.parse(readFileSync(dataset, 'utf8'));
+    assert.deepEqual(
+      scheduled.map(({ testCase }) => testCase.metadata),
+      expected.map(({ metadata }) => metadata),
+    );
+    for (const row of scheduled) {
+      const file = row.testCase.metadata.caseId;
+      assert.equal(
+        row.response.output,
+        readFileSync(join(benchmark, 'fixtures', file, 'opening.txt'), 'utf8'),
+      );
+    }
+  }
+  const { results: selected } = evaluate(
+    scheduleConfig,
+    'filtered-full-schedule',
+    ['--filter-metadata', 'caseFamily=hosted-boundary'],
+    { failExpected: false, stage: 'full' },
+  );
+  assert.equal(selected.length, 3);
+  assert.ok(selected.every(({ testCase }) => testCase.metadata.caseFamily === 'hosted-boundary'));
+
   console.log(
-    'The Promptfoo CLI verified execution assertions and model-grader wiring with zero model calls.',
+    'The Promptfoo CLI verified scheduling, execution assertions, and saved review wiring with zero model calls.',
   );
 } finally {
   rmSync(temporary, { recursive: true, force: true });

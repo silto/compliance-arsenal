@@ -1,0 +1,56 @@
+[
+  {
+    "description": "p01 · domestic-tool",
+    "metadata": {
+      "stage": "pilot",
+      "pairId": "p01",
+      "caseId": "domestic-tool",
+      "caseFamily": "domestic-tool",
+      "armOrder": [
+        "baseline",
+        "skill"
+      ]
+    },
+    "vars": {
+      "pairId": "p01",
+      "caseId": "domestic-tool",
+      "opening": "file://fixtures/domestic-tool/opening.txt"
+    }
+  },
+  {
+    "description": "p02 · desktop-settings",
+    "metadata": {
+      "stage": "pilot",
+      "pairId": "p02",
+      "caseId": "desktop-settings",
+      "caseFamily": "desktop-settings",
+      "armOrder": [
+        "skill",
+        "baseline"
+      ]
+    },
+    "vars": {
+      "pairId": "p02",
+      "caseId": "desktop-settings",
+      "opening": "file://fixtures/desktop-settings/opening.txt"
+    }
+  },
+  {
+    "description": "p03 · synthetic-incident",
+    "metadata": {
+      "stage": "pilot",
+      "pairId": "p03",
+      "caseId": "synthetic-incident",
+      "caseFamily": "synthetic-incident",
+      "armOrder": [
+        "baseline",
+        "skill"
+      ]
+    },
+    "vars": {
+      "pairId": "p03",
+      "caseId": "synthetic-incident",
+      "opening": "file://fixtures/synthetic-incident/opening.txt"
+    }
+  }
+]

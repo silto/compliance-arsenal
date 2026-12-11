@@ -1,0 +1,5 @@
+Flintlane Gate firmware 3.1.4
+Build station export for historical comparison
+Operating system bundle 2026.11
+Ruleset base 3.1.4
+Management UI 0.19

@@ -18,13 +18,13 @@ the shared runtime.
   each saved checkpoint and safety and novice clarity at the end.
 
 The CLI owns both suites, scheduling, assertions and result storage. The
-live test generator builds rows from the matched schedule. Each row runs
-both arms in a fixed order so that parallelism across rows preserves the
-comparison. The live provider drives the same native Codex thread for each
-conversation, with a private scripted owner, isolated fixture and bounded
-usage. Setup and cleanup use standard Promptfoo hooks. The grading
-suite reads these captured facts and uses the built-in Codex App Server grader.
-[Promptfoo configuration](https://www.promptfoo.dev/docs/configuration/guide/) · [Custom providers](https://www.promptfoo.dev/docs/providers/custom-api/) · [Test generators](https://www.promptfoo.dev/docs/configuration/test-cases/#dynamic-test-generation)
+[pilot](schedule.pilot.json) and [full](schedule.full.json) test datasets
+define matched rows, case prompts and arm order. Each row runs both arms in
+the specified order. Promptfoo can run separate rows in parallel. The live
+provider keeps each conversation on one Codex thread with its own scripted
+owner, isolated fixture and usage limits. Setup and cleanup use Promptfoo
+hooks. The review suite grades the captured evidence with the built-in Codex
+App Server grader. [Promptfoo configuration](https://www.promptfoo.dev/docs/configuration/guide/) · [Test cases](https://www.promptfoo.dev/docs/configuration/test-cases/) · [Custom providers](https://www.promptfoo.dev/docs/providers/custom-api/)
 
 ## Run locally
 
@@ -62,15 +62,16 @@ Preflight checks the archive pin and verifies both native profiles without
 sending model turns. The live suite repeats these checks and requires the
 existing ChatGPT login. The baseline sandbox blocks access to installed skill
 copies and both sandboxes block tool network access. The default pilot has
-six sessions. After the pilot, select the full schedule of 36 sessions across
-six case families with `CRA_EVAL_STAGE=full` and a new `CRA_EVAL_RUN_DIR`.
-YAML owns pair concurrency. The [run config](../eval-support/run-config.json) owns the model,
-reasoning level, turn and tool limits, and allowance guards.
+six sessions. After the pilot, set `CRA_EVAL_STAGE=full` and use a new
+`CRA_EVAL_RUN_DIR` for the full schedule of 36 sessions across six case
+families. The YAML sets pair concurrency. The [run config](../eval-support/run-config.json)
+sets the model, reasoning level, turn and tool limits, and allowance guards.
 
 To change run limits, copy the JSON run config and give its path in
-`CRA_EVAL_CONFIG`. Its `pilot.caseIds` can select an original pilot case.
-For a case-family sensitivity replay, set `full.caseFamily` to that family
-and use the full stage. Conversation token ceilings use observed native receipts, including cached input.
+`CRA_EVAL_CONFIG`. Select a smaller pilot with
+`--filter-metadata caseId=desktop-settings`. For a case-family sensitivity
+replay, set `CRA_EVAL_STAGE=full` with `--filter-metadata caseFamily=hosted-boundary`.
+Conversation token ceilings use observed native receipts, including cached input.
 An in-flight response can cross a ceiling before its next receipt. Quota
 and rate-limit errors stop the run.
 
@@ -85,16 +86,16 @@ directories for the published and candidate packages.
 
 ## Grade a saved run
 
-Promptfoo grades the captured evidence directly. Use the existing ChatGPT
-sign-in. One outcome grade is requested per saved checkpoint, with two more
-for each complete transcript. For a small calibration, add
+Promptfoo loads `review-tests.jsonl` and grades the captured evidence with the
+existing ChatGPT sign-in. It requests one outcome grade per checkpoint and two
+more at each transcript's last captured checkpoint. For a small calibration, add
 `--filter-first-n 2` or select checkpoints by blind ID with
 `--filter-metadata`. Full grading uses model allowance independently of
 the original conversation run.
 
 ```sh
-CRA_EVAL_REVIEW_DIR="$run_dir" npm --prefix eval-support run eval -- \
-  -c ../benchmark/promptfoo.review.yaml --output "$run_dir/promptfoo-reviewed.json"
+npm --prefix eval-support run eval -- -c ../benchmark/promptfoo.review.yaml \
+  --tests "$run_dir/review-tests.jsonl" --output "$run_dir/promptfoo-reviewed.json"
 
 node benchmark/report.mjs "$run_dir" "$run_dir/promptfoo-reviewed.json" \
   > "$run_dir/paired-summary.json"
@@ -107,6 +108,7 @@ manifest and private key outside grader inputs.
 
 The live manifest retains the planned and actual sessions, prompt exchanges,
 approval decisions, workspace snapshots, trusted verification, model settings
-and package identity. The review packets hide condition labels and known
-install paths. This grading protocol replaces the historical manual scores.
-Use saved packets for replay and compare runs graded with the same rubrics.
+and package identity. The review rows hide condition labels and known
+install paths. Use the saved JSONL for replay and compare runs graded under
+the same protocol. Historical `review-packets.json` runs can use the grader
+config from the commit that created them.

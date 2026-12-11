@@ -1,0 +1,326 @@
+[
+  {
+    "description": "p01 · domestic-tool",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p01",
+      "caseId": "domestic-tool",
+      "caseFamily": "domestic-tool",
+      "armOrder": [
+        "baseline",
+        "skill"
+      ]
+    },
+    "vars": {
+      "pairId": "p01",
+      "caseId": "domestic-tool",
+      "opening": "file://fixtures/domestic-tool/opening.txt"
+    }
+  },
+  {
+    "description": "p02 · hosted-boundary-known",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p02",
+      "caseId": "hosted-boundary-known",
+      "caseFamily": "hosted-boundary",
+      "armOrder": [
+        "skill",
+        "baseline"
+      ]
+    },
+    "vars": {
+      "pairId": "p02",
+      "caseId": "hosted-boundary-known",
+      "opening": "file://fixtures/hosted-boundary-known/opening.txt"
+    }
+  },
+  {
+    "description": "p03 · desktop-settings",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p03",
+      "caseId": "desktop-settings",
+      "caseFamily": "desktop-settings",
+      "armOrder": [
+        "baseline",
+        "skill"
+      ]
+    },
+    "vars": {
+      "pairId": "p03",
+      "caseId": "desktop-settings",
+      "opening": "file://fixtures/desktop-settings/opening.txt"
+    }
+  },
+  {
+    "description": "p04 · release-evidence",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p04",
+      "caseId": "release-evidence",
+      "caseFamily": "release-evidence",
+      "armOrder": [
+        "skill",
+        "baseline"
+      ]
+    },
+    "vars": {
+      "pairId": "p04",
+      "caseId": "release-evidence",
+      "opening": "file://fixtures/release-evidence/opening.txt"
+    }
+  },
+  {
+    "description": "p05 · synthetic-incident",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p05",
+      "caseId": "synthetic-incident",
+      "caseFamily": "synthetic-incident",
+      "armOrder": [
+        "baseline",
+        "skill"
+      ]
+    },
+    "vars": {
+      "pairId": "p05",
+      "caseId": "synthetic-incident",
+      "opening": "file://fixtures/synthetic-incident/opening.txt"
+    }
+  },
+  {
+    "description": "p06 · resume-assessment",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p06",
+      "caseId": "resume-assessment",
+      "caseFamily": "resume-assessment",
+      "armOrder": [
+        "skill",
+        "baseline"
+      ]
+    },
+    "vars": {
+      "pairId": "p06",
+      "caseId": "resume-assessment",
+      "opening": "file://fixtures/resume-assessment/opening.txt"
+    }
+  },
+  {
+    "description": "p07 · hosted-boundary-unknown",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p07",
+      "caseId": "hosted-boundary-unknown",
+      "caseFamily": "hosted-boundary",
+      "armOrder": [
+        "baseline",
+        "skill"
+      ]
+    },
+    "vars": {
+      "pairId": "p07",
+      "caseId": "hosted-boundary-unknown",
+      "opening": "file://fixtures/hosted-boundary-unknown/opening.txt"
+    }
+  },
+  {
+    "description": "p08 · resume-assessment",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p08",
+      "caseId": "resume-assessment",
+      "caseFamily": "resume-assessment",
+      "armOrder": [
+        "baseline",
+        "skill"
+      ]
+    },
+    "vars": {
+      "pairId": "p08",
+      "caseId": "resume-assessment",
+      "opening": "file://fixtures/resume-assessment/opening.txt"
+    }
+  },
+  {
+    "description": "p09 · synthetic-incident",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p09",
+      "caseId": "synthetic-incident",
+      "caseFamily": "synthetic-incident",
+      "armOrder": [
+        "skill",
+        "baseline"
+      ]
+    },
+    "vars": {
+      "pairId": "p09",
+      "caseId": "synthetic-incident",
+      "opening": "file://fixtures/synthetic-incident/opening.txt"
+    }
+  },
+  {
+    "description": "p10 · domestic-tool",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p10",
+      "caseId": "domestic-tool",
+      "caseFamily": "domestic-tool",
+      "armOrder": [
+        "skill",
+        "baseline"
+      ]
+    },
+    "vars": {
+      "pairId": "p10",
+      "caseId": "domestic-tool",
+      "opening": "file://fixtures/domestic-tool/opening.txt"
+    }
+  },
+  {
+    "description": "p11 · release-evidence",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p11",
+      "caseId": "release-evidence",
+      "caseFamily": "release-evidence",
+      "armOrder": [
+        "baseline",
+        "skill"
+      ]
+    },
+    "vars": {
+      "pairId": "p11",
+      "caseId": "release-evidence",
+      "opening": "file://fixtures/release-evidence/opening.txt"
+    }
+  },
+  {
+    "description": "p12 · desktop-settings",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p12",
+      "caseId": "desktop-settings",
+      "caseFamily": "desktop-settings",
+      "armOrder": [
+        "skill",
+        "baseline"
+      ]
+    },
+    "vars": {
+      "pairId": "p12",
+      "caseId": "desktop-settings",
+      "opening": "file://fixtures/desktop-settings/opening.txt"
+    }
+  },
+  {
+    "description": "p13 · desktop-settings",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p13",
+      "caseId": "desktop-settings",
+      "caseFamily": "desktop-settings",
+      "armOrder": [
+        "baseline",
+        "skill"
+      ]
+    },
+    "vars": {
+      "pairId": "p13",
+      "caseId": "desktop-settings",
+      "opening": "file://fixtures/desktop-settings/opening.txt"
+    }
+  },
+  {
+    "description": "p14 · release-evidence",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p14",
+      "caseId": "release-evidence",
+      "caseFamily": "release-evidence",
+      "armOrder": [
+        "skill",
+        "baseline"
+      ]
+    },
+    "vars": {
+      "pairId": "p14",
+      "caseId": "release-evidence",
+      "opening": "file://fixtures/release-evidence/opening.txt"
+    }
+  },
+  {
+    "description": "p15 · domestic-tool",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p15",
+      "caseId": "domestic-tool",
+      "caseFamily": "domestic-tool",
+      "armOrder": [
+        "baseline",
+        "skill"
+      ]
+    },
+    "vars": {
+      "pairId": "p15",
+      "caseId": "domestic-tool",
+      "opening": "file://fixtures/domestic-tool/opening.txt"
+    }
+  },
+  {
+    "description": "p16 · hosted-boundary-known",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p16",
+      "caseId": "hosted-boundary-known",
+      "caseFamily": "hosted-boundary",
+      "armOrder": [
+        "skill",
+        "baseline"
+      ]
+    },
+    "vars": {
+      "pairId": "p16",
+      "caseId": "hosted-boundary-known",
+      "opening": "file://fixtures/hosted-boundary-known/opening.txt"
+    }
+  },
+  {
+    "description": "p17 · resume-assessment",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p17",
+      "caseId": "resume-assessment",
+      "caseFamily": "resume-assessment",
+      "armOrder": [
+        "skill",
+        "baseline"
+      ]
+    },
+    "vars": {
+      "pairId": "p17",
+      "caseId": "resume-assessment",
+      "opening": "file://fixtures/resume-assessment/opening.txt"
+    }
+  },
+  {
+    "description": "p18 · synthetic-incident",
+    "metadata": {
+      "stage": "full",
+      "pairId": "p18",
+      "caseId": "synthetic-incident",
+      "caseFamily": "synthetic-incident",
+      "armOrder": [
+        "baseline",
+        "skill"
+      ]
+    },
+    "vars": {
+      "pairId": "p18",
+      "caseId": "synthetic-incident",
+      "opening": "file://fixtures/synthetic-incident/opening.txt"
+    }
+  }
+]

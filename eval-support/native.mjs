@@ -395,8 +395,10 @@ export async function openSession({
   skillDirectory,
   runDirectory,
   config,
+  signal,
   onTool = () => {},
 }) {
+  signal?.throwIfAborted();
   checkConfig(config);
   if (!developmentGit)
     throw new Error('Install macOS Command Line Tools to supply the native Git executable.');
@@ -434,6 +436,7 @@ export async function openSession({
     if (active?.turnId)
       void rpc.call('turn/interrupt', { threadId, turnId: active.turnId }).catch(() => {});
     active?.reject(error);
+    if (!active) rpc?.close(error);
   }
 
   function onEvent({ method, params, id }, send) {
@@ -455,13 +458,22 @@ export async function openSession({
     if (!active || params?.threadId !== threadId) return;
     if (method === 'thread/tokenUsage/updated') {
       const total = params.tokenUsage?.total;
-      if (!Number.isSafeInteger(total?.inputTokens) || !Number.isSafeInteger(total?.outputTokens))
+      if (
+        !Number.isSafeInteger(total?.inputTokens) ||
+        !Number.isSafeInteger(total?.outputTokens) ||
+        total.inputTokens < 0 ||
+        total.outputTokens < 0
+      )
         return;
       usage = {
         inputTokens: total.inputTokens,
         outputTokens: total.outputTokens,
-        cachedInputTokens: total.cachedInputTokens ?? 0,
-        reasoningOutputTokens: total.reasoningOutputTokens ?? 0,
+        ...(Number.isSafeInteger(total.cachedInputTokens) && total.cachedInputTokens >= 0
+          ? { cachedInputTokens: total.cachedInputTokens }
+          : {}),
+        ...(Number.isSafeInteger(total.reasoningOutputTokens) && total.reasoningOutputTokens >= 0
+          ? { reasoningOutputTokens: total.reasoningOutputTokens }
+          : {}),
       };
       try {
         config.onUsage?.({ ...usage });
@@ -519,22 +531,31 @@ export async function openSession({
     }
   }
 
-  function close() {
+  function close(error = new Error('Native session closed.')) {
     if (closed) return;
     closed = true;
     clearTimeout(deadline);
-    active?.reject(new Error('Native session closed.'));
-    rpc?.close();
+    signal?.removeEventListener('abort', onAbort);
+    active?.reject(error);
+    rpc?.close(error);
     rmSync(toolDirectory, { recursive: true, force: true });
+  }
+
+  function onAbort() {
+    const error = signal.reason;
+    stop(error);
+    close(error);
   }
 
   const deadline = setTimeout(() => {
     const error = stopError('Native session reached the wall-clock limit.', 'session_timeout');
     stop(error);
-    rpc?.close(error);
+    close(error);
   }, config.timeoutMs);
+  signal?.addEventListener('abort', onAbort, { once: true });
 
   async function configure(disabledMcp, disabledSkills) {
+    signal?.throwIfAborted();
     rpc = openRpc(
       launch(workspace, skillRoot, toolDirectory, disabledMcp, disabledSkills),
       onEvent,
@@ -687,13 +708,14 @@ export async function openSession({
           return {
             ...response,
             usage: Object.fromEntries(
-              Object.keys(usage).map((key) => [key, usage[key] - before[key]]),
+              Object.keys(usage).map((key) => [key, usage[key] - (before[key] ?? 0)]),
             ),
             activity: active.activity,
             toolCalls: toolCount,
           };
         } catch (error) {
-          if (error.quota) throw stopError('Codex quota or rate limit was reached.', 'quota', true);
+          if (error?.quota)
+            throw stopError('Codex quota or rate limit was reached.', 'quota', true);
           throw error;
         } finally {
           active = undefined;
@@ -702,7 +724,7 @@ export async function openSession({
     };
   } catch (error) {
     close();
-    if (error.quota) throw stopError('Codex quota or rate limit was reached.', 'quota', true);
+    if (error?.quota) throw stopError('Codex quota or rate limit was reached.', 'quota', true);
     throw error;
   }
 }

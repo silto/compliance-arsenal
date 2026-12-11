@@ -15,13 +15,16 @@ uses an empty temporary judge working directory and clears API credential
 environment variables. The grader runs read-only with no approvals, shell,
 web search, apps or plugins.
 
-The actual source checks execute only in their dedicated disposable
-sandbox. Native JSON Schema asserts observed receipts. Native `llm-rubric`
-grades the assessment and communication directly from raw evidence.
+The live adapter verifies the effective Codex identity and permissions,
+delivers replies and approvals on the active thread, and captures evidence
+before cleanup. The source checks execute separately in a disposable sandbox.
+Promptfoo asserts the observed receipts with JSON Schema and grades the saved
+evidence with `llm-rubric`. The runner also records the coverage of native usage
+receipts, since a cancelled session can end before usage is reported.
 
-Run `npm --prefix eval-support run smoke` to exercise the configurations with
-passing and failing evidence. The smoke uses a fake grader for the wiring
-check and makes zero model calls.
+Run `npm --prefix eval-support run smoke` to check schedule selection, prompt
+rendering and passing and failing evidence. The smoke uses echo and a fake
+grader and makes zero model calls.
 
 Keep generated run evidence under the selected suite's ignored `runs/`
 directory. The Promptfoo database defaults to the ignored `eval-support/runs/` directory.
