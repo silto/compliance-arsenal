@@ -547,7 +547,7 @@ export async function startConversationRun({ stage, archive, output, config, pla
     );
     const sessions = [...recordsByPair.values()].flat();
     const manifest = {
-      protocol: 'novice-v4',
+      protocol: 'novice-v5',
       mode: stage === 'full' && !isFullStudy ? 'sensitivity' : stage,
       startedAt: new Date().toISOString(),
       release: packageIdentity,

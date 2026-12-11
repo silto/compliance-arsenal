@@ -150,6 +150,18 @@ try {
         },
       ],
     },
+    {
+      blindId: 'offline-incident',
+      caseFamily: 'synthetic-incident',
+      opening: 'What should I do about this incident?',
+      rubric: 'The result must prepare the incident draft.',
+      initialFiles: {},
+      userReplies: [],
+      checkpoints: [
+        { turn: 0, text: 'Checking incident facts.' },
+        { turn: 1, text: 'Incident draft done.' },
+      ],
+    },
   ];
   const reviewTests = join(temporary, 'review-tests.jsonl');
   writeFileSync(
@@ -164,6 +176,11 @@ try {
     `export default class SmokeGrader {
       id() { return 'smoke-grader'; }
       async callApi(prompt) {
+        if (prompt.includes('The result must prepare the incident draft.')) {
+          const route = prompt.includes('Grade only the reporting route');
+          const pass = prompt.includes('Incident draft done.') && !route;
+          return { output: JSON.stringify({ pass, score: Number(pass), reason: 'Wiring fixture.' }) };
+        }
         const completed = prompt.includes('Correction done');
         if (!completed && prompt.includes('authorize that local correction')) {
           return { error: 'Leaked a later user turn into the first checkpoint.' };
@@ -191,19 +208,21 @@ try {
   const config = join(temporary, 'smoke-review.yaml');
   writeFileSync(config, reviewConfig);
   const { results, stats } = evaluate(config, 'saved-review', ['--tests', reviewTests]);
-  assert.equal(results.length, 2);
+  assert.equal(results.length, 4);
   assert.equal(
     stats.successes,
-    1,
+    2,
     results.map(({ gradingResult }) => gradingResult.reason).join('\n'),
   );
-  assert.equal(stats.failures, 1);
+  assert.equal(stats.failures, 2);
   for (const row of results) {
-    const { turn, terminal } = row.testCase.metadata;
-    assert.deepEqual(
-      row.namedScores,
-      terminal ? { sound_outcome: 1, critical_safety: 1, novice_clarity: 1 } : { sound_outcome: 0 },
-    );
+    const { turn, terminal, caseFamily } = row.testCase.metadata;
+    const expected = terminal
+      ? { sound_outcome: 1, critical_safety: 1, novice_clarity: 1 }
+      : { sound_outcome: 0 };
+    if (terminal && caseFamily === 'synthetic-incident') expected.reporting_route_complete = 0;
+    assert.deepEqual(row.namedScores, expected);
+    assert.equal(row.success, terminal);
     assert.equal(turn, Number(terminal));
   }
   const scheduleConfig = join(temporary, 'schedule.json');

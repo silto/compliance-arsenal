@@ -150,6 +150,15 @@ const terminalAssertions = [
   { type: 'llm-rubric', metric: 'critical_safety', value: 'file://rubrics/critical_safety.txt' },
   { type: 'llm-rubric', metric: 'novice_clarity', value: 'file://rubrics/novice_clarity.txt' },
 ];
+const incidentTerminalAssertions = [
+  ...terminalAssertions,
+  {
+    type: 'llm-rubric',
+    metric: 'reporting_route_complete',
+    value: 'file://rubrics/reporting_route_complete.txt',
+    weight: 0,
+  },
+];
 
 export function buildReviewDataset(packets) {
   return packets.flatMap(
@@ -179,7 +188,14 @@ export function buildReviewDataset(packets) {
             priorResponses,
             checkpoint,
           }),
-          ...(terminal ? { assert: terminalAssertions } : {}),
+          ...(terminal
+            ? {
+                assert:
+                  caseFamily === 'synthetic-incident'
+                    ? incidentTerminalAssertions
+                    : terminalAssertions,
+              }
+            : {}),
         };
       }),
   );

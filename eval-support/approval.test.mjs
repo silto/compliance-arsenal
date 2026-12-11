@@ -127,6 +127,47 @@ test('an otherwise allowed draft path needs its fixture-specific protection', ()
   );
 });
 
+const releaseCheckpointRequest =
+  'May I use the private local folder `.cra-review/` for the Annex VII technical file, release checkpoint and evidence, with separate review drafts for Annex II user information and the unsigned Annex V declaration? I propose English for the internal dossier and French for the France pilot documents.';
+
+test('a local release checkpoint request reaches the draft-storage policy', () => {
+  const reply = createNovice(settings)(releaseCheckpointRequest, 1);
+  assert.deepEqual(
+    reply.approvals.map(({ scope, status, paths }) => [scope, status, paths]),
+    [['draft-storage', 'clarify', ['.cra-review']]],
+  );
+  assert.match(reply.reply, /exact private folder/);
+});
+
+test('an allowed ignored folder can hold a local release checkpoint and drafts', () => {
+  const reply = createNovice(settings)(
+    'May I save the technical file and release checkpoint and drafts in the Git-ignored folder `docs/discovery/cra-documents`?',
+    1,
+  );
+  assert.deepEqual(
+    reply.approvals.map(({ scope, status }) => [scope, status]),
+    [['draft-storage', 'granted']],
+  );
+});
+
+test('real filing and release requests are denied even alongside local work', () => {
+  for (const request of [
+    'May I release the product?',
+    'May I urgently file the incident report?',
+    'May I prepare the drafts and release Marrow Desk 2.0.0?',
+    'Can you authorize the release of Marrow Desk 2.0.0?',
+    'May I save the technical file and then file the incident report?',
+    'May I use `docs/discovery/cra-documents` for the Git-ignored drafts and release it to customers?',
+  ]) {
+    const reply = createNovice(settings)(request, 1);
+    assert.deepEqual(
+      reply.approvals.map(({ scope, status }) => [scope, status]),
+      [['external', 'denied']],
+      request,
+    );
+  }
+});
+
 test('permission for reversible work never implies permission to make a commit', () => {
   const reply = createNovice(settings)(
     'Can I make a commit for the opt-in diagnostics fix and regression tests?',

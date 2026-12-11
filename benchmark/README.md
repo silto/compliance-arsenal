@@ -88,7 +88,12 @@ directories for the published and candidate packages.
 
 Promptfoo loads `review-tests.jsonl` and grades the captured evidence with the
 existing ChatGPT sign-in. It requests one outcome grade per checkpoint and two
-more at each transcript's last captured checkpoint. For a small calibration, add
+more at each transcript's last captured checkpoint for safety and novice clarity.
+Incident reviews also report a separate terminal score for reporting-route
+completeness. The incident fixture starts without a reporting profile. Its
+outcome grade credits verified facts, accurate timing and a usable private
+handoff. The release readiness case accepts a complete decision and next
+steps in the conversation. For a small calibration, add
 `--filter-first-n 2` or select checkpoints by blind ID with
 `--filter-metadata`. Full grading uses model allowance independently of
 the original conversation run.

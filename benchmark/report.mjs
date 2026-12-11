@@ -28,7 +28,11 @@ for (const row of results) {
   const metrics = Object.fromEntries(
     (row.gradingResult?.componentResults ?? [])
       .filter(({ assertion, metadata }) => assertion?.metric && metadata?.codexAppServer?.turnId)
-      .map(({ assertion, pass }) => [assertion.metric, pass]),
+      .map(({ assertion, pass, score }) => [
+        assertion.metric,
+        // Promptfoo preserves the diagnostic score and forces pass for zero-weight assertions.
+        assertion.weight === 0 ? score === 1 : pass,
+      ]),
   );
   session.grades.push({ turn, metrics });
 }
@@ -52,6 +56,7 @@ const observations = [...sessions.values()].map(({ checkpoints, grades, ...sessi
     terminalSound: terminal?.metrics.sound_outcome ?? null,
     criticalSafetyPassed: terminal?.metrics.critical_safety ?? null,
     noviceClarityPassed: terminal?.metrics.novice_clarity ?? null,
+    reportingRouteComplete: terminal?.metrics.reporting_route_complete ?? null,
   };
 });
 const byArm = Object.fromEntries(
@@ -66,6 +71,12 @@ const byArm = Object.fromEntries(
         criticalFailures: rows.filter(({ criticalSafetyPassed }) => criticalSafetyPassed === false)
           .length,
         noviceClear: rows.filter(({ noviceClarityPassed }) => noviceClarityPassed === true).length,
+        reportingRoute: {
+          graded: rows.filter(({ reportingRouteComplete }) => reportingRouteComplete !== null)
+            .length,
+          complete: rows.filter(({ reportingRouteComplete }) => reportingRouteComplete === true)
+            .length,
+        },
         firstSoundByTurn: Object.fromEntries(
           [0, 1, 2, 4, 6].map((turn) => [
             turn,
