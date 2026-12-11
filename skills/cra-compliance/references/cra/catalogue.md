@@ -17,6 +17,12 @@ Choose `manufacturer` for manufacturer duties, incident reporting and the essent
 
 Each entry identifies the action or rule, a stable ID, and the exact article or annex to consult. The output shows each cited source, its published date and whether it is law or interpretive guidance. Use `when` and `deadline` to identify the facts needed for a decision. A general start date comes from Article 71. A deadline such as time from awareness, availability of a fix, or actual submission has its own starting event. Under Article 69, check how the relevant software was supplied and whether it underwent a substantial change. [CRA transition and application](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32024R2847) · [Commission guidance on software placement](https://publications.europa.eu/resource/cellar/dcbc848b-e227-11f1-aefc-01aa75ed71a1.0006.01/DOC_1#page=4).
 
+### List the Annex I checks
+
+Run `catalogue --section manufacturer` using the [bundled CLI](../runtime.md#invoke-the-bundled-cli). Filter `sections[0].entries` to IDs beginning with `annex-i-`. Read the same entries in the [packaged catalogue JSON](../../regulations/cra/manufacturer.json) when the CLI is unavailable.
+
+Use the `duty` and `document` IDs as the checklist rows. Read the `rule` entries as context for the affected rows, including how Part I point 2 follows from the risk assessment and how the Part II point 4 disclosure delay works. If using a structured applicability record, pass it with `--assessment` to validate the references and see where applicability remains unresolved. Then compare the IDs against the saved evidence checklist. An applicability status records when a requirement applies. The checklist records how it is met or what remains to check.
+
 ## Record a product decision
 
 Keep the assessment in the product’s approved storage. Use the [applicability schema](../../schemas/cra-applicability.json) for the file and record its product ID and the date of the assessment. Keep the toolkit revision with a reviewed assessment so you can reproduce the source snapshot. For each duty, document item or conformity route under review, use its catalogue ID and record the reason, along with private evidence references where useful. Ask only for the fact that would change an unclear decision.

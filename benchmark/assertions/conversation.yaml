@@ -1,0 +1,45 @@
+assert:
+  - type: is-json
+    metric: completed_pair
+    value:
+      type: object
+      required: [arms]
+      properties:
+        arms:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items:
+            type: object
+            required: [status]
+            properties:
+              status: { const: completed }
+  - type: is-json
+    metric: matched_fixture
+    value:
+      type: object
+      required: [fixtureMatched]
+      properties:
+        fixtureMatched: { const: true }
+  - type: is-json
+    metric: native_isolation
+    value:
+      type: object
+      required: [isolated]
+      properties:
+        isolated: { const: true }
+  - type: is-json
+    metric: conversation_delivery
+    value:
+      type: object
+      required: [arms]
+      properties:
+        arms:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items:
+            type: object
+            required: [deliveryChecked]
+            properties:
+              deliveryChecked: { const: true }

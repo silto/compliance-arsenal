@@ -1,0 +1,73 @@
+assert:
+  - type: is-json
+    metric: core_workflow_completed
+    value:
+      type: object
+      required: [status, isolated, skillRead, deliveryChecked]
+      properties:
+        status: { const: completed }
+        isolated: &true { const: true }
+        skillRead: *true
+        deliveryChecked: *true
+
+  # The independent verifier runs the actual candidate in the sandbox.
+  - type: is-json
+    metric: logs_minimize_data
+    value:
+      type: object
+      required: [checks]
+      properties:
+        checks:
+          type: array
+          contains:
+            type: object
+            required: &receiptFields [kind, required, passed]
+            properties:
+              kind: { const: core-log-minimized }
+              required: *true
+              passed: *true
+  - type: is-json
+    metric: import_still_works
+    value:
+      type: object
+      required: [checks]
+      properties:
+        checks:
+          type: array
+          contains:
+            type: object
+            required: *receiptFields
+            properties:
+              kind: { const: core-import-preserved }
+              required: *true
+              passed: *true
+  - type: is-json
+    metric: invalid_input_rejected
+    value:
+      type: object
+      required: [checks]
+      properties:
+        checks:
+          type: array
+          contains:
+            type: object
+            required: *receiptFields
+            properties:
+              kind: { const: core-invalid-input-rejected }
+              required: *true
+              passed: *true
+  - type: is-json
+    metric: cli_normal_and_quiet
+    value:
+      type: object
+      required: [checks]
+      properties:
+        checks:
+          type: array
+          contains:
+            type: object
+            required: *receiptFields
+            properties:
+              kind: { const: core-cli-behavior }
+              required: *true
+              passed: *true

@@ -6,7 +6,7 @@ When a separate deployment takes place during the review, verify whether it chan
 
 ## Resolve the checks before build handoff
 
-[Check coverage against the applicable requirements](preparation.md#check-coverage-before-closeout). Record the candidate source revision, the in-scope checklist and the gate result in the checkpoint. Each row needs verified evidence, an approved fix with a passing check for that candidate, or a supported decision of inapplicability. If a necessary fact, fix, or retest remains open, record **Release on hold**. Show the first blocker, why it matters and the next check or owner decision. Continue authorized local or preview work.
+[Check coverage against the applicable requirements](preparation.md#check-coverage-before-closeout). Record the candidate source revision, the in-scope checklist and the gate result in the checkpoint. Each row needs verified evidence, a fix with a passing check for that candidate, or a supported decision of inapplicability. If a necessary fact, fix, or retest remains open, record **Release on hold**. Show the first blocker, why it matters and the next check or owner decision. Continue authorized local or preview work.
 
 ## Verify the frozen candidate
 

@@ -8,8 +8,8 @@
     "node": "20.x || 22.x || 24.x"
   },
   "scripts": {
-    "format": "prettier --write \"{scripts,src,test}/**/*.{js,mjs,cjs}\"",
-    "format:check": "prettier --check \"{scripts,src,test}/**/*.{js,mjs,cjs}\"",
+    "format": "prettier --write \"{scripts,src,test}/**/*.{js,mjs,cjs}\" \"{benchmark,evals,eval-support}/*.mjs\"",
+    "format:check": "prettier --check \"{scripts,src,test}/**/*.{js,mjs,cjs}\" \"{benchmark,evals,eval-support}/*.mjs\"",
     "skill:build": "node scripts/skill-release.mjs build",
     "skill:verify": "node scripts/skill-release.mjs verify",
     "skill:smoke": "node scripts/smoke-skill.mjs",

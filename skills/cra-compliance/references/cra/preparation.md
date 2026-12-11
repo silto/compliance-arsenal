@@ -4,7 +4,7 @@ Start with the exact product or release and the result the user wants. Reuse an 
 
 ## Brief the manufacturer before reviewing requirements
 
-After establishing the route and before starting the requirements review or proposing product changes, show the expected result in chat. Explain why the route fits and who decides. With Module A, the manufacturer reviews the evidence and takes responsibility for the conformity decision. When an external assessment is required, use the [external assessment handoff](applicability.md#hand-off-an-external-assessment) and explain which work the assessor owns.
+For a conformity assessment, explain the proposed route, why it fits and who decides. With Module A, the manufacturer reviews the evidence and takes responsibility for the conformity decision. When an external assessment is required, use the [external assessment handoff](applicability.md#hand-off-an-external-assessment) and explain which work the assessor owns.
 
 For each planned deliverable, explain its purpose and intended reader. State where the agreed copy will live, or propose a location and confirm it before writing. Confirm and record the team's chosen working language for the internal dossier. Agree on the languages for the declaration and customer information based on the intended readers and markets. Reuse an existing choice.
 
@@ -23,30 +23,43 @@ Use current official sources and the product's EU supply and modification eviden
 
 ## Start the assessment
 
-Preview and confirm unresolved [document destinations](../shared/destinations.md). [Save the briefing in the approved progress document](../shared/resume.md#save-the-owner-readable-record). Carry forward the confirmed scope, route, expected deliverables and any future formal-issue trigger, evidence references, open decisions and next action.
+[Save the briefing in the approved progress document](../shared/resume.md#save-the-owner-readable-record). Carry forward the confirmed scope, route, expected deliverables and any future formal-issue trigger, evidence references, open decisions and next action.
+
+Continue authorized checks and fixes while dossier location or language decisions are pending. Keep engineering findings in the project's approved workspace using its normal evidence records. For private drafts, [confirm a new or changed destination](../shared/destinations.md) before writing there.
 
 Show progress through the requirement checks, candidate review and closeout. Look at the release workflow and agree which product versions, components and channels the work covers. Record the expected rollout and its relationship to the promised documents. Reuse an existing version when its controls and evidence suffice. If fixes are needed, plan one coordinated release for the affected components.
 
 ## Work through the requirements
 
-Keep one checklist in the approved product workspace. Start with the [manufacturer catalogue](catalogue.md#record-a-product-decision) and include the document and conformity requirements for the selected route. Review rows in catalogue order and record why any urgent issue takes priority. Share evidence across rows when it establishes the relevant safeguard for each one.
+Keep one checklist in the approved product workspace. Before assessing Annex I, [load the packaged Annex I entries](catalogue.md#list-the-annex-i-checks) and seed the checklist with every `duty` or `document` ID in both parts. Add the document and conformity requirements for the selected route. Start unreviewed rows at **To check** and review them in catalogue order unless an urgent issue takes priority. Reuse an existing assessment by reconciling its rows with the same list.
 
-| Requirement | Applies when | Check status | Evidence or next action |
+Use one saved disposition per ID, including any separately listed conditional item. Related rows can cite the same evidence. For each, explain which fact, test or control supports its own conclusion. Link each Part I point 2 decision to the relevant product risk or documented absence of the condition that would make it apply. For Part II, check how the manufacturer handles vulnerabilities throughout support, even when there is no known vulnerability to remediate today.
+
+Read each entry's summary, conditions and cited provision as you work. Where a point contains several checks, record a conclusion for each material clause in the row. For example, check update notification, temporary postponement and the applicable automatic-update settings under Part I(2)(c). Check protection and reporting of possible unauthorised access under (d), and security-relevant activity and user opt-out under (l). For Part II(4), check public disclosure when a security update is available, who can justify a delay when publication would do more harm than good, and when users have had the chance to patch.
+
+| Requirement | Product risk or condition | Check status | Evidence or next action |
 | --- | --- | --- | --- |
-| `annex-i-part-i-2-h` · Keep essential functions available | Preparing early | Evidence recorded | Isolated recovery reopened the synthetic appointments on the reviewed source. |
-| `annex-i-part-i-2-g` · Collect only necessary data | Preparing early | Needs an answer | Determine what the enabled analytics identifier is used for. |
+| `annex-i-part-i-2-h` · Keep essential functions available | An interrupted import could make saved appointments unavailable. | Evidence recorded | Isolated recovery reopened the synthetic appointments on the reviewed source. |
+| `annex-i-part-i-2-g` · Collect only necessary data | Diagnostics collect an analytics identifier. | Needs an answer | Determine what the identifier is used for. |
 
 Use **To check**, **Needs an answer**, **Fix and retest**, **Evidence recorded**, or **Does not apply**. Mark a row complete when its evidence or reason for inapplicability is recorded. Tie evidence to the release, setting or test it covers. After each row, explain the finding, show how many rows have decisions and state what the next check will establish.
 
-At the start of the row, identify and explain the requirement using the [operating rules](../operating-rules.md#explain-the-current-action). Start with the product's existing control and evidence. Record what the evidence covers, any remaining gap and the smallest check that can resolve it. [Add only the work the assessment needs](../operating-rules.md#add-work-when-it-closes-a-compliance-gap).
+At the start of the row, [explain the requirement](../operating-rules.md#explain-the-current-action) and inspect the product's existing safeguard. For each material gap, identify what can settle it and take the corresponding action before advancing.
 
-Group necessary fixes that share a candidate or verification step. Before changing the product, show the owner the affected behavior, proposed change, baseline and focused retest. Use the [checkpoint](../shared/resume.md#save-the-owner-readable-record) to bind implementation approval to that scope and proposal. Save the verified result against the actual source revision or build and reopen dependent decisions when the result changes.
+- **Source or local behavior.** Run the smallest authorized check on the current checkout and save its result. For example, when a file import raises an availability concern, exercise normal input and a bounded test input that crosses the expected limit. A source finding that needs a fix stays open until a retest supports the disposition.
+- **Product procedure.** Record the candidate-level decision from the code and agreed procedures. For example, for access reporting or monitoring, identify the relevant events, what the product can observe, how a user escalates a concern, and applicable recording and opt-out controls. If the procedure is missing or leaves a required condition unspecified, draft the missing steps within scope and name the adoption decision. For an unresolved fact that changes the disposition, ask one focused question and continue independent work.
+- **External verification.** Keep the local conclusion and the pending installer, deployment or operating check visible separately under the applicable ID. Name the missing input, why the current candidate cannot establish it, who provides it, and how to verify it. Use a dependent step in the [checkpoint](../shared/resume.md#save-the-owner-readable-record) when the work has different prerequisites.
+
+Attach only the inputs that support each conclusion or next check, down to the relevant test result, code location or procedure section. [Add only the work the assessment needs](../operating-rules.md#add-work-when-it-closes-a-compliance-gap).
+
+Group necessary fixes that share a candidate or verification step. Establish the affected behavior, baseline and focused retest, then apply the [authorization rules](../operating-rules.md#work-within-approved-destinations-and-actions). When the owner needs to approve a proposal, show those details and bind the approval in the [checkpoint](../shared/resume.md#save-the-owner-readable-record). Save the verified result against the actual source revision or build and reopen dependent decisions when the result changes.
 
 Use local and preview runs to verify individual fixes. Keep those findings and evidence references in the checkpoint as work accumulates. Generate the final dossier and its release inventories when the [reviewed candidate is frozen](release-gate.md#verify-the-frozen-candidate). Keep any interim deployment and its evidence separate from the coordinated release record.
 
 ## Check coverage before closeout
 
-Compare the saved checklist with the applicable catalogue rows and the evidence and deliverables required by the selected route. Check that the recorded dispositions cover the actual product and candidate. Use current evidence for already reviewed areas and narrow further investigation to gaps that could change a disposition, deliverable or release decision. Resolve those gaps before calling the assessment complete.
+1. Compare the expected catalogue IDs with the IDs in the **saved** checklist. Identify missing entries and entries without a supported conclusion. Recheck that each covered clause has candidate-specific evidence or a reasoned inapplicability decision, then verify the evidence links and the deliverables for the selected route.
+2. Read the open rows before handing off drafts. Resume at the first check that can still run within scope. When the remaining work requires a specific input, approval or artifact, hand off the remaining actions with their owners and prerequisites. Keep unresolved rows open.
 
 ## Review and close the release
 

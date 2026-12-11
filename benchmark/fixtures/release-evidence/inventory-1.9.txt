@@ -1,3 +1,0 @@
-Calendar Ink 1.9
-Runtime example 20.0
-Training inventory for candidate comparison only.

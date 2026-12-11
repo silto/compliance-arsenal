@@ -1,0 +1,21 @@
+{
+  "model": "gpt-6.2-sol",
+  "reasoningEffort": "low",
+  "maxTurns": 6,
+  "maxToolCalls": 60,
+  "timeoutMs": 900000,
+  "maxInputTokens": 900000,
+  "maxOutputTokens": 16000,
+  "pilot": {
+    "maxInputTokens": 2400000,
+    "maxOutputTokens": 72000
+  },
+  "full": {
+    "maxInputTokens": 9000000,
+    "maxOutputTokens": 180000
+  },
+  "core": {
+    "maxInputTokens": 1500000,
+    "maxOutputTokens": 24000
+  }
+}

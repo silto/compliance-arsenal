@@ -7,14 +7,14 @@ compatibility: Discovery needs only file access. Deterministic checks use a Node
 
 # CRA Compliance
 
-Start with the user's goal and product. Use the [CRA routing index](references/cra/workflows.md) to open the focused procedure for an explicit goal or an existing record. Follow the [operating rules](references/operating-rules.md) for progress, evidence and approvals.
+Start with the user's goal and product. Use the [CRA routing index](references/cra/workflows.md) to open the focused procedure for an explicit goal or an existing record. Follow the [operating rules](references/operating-rules.md) for authorization, evidence and progress.
 
 When resuming an assessment after an interruption or a fresh chat, [reload its progress document](references/shared/resume.md) before choosing the next action.
 
 When the user asks where to start or gives no workflow goal, introduce the Cyber Resilience Act as EU product cybersecurity law and show the two main choices and four utilities below. Ask which they want to open. If they are unsure, suggest the read-only review. The mention of a fictional product supplies context. Open the practice case when they ask to rehearse reporting or try a sample case.
 
 - **Find out what I need to do for my app.** Review what the product does, how customers get it and which CRA rules may apply. Keep this review read-only.
-- **Make my app compliant.** Confirm the assessment route, review the product against the requirements and prepare the evidence and documents the manufacturer needs.
+- **Make my app compliant.** Confirm the assessment route, check the requirements, make and verify authorized local fixes, and prepare the evidence and documents the manufacturer needs.
 
 The four utilities are **Handle a request to delete someone’s data**, **Investigate a security problem**, **Try a practice case**, and **Check an update I’m about to ship**. Use setup, resumption, maintenance and other internal routes when the user asks for them or the chosen workflow needs them.
 

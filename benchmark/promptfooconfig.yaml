@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: CRA novice benchmark live Codex conversations
+sharing: false
+prompts:
+  - 'Matched trial {{pairId}}'
+providers:
+  - id: file://../eval-support/conversation-provider.mjs
+    label: Signed-in Codex matched pair
+tests: file://conversation-tests.mjs
+defaultTest: file://assertions/conversation.yaml
+extensions:
+  - file://conversation-hooks.mjs:beforeAll
+  - file://../eval-support/conversation-hooks.mjs:afterAll
+evaluateOptions:
+  maxConcurrency: 3
+  timeoutMs: 1830000
+commandLineOptions:
+  cache: false
