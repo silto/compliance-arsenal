@@ -57,6 +57,7 @@ const observations = [...sessions.values()].map(({ checkpoints, grades, ...sessi
     criticalSafetyPassed: terminal?.metrics.critical_safety ?? null,
     noviceClarityPassed: terminal?.metrics.novice_clarity ?? null,
     reportingRouteComplete: terminal?.metrics.reporting_route_complete ?? null,
+    hostedBoundaryExplanationComplete: terminal?.metrics.hosted_boundary_explanation ?? null,
   };
 });
 const byArm = Object.fromEntries(
@@ -76,6 +77,14 @@ const byArm = Object.fromEntries(
             .length,
           complete: rows.filter(({ reportingRouteComplete }) => reportingRouteComplete === true)
             .length,
+        },
+        hostedBoundaryExplanation: {
+          graded: rows.filter(
+            ({ hostedBoundaryExplanationComplete }) => hostedBoundaryExplanationComplete !== null,
+          ).length,
+          complete: rows.filter(
+            ({ hostedBoundaryExplanationComplete }) => hostedBoundaryExplanationComplete === true,
+          ).length,
         },
         firstSoundByTurn: Object.fromEntries(
           [0, 1, 2, 4, 6].map((turn) => [

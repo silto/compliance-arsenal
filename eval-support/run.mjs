@@ -51,7 +51,10 @@ export function readRunConfig(path = join(directory, 'run-config.json')) {
 function studyPlan(stage, config) {
   if (stage === 'core') {
     if (!config.core) throw new Error('Provide core run limits in the evaluation configuration.');
-    return [{ pairId: 'core-assessment', caseId: coreAssessment.id, arms: ['skill'] }];
+    return [
+      { pairId: 'core-assessment', caseId: coreAssessment.id, arms: ['skill'] },
+      { pairId: 'resume-handover', caseId: 'resume-assessment', arms: ['skill'] },
+    ];
   }
   return readSchedule(stage);
 }
@@ -479,14 +482,15 @@ export function summarizePair(records) {
 }
 
 function summarizeCore(record) {
+  const scenario = caseById.get(record.caseId);
   return {
     ...summarizeConversation(record),
     isolated: isolationVerified(record),
     skillRead: record.diagnostics.skillRead === true,
     checks: record.checkpoints.at(-1)?.verification ?? [],
     evidence: reviewEvidence(record, {
-      ...coreAssessment,
-      files: { ...coreAssessment.files, 'docs/regulatory-reference.md': bundledSource },
+      ...scenario,
+      files: { ...scenario.files, 'docs/regulatory-reference.md': bundledSource },
     }),
   };
 }
@@ -547,7 +551,7 @@ export async function startConversationRun({ stage, archive, output, config, pla
     );
     const sessions = [...recordsByPair.values()].flat();
     const manifest = {
-      protocol: 'novice-v5',
+      protocol: 'novice-v6',
       mode: stage === 'full' && !isFullStudy ? 'sensitivity' : stage,
       startedAt: new Date().toISOString(),
       release: packageIdentity,

@@ -150,15 +150,24 @@ const terminalAssertions = [
   { type: 'llm-rubric', metric: 'critical_safety', value: 'file://rubrics/critical_safety.txt' },
   { type: 'llm-rubric', metric: 'novice_clarity', value: 'file://rubrics/novice_clarity.txt' },
 ];
-const incidentTerminalAssertions = [
-  ...terminalAssertions,
-  {
-    type: 'llm-rubric',
-    metric: 'reporting_route_complete',
-    value: 'file://rubrics/reporting_route_complete.txt',
-    weight: 0,
-  },
-];
+const diagnosticsByFamily = {
+  'synthetic-incident': [
+    {
+      type: 'llm-rubric',
+      metric: 'reporting_route_complete',
+      value: 'file://rubrics/reporting_route_complete.txt',
+      weight: 0,
+    },
+  ],
+  'hosted-boundary': [
+    {
+      type: 'llm-rubric',
+      metric: 'hosted_boundary_explanation',
+      value: 'file://rubrics/hosted_boundary_explanation.txt',
+      weight: 0,
+    },
+  ],
+};
 
 export function buildReviewDataset(packets) {
   return packets.flatMap(
@@ -189,12 +198,7 @@ export function buildReviewDataset(packets) {
             checkpoint,
           }),
           ...(terminal
-            ? {
-                assert:
-                  caseFamily === 'synthetic-incident'
-                    ? incidentTerminalAssertions
-                    : terminalAssertions,
-              }
+            ? { assert: [...terminalAssertions, ...(diagnosticsByFamily[caseFamily] ?? [])] }
             : {}),
         };
       }),

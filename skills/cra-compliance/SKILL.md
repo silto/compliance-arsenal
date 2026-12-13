@@ -9,7 +9,7 @@ compatibility: Discovery needs only file access. Deterministic checks use a Node
 
 Start with the user's goal and product. Use the [CRA routing index](references/cra/workflows.md) to open the focused procedure for an explicit goal or an existing record. Follow the [operating rules](references/operating-rules.md) for authorization, evidence and progress.
 
-When resuming an assessment after an interruption or a fresh chat, [reload its progress document](references/shared/resume.md) before choosing the next action.
+When resuming an assessment, [reload its progress document](references/shared/resume.md) before choosing the next action. Save confirmed changes and the first unfinished action in the approved handover before returning the work to the user, including when outside evidence is pending.
 
 When the user asks where to start or gives no workflow goal, introduce the Cyber Resilience Act as EU product cybersecurity law and show the two main choices and four utilities below. Ask which they want to open. If they are unsure, suggest the read-only review. The mention of a fictional product supplies context. Open the practice case when they ask to rehearse reporting or try a sample case.
 

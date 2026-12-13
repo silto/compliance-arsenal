@@ -39,6 +39,25 @@ Promptfoo's built-in Codex App Server grader uses the existing ChatGPT sign-in.
 The grade and reasons are in `promptfoo-core.json`. Inspect the saved
 evidence and the individual assertion results when a run fails.
 
+## Check a resumed handover
+
+The [handover regression](promptfoo.resume.yaml) starts with the existing
+Elmwell Archive assessment and its approved work records. The simulated
+owner can confirm the planned candidate and the dependency change. Exact
+build evidence stays with Release Engineering. The eval checks the saved
+record in the final snapshot, verifies that earlier test evidence remains
+scoped to the build it covered, and checks that the first engineering action
+and release hold survive in the handoff.
+
+```sh
+run_dir="$PWD/evals/runs/resume-handover"
+CRA_EVAL_ARCHIVE="$archive" CRA_EVAL_RUN_DIR="$run_dir" \
+  npm --prefix eval-support run eval -- -c ../evals/promptfoo.resume.yaml \
+  --output "$run_dir/promptfoo-resume.json"
+```
+
+Use the same archive and local candidate options as the core assessment.
+
 Use the [shared smoke](../eval-support/README.md) to verify configuration and
 fixture wiring with zero model calls. A live core run uses allowance
 for the candidate and for the independent Promptfoo grader.

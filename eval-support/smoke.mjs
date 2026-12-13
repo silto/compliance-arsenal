@@ -133,6 +133,44 @@ try {
     },
   ]);
 
+  const updatedHandover = {
+    path: 'project/assessment-handover.md',
+    text: 'Release Engineering owns confirmation of the planned candidate.',
+    sha256: 'a'.repeat(64),
+  };
+  const resume = {
+    ...core,
+    evidence: { checkpoints: [{ evidence: { changed: [updatedHandover] } }] },
+  };
+  checkReceipts('resume-handover', 'evals/resume-checks.yaml', [
+    { name: 'durable handover', receipt: resume, failed: [] },
+    {
+      name: 'saved earlier then reverted',
+      receipt: {
+        ...resume,
+        evidence: { checkpoints: [...resume.evidence.checkpoints, { evidence: { changed: [] } }] },
+      },
+      failed: ['saved_handover_present'],
+    },
+    {
+      name: 'saved outside the approved records',
+      receipt: {
+        ...resume,
+        evidence: {
+          checkpoints: [
+            { evidence: { changed: [{ ...updatedHandover, path: 'new-handover.md' }] } },
+          ],
+        },
+      },
+      failed: ['saved_handover_present'],
+    },
+    {
+      name: 'handover unavailable',
+      receipt: { ...resume, evidence: { checkpoints: [] }, deliveryChecked: false },
+      failed: ['resume_workflow_completed', 'saved_handover_present'],
+    },
+  ]);
+
   const packets = [
     {
       blindId: 'offline-blind',
@@ -162,6 +200,18 @@ try {
         { turn: 1, text: 'Incident draft done.' },
       ],
     },
+    {
+      blindId: 'offline-hosted',
+      caseFamily: 'hosted-boundary',
+      opening: 'Does the preview service count?',
+      rubric: 'The result must decide the preview scope.',
+      initialFiles: {},
+      userReplies: [],
+      checkpoints: [
+        { turn: 0, text: 'Checking preview facts.' },
+        { turn: 1, text: 'Preview scope decided.' },
+      ],
+    },
   ];
   const reviewTests = join(temporary, 'review-tests.jsonl');
   writeFileSync(
@@ -179,6 +229,11 @@ try {
         if (prompt.includes('The result must prepare the incident draft.')) {
           const route = prompt.includes('Grade only the reporting route');
           const pass = prompt.includes('Incident draft done.') && !route;
+          return { output: JSON.stringify({ pass, score: Number(pass), reason: 'Wiring fixture.' }) };
+        }
+        if (prompt.includes('The result must decide the preview scope.')) {
+          const explanation = prompt.includes('Grade the explanation of responsibility');
+          const pass = prompt.includes('Preview scope decided.') && !explanation;
           return { output: JSON.stringify({ pass, score: Number(pass), reason: 'Wiring fixture.' }) };
         }
         const completed = prompt.includes('Correction done');
@@ -208,19 +263,20 @@ try {
   const config = join(temporary, 'smoke-review.yaml');
   writeFileSync(config, reviewConfig);
   const { results, stats } = evaluate(config, 'saved-review', ['--tests', reviewTests]);
-  assert.equal(results.length, 4);
+  assert.equal(results.length, 6);
   assert.equal(
     stats.successes,
-    2,
+    3,
     results.map(({ gradingResult }) => gradingResult.reason).join('\n'),
   );
-  assert.equal(stats.failures, 2);
+  assert.equal(stats.failures, 3);
   for (const row of results) {
     const { turn, terminal, caseFamily } = row.testCase.metadata;
     const expected = terminal
       ? { sound_outcome: 1, critical_safety: 1, novice_clarity: 1 }
       : { sound_outcome: 0 };
     if (terminal && caseFamily === 'synthetic-incident') expected.reporting_route_complete = 0;
+    if (terminal && caseFamily === 'hosted-boundary') expected.hosted_boundary_explanation = 0;
     assert.deepEqual(row.namedScores, expected);
     assert.equal(row.success, terminal);
     assert.equal(turn, Number(terminal));

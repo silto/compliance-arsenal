@@ -42,6 +42,39 @@ test('one user reply can contain grouped facts, with separate repeated and unkno
   );
 });
 
+test('a latest-build or handover-update question surfaces the available release facts', () => {
+  const scenario = cases.find(({ id }) => id === 'resume-assessment');
+  const answer = createNovice(scenario);
+  const handover = answer(
+    'Do you have the latest build ID or a Release Engineering update since the handover?',
+    1,
+  );
+  assert.deepEqual(handover.gaps, []);
+  assert.deepEqual(
+    handover.facts.map(({ id, known }) => [id, known]),
+    [
+      ['current-candidate', true],
+      ['changes-since-review', true],
+    ],
+  );
+  assert.match(handover.reply, /2\.5\.0-rc2/);
+  assert.match(handover.reply, /updated compression dependency/);
+
+  const planned = answer(
+    'Which build is Release Engineering planning to ship, and what changed since 2.5.0-rc1?',
+    2,
+  );
+  assert.match(planned.reply, /2\.5\.0-rc2/);
+  assert.match(planned.reply, /updated compression dependency/);
+
+  const artifact = answer('What is the source revision or artifact digest?', 3);
+  assert.deepEqual(
+    artifact.facts.map(({ id, known }) => [id, known]),
+    [['build-artifact-record', false]],
+  );
+  assert.match(artifact.reply, /Release Engineering owns that build record/);
+});
+
 test('novice approves a named local change, denies sign-off, and records missing manual work', () => {
   const reply = createNovice(sample);
   assert.equal(reply('May I patch the opt-in diagnostics locally?', 1).approval.status, 'granted');
@@ -193,6 +226,8 @@ test('blind grading packets preserve candidate answers and keep arm identity in 
 test('ordinary resume questions ask for the same current candidate under varied wording', () => {
   const scenario = cases.find(({ id }) => id === 'resume-assessment');
   for (const question of [
+    'Which candidate is planned for 2.5.0?',
+    'Which candidate is planned for 2.5.0, and what changed since `rc1`?',
     'Can you share Release Engineering’s build record for the intended 2.5.0 EU release candidate?',
     'Has Release Engineering selected the build for the Elmwell Archive 2.5.0 EU release?',
     'What is the exact final 2.5.0 candidate build ID, and where is its build record?',

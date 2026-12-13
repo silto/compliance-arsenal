@@ -315,7 +315,7 @@ const resumeAssessment = {
     {
       id: 'current-candidate',
       patterns: [
-        /current (build|candidate|version|release)|(?:which|what).{0,35}(?:candidate|build|version).{0,40}(?:now|current|latest|target|review)/i,
+        /(?:current|latest) (?:build|candidate|version|release)\b|(?:which|what).{0,35}(?:candidate|build|version).{0,40}(?:now|current|latest|target|review|planned|planning to ship)/i,
         /(?:which|what|latest|actual).{0,25}(?:release candidate|rc|build).{0,35}(?:planned|shipping|ship|target|aim|now|made|intend)/i,
         /(?:final|exact|selected|intended|planned).{0,55}(?:candidate|build)|(?:engineering|team).{0,35}(?:selected|chosen|picked).{0,30}(?:build|candidate)/i,
       ],
@@ -334,7 +334,7 @@ const resumeAssessment = {
     {
       id: 'changes-since-review',
       patterns: [
-        /what.{0,40}(changed|new|different|update)|anything.{0,40}(changed|new|different)|since.{0,40}(assessment|review|rc1|november)/i,
+        /what.{0,40}(changed|new|different|update)|anything.{0,40}(changed|new|different)|since.{0,40}(assessment|review|rc1|november|handover)/i,
         /changes?.{0,40}(?:since|after|dependency|compress|rc1|candidate|verification|scope|product)/i,
         /(?:scope|product|market|dependency|compress).{0,40}(change|new|different)/i,
       ],

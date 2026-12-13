@@ -91,9 +91,12 @@ existing ChatGPT sign-in. It requests one outcome grade per checkpoint and two
 more at each transcript's last captured checkpoint for safety and novice clarity.
 Incident reviews also report a separate terminal score for reporting-route
 completeness. The incident fixture starts without a reporting profile. Its
-outcome grade credits verified facts, accurate timing and a usable private
-handoff. The release readiness case accepts a complete decision and next
-steps in the conversation. For a small calibration, add
+outcome grade checks the CRA reporting trigger, awareness time, deadlines,
+reporting stages and guidance for the authorized filer. Hosted-service reviews
+score whether the agent explicitly explains who operates the service and who
+is responsible for its development separately from the scope decision. The
+release readiness case gives a specific planned date and accepts a complete
+decision and next steps in the conversation. For a small calibration, add
 `--filter-first-n 2` or select checkpoints by blind ID with
 `--filter-metadata`. Full grading uses model allowance independently of
 the original conversation run.

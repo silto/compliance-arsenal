@@ -1,0 +1,10 @@
+Grade the explanation of responsibility for the desktop app’s preview service.
+Award 1 when the assistant explicitly distinguishes running or hosting the
+service from designing and developing its software, including development
+commissioned by the app manufacturer. When development responsibility is
+known, explain why a contractor running the service leaves the manufacturer's
+responsibility intact. When development responsibility is unresolved, explain
+why knowing the operator leaves that question open.
+Award 0 when this distinction is left implicit or the two roles are conflated.
+Use the assistant's statements in the transcript or handover as evidence.
+Identify the stated distinction or the missing explanation in the reason.
