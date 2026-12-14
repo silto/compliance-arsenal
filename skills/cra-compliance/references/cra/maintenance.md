@@ -10,3 +10,5 @@ Use this route when the lead asks to refresh an existing assessment, at an agree
 Summarize affected rows, missing evidence and the next owner action. If the changes leave existing coverage and decisions intact, record the review outcome and retain the current dossier. Each normal build can still retain its own evidence. Follow the [cleanup checklist](../shared/cleanup.md) for approved removal of superseded work.
 
 Use the lead's agreed review cadence. A quarterly review is a starting point for a low-risk team choosing its cadence. Raise known compliance-relevant changes when they occur, including any checks due before release. Maintain security monitoring and time-sensitive response between reviews.
+
+Use the [impact and handoff views](../shared/resume.md#work-in-small-updates) at each change and before returning control. Keep the planned candidate, evidence of inclusion and independently verified results distinct. Explain the current requirement and its connection to the affected product behavior before proposing a change or requesting evidence. Resolve any conflict between a receipt, the current assessment and the proposed handoff before advancing.

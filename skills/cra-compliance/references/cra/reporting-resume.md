@@ -14,3 +14,7 @@ At incident time, read the project's selected storage mode and local destination
 If the destination or approved access is unavailable, state what is missing and offer a manual handoff of the reviewed draft through a channel the authorized person approves. Keep the external system as the intended home for the incident. Real case records stay out of the product repository when external storage is selected.
 
 The CLI can check an approved temporary JSON snapshot in an access-controlled location outside the repository. Include only the facts needed for reporting and opaque private IDs in `sourceReference`. Keep raw evidence in the approved system. Review the rendered draft before handing it to the authorized person, and clean up temporary files created for the check after the handoff. The local CLI reads the snapshot and leaves remote records untouched.
+
+## Return to an interrupted assessment
+
+Privately recover any [partial intake](reporting-records.md#before-a-profile-exists) first. Recheck actual submissions, confirmations, separate user communications and due actions against the current time. Identify the next human and deadline. Resume independent assessment work from the [saved handoff](../shared/resume.md#verify-the-handoff) as soon as the urgent action is covered. Match the exact build, recheck affected release evidence and keep any unresolved hold. Preserve unrelated work. Only record a permitted neutral hold or return step in shared project notes. Keep case details, identifiers, private paths and links out of that record.

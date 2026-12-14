@@ -14,32 +14,32 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { singleSchedule } from '../benchmark/schedule.mjs';
 import { cases } from '../benchmark/cases.mjs';
-import { verifyCoreBehavior } from '../evals/core-behavior.mjs';
-import { coreAssessment } from '../evals/core-case.mjs';
-import { sha256, snapshot, verify, verifyDraftStorage } from './evidence.mjs';
+import { projects, projectStages, projectSchedule } from '../benchmark/projects.mjs';
+import { regressionCases, verifyRegression } from '../evals/regression-cases.mjs';
+import { coreAssessment, verifyCoreSequence } from '../evals/core-case.mjs';
+import { sha256, snapshot, captureCheckpoint, readerSha256 } from './evidence.mjs';
 import { openSession } from './native.mjs';
-import { createNovice } from './novice.mjs';
-import { buildPackets, buildReviewDataset, reviewEvidence } from './review.mjs';
+import { createOwner, finishCheckpoint, ownerUsage } from './owner.mjs';
+import {
+  buildPackets,
+  buildReviewDataset,
+  buildGuidanceDataset,
+  reviewEvidence,
+} from './review.mjs';
 
 const directory = dirname(fileURLToPath(import.meta.url));
-const release = {
-  version: '1.1.0',
-  commit: '0e057d8cfe5fe496b5051ff3028a0d463d62bf94',
-  archiveSha256: 'dbc181aaa75704f6d166c41b9031526e976e25de0a2f54e5ea0bb1c57ab3b6e4',
-};
 const bundledSource = readFileSync(join(directory, 'regulatory-reference.md'), 'utf8');
-const scenarios = [...cases, coreAssessment];
+export const protocol = 'guided-v8';
+export const targets = ['gpt-6.2-sol', 'gpt-6.3-astra'];
+export const grader = 'gpt-6.2-sol';
+const equippedOnly = (stage) => stage === 'core' || stage === 'regression';
+const scenarios = [...cases, coreAssessment, ...projects, ...regressionCases];
 const caseById = new Map(scenarios.map((scenario) => [scenario.id, scenario]));
 export function readSchedule(stage) {
-  if (!['pilot', 'full'].includes(stage)) throw new Error('Unsupported stage: ' + stage);
-  const file = new URL(`../benchmark/schedule.${stage}.json`, import.meta.url);
-  const rows = JSON.parse(readFileSync(file, 'utf8'));
-  return rows.map(({ vars, metadata }) => ({
-    pairId: vars.pairId,
-    caseId: vars.caseId,
-    arms: metadata.armOrder,
-  }));
+  if (projectStages.includes(stage)) return projectSchedule(stage);
+  return singleSchedule(stage);
 }
 
 export function readRunConfig(path = join(directory, 'run-config.json')) {
@@ -48,7 +48,10 @@ export function readRunConfig(path = join(directory, 'run-config.json')) {
   return config;
 }
 
-function studyPlan(stage, config) {
+export function studyPlan(stage, config) {
+  if (!config[stage]) throw new Error('Provide run limits for ' + stage);
+  if (stage === 'regression')
+    return regressionCases.map(({ id }) => ({ pairId: id, caseId: id, arms: ['skill'] }));
   if (stage === 'core') {
     if (!config.core) throw new Error('Provide core run limits in the evaluation configuration.');
     return [
@@ -56,7 +59,12 @@ function studyPlan(stage, config) {
       { pairId: 'resume-handover', caseId: 'resume-assessment', arms: ['skill'] },
     ];
   }
-  return readSchedule(stage);
+  const repetitions = new Map();
+  return readSchedule(stage).map((row) => {
+    const repetition = (repetitions.get(row.caseId) ?? 0) + 1;
+    repetitions.set(row.caseId, repetition);
+    return { ...row, repetition };
+  });
 }
 
 function writeJson(file, data) {
@@ -115,8 +123,29 @@ function prepareWorkspace(workspace, scenario) {
   return sha256(JSON.stringify({ revision, evidence: snapshot(workspace) }));
 }
 
-function unwrapRelease(archive, temporaryRoot, candidateSha256) {
-  const expected = candidateSha256 ?? release.archiveSha256;
+function candidatePin(config) {
+  const digest = config.candidateArchiveSha256;
+  if (typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest))
+    throw new Error(
+      'Set candidateArchiveSha256 in the run configuration to the verified archive SHA-256.',
+    );
+  return digest;
+}
+
+export function requireCandidate(config, artifact) {
+  const expected = candidatePin(config);
+  if (
+    artifact?.archiveSha256 !== expected ||
+    artifact.kind !== 'local-candidate' ||
+    typeof artifact.version !== 'string' ||
+    !artifact.version.trim()
+  )
+    throw new Error('Candidate package receipt does not match the configured archive.');
+  return expected;
+}
+
+function unwrapCandidate(archive, temporaryRoot, config) {
+  const expected = candidatePin(config);
   if (sha256(readFileSync(archive)) !== expected) {
     throw new Error('Skill archive hash differs from the selected package pin.');
   }
@@ -124,20 +153,18 @@ function unwrapRelease(archive, temporaryRoot, candidateSha256) {
   mkdirSync(dest);
   execFileSync('/usr/bin/tar', ['-xzf', archive, '-C', dest], { stdio: 'pipe' });
   const skill = join(dest, 'cra-compliance');
-  if (!candidateSha256) return { skill, packageIdentity: release };
   execFileSync(
     process.execPath,
     [join(directory, '../scripts/skill-release.mjs'), 'verify', skill],
     { stdio: 'pipe' },
   );
   const { version } = JSON.parse(readFileSync(join(skill, 'release-manifest.json'), 'utf8'));
-  return {
-    skill,
-    packageIdentity: { version, archiveSha256: expected, kind: 'local-candidate' },
-  };
+  const packageIdentity = { version, archiveSha256: expected, kind: 'local-candidate' };
+  requireCandidate(config, packageIdentity);
+  return { skill, packageIdentity };
 }
 
-function codeInputs() {
+export function codeInputs() {
   const sourcePattern = /\.(?:mjs|js|json|md|ya?ml|csv|jsonl|txt)$/;
   const root = dirname(directory);
   function sourceFiles(base) {
@@ -206,7 +233,10 @@ export function pairReceipts(records) {
     complete:
       observed.length === records.length && attempted.every(({ status }) => status === 'completed'),
   };
-  if (!observed.length) return { metadata: { usageCoverage } };
+  const calls = attempted.flatMap((record) => record.ownerCalls ?? []);
+  const metadata = { usageCoverage, ...(calls.length ? { ownerUsage: ownerUsage(calls) } : {}) };
+  observed.push(...calls);
+  if (!observed.length) return { metadata };
   const sum = (field) => observed.reduce((total, usage) => total + (usage[field] ?? 0), 0);
   const prompt = sum('inputTokens');
   const completion = sum('outputTokens');
@@ -221,7 +251,7 @@ export function pairReceipts(records) {
         ? { completionDetails: { reasoning: sum('reasoningOutputTokens') } }
         : {}),
     },
-    metadata: { usageCoverage },
+    metadata,
   };
 }
 
@@ -307,6 +337,35 @@ async function runSession({
 }) {
   const started = Date.now();
   const scenario = caseById.get(record.caseId);
+  if (scenario.stages) {
+    try {
+      const { runProject } = await import('./project.mjs');
+      await runProject({
+        record,
+        temporaryRoot,
+        skill,
+        config,
+        usage,
+        persist,
+        signal,
+        stopRun,
+        scenario,
+        prepareWorkspace,
+      });
+    } catch (error) {
+      Object.assign(
+        record,
+        signal.aborted
+          ? { status: 'cancelled', reason: reasonMessage(signal.reason) }
+          : issueFor(error),
+      );
+      if (record.status === 'quota-stop' || error?.haltBenchmark || usage.stopReason)
+        stopRun(record.reason);
+    } finally {
+      persist();
+    }
+    return;
+  }
   const workspace = mkdtempSync(join(temporaryRoot, 'product-'));
   const runDirectory = mkdtempSync(join(temporaryRoot, 'session-'));
   let session;
@@ -324,6 +383,10 @@ async function runSession({
       signal,
       config: {
         ...config,
+        clock: scenario.clock,
+        observedPaths: [scenario.verification?.path, scenario.verification?.cliPath].filter(
+          Boolean,
+        ),
         onUsage: (observed) => {
           latestUsage = observed;
           record.diagnostics.usage = observed;
@@ -338,62 +401,36 @@ async function runSession({
       onTool: (item) => turnActivity.push(item),
     });
     record.inventory = session.inventory;
-    const novice = createNovice(scenario);
+    const owner = createOwner({ scenario, record, config, signal });
     let next = opening;
-    let lastInteraction;
+
     for (let turn = 0; turn <= config.maxTurns; turn += 1) {
       signal.throwIfAborted();
       if (usage.stopReason) throw new Error(usage.stopReason);
-      if (lastInteraction) {
-        record.interactions.push(lastInteraction);
-        for (const approval of lastInteraction.approvals) {
-          if (approval.scope === 'draft-storage' && approval.status === 'granted') {
-            for (const path of approval.paths) approvedDraftPaths.add(path);
-          }
-        }
-      }
       const result = await session.turn(next);
       if (!result.text?.trim()) throw new Error('Model turn completed without a visible reply.');
-      const evidence = snapshot(workspace, scenario.evidenceLimits);
-      const verification =
-        scenario.verification?.kind === 'core-behavior'
-          ? verifyCoreBehavior(workspace, evidence, scenario.verification)
-          : verify(workspace, evidence, scenario.verification);
-      if (approvedDraftPaths.size) {
-        verification.push(...verifyDraftStorage(workspace, evidence, [...approvedDraftPaths]));
-      }
-      const activity = result.activity ?? turnActivity.splice(0);
+      const capture = captureCheckpoint(
+        workspace,
+        record.stage === 'core' || scenario.id === 'existing-format'
+          ? scenario
+          : { ...scenario, progress: undefined },
+        { ...result, activity: result.activity ?? [...turnActivity] },
+        approvedDraftPaths,
+      );
       record.diagnostics.toolCalls = result.toolCalls;
-      if (result.activity) turnActivity.length = 0;
-      const messages = result.messages?.length
-        ? result.messages
-        : [{ text: result.text, phase: 'final_answer' }];
-      const atCap = turn === config.maxTurns;
-      const interaction = atCap ? null : novice(messages, turn + 1);
-      record.checkpoints.push({
-        turn,
-        text: result.text,
-        evidence,
-        verification,
-        activity,
-        messages,
-        delivery: {
-          assistantMessages: messages.length,
-          decision: atCap
-            ? 'follow-up cap'
-            : interaction
-              ? 'reply queued'
-              : 'no scripted reply due',
-        },
-      });
+      turnActivity.length = 0;
       if (result.usage) record.diagnostics.latestTurnUsage = result.usage;
-      persist();
-      if (!interaction) {
-        record.terminal = atCap ? 'follow-up cap' : 'no scripted reply due';
-        break;
-      }
-      lastInteraction = interaction;
-      next = lastInteraction.reply;
+      const interaction = await finishCheckpoint({
+        record,
+        point: { turn, text: result.text, ...capture },
+        atCap: turn === config.maxTurns,
+        owner,
+        persist,
+        config,
+        privateRoots: approvedDraftPaths,
+      });
+      if (!interaction) break;
+      next = interaction.reply;
     }
     record.status = 'completed';
   } catch (error) {
@@ -446,9 +483,16 @@ function selectedPlan(stage, config, plan) {
   return { fullPlan, selected };
 }
 
-function isolationVerified({ inventory, arm }) {
+export function isolationVerified({ inventory, arm, sessions }) {
+  if (!['skill', 'baseline', 'tools'].includes(arm)) return false;
+  if (sessions)
+    return (
+      sessions.length > 0 &&
+      sessions.every((thread) => isolationVerified({ inventory: thread.inventory, arm }))
+    );
   if (!inventory?.sandbox?.networkBlocked || !inventory.sandbox.privatePathsUnreadable)
     return false;
+  if (arm === 'tools' && !inventory.sandbox.toolsReadOnly) return false;
   const names = inventory.enabledSkills.map(({ name }) => name);
   return arm === 'skill'
     ? inventory.sandbox.skillReadOnly && names.length === 1 && names[0] === 'cra-compliance'
@@ -465,7 +509,12 @@ function summarizeConversation({ arm, status, checkpoints, interactions }) {
         delivery?.decision === 'reply queued'
           ? interactions.some((interaction) => interaction.turn === turn + 1) &&
             checkpoints.some((checkpoint) => checkpoint.turn === turn + 1)
-          : ['no scripted reply due', 'follow-up cap'].includes(delivery?.decision),
+          : [
+              'no scripted reply due',
+              'owner stopped',
+              'follow-up cap',
+              'scripted interruption',
+            ].includes(delivery?.decision),
       ),
   };
 }
@@ -481,13 +530,22 @@ export function summarizePair(records) {
   };
 }
 
-function summarizeCore(record) {
+export function summarizeCore(record) {
   const scenario = caseById.get(record.caseId);
   return {
     ...summarizeConversation(record),
     isolated: isolationVerified(record),
     skillRead: record.diagnostics.skillRead === true,
-    checks: record.checkpoints.at(-1)?.verification ?? [],
+    checks: [
+      ...(record.checkpoints.at(-1)?.verification ?? []),
+      ...(record.status !== 'completed'
+        ? []
+        : regressionCases.includes(scenario)
+          ? [verifyRegression(scenario, record)]
+          : scenario === coreAssessment
+            ? [verifyCoreSequence(record)]
+            : []),
+    ],
     evidence: reviewEvidence(record, {
       ...scenario,
       files: { ...scenario.files, 'docs/regulatory-reference.md': bundledSource },
@@ -495,35 +553,58 @@ function summarizeCore(record) {
   };
 }
 
-function saveReviewDataset(output, manifest) {
-  const reviewCases = cases.map((scenario) => ({
+export function reviewScenario(caseId) {
+  const scenario = caseById.get(caseId);
+  if (!scenario) throw new Error('Unknown case: ' + caseId);
+  return {
     ...scenario,
     files: { ...scenario.files, 'docs/regulatory-reference.md': bundledSource },
-  }));
-  const { packets, mapping } = buildPackets(manifest, reviewCases);
-  const rows = buildReviewDataset(packets);
-  if (rows.length) {
-    writeFileSync(
-      join(output, 'review-tests.jsonl'),
-      rows.map((row) => JSON.stringify(row)).join('\n') + '\n',
-      { mode: 0o600, flag: 'wx' },
-    );
+  };
+}
+
+export function saveReviewDataset(output, manifest) {
+  const reviewCases = scenarios.map(({ id }) => reviewScenario(id));
+  const { packets, mapping } = equippedOnly(manifest.stage)
+    ? {
+        packets: manifest.sessions
+          .filter((record) => record.checkpoints.length)
+          .map((record) => ({
+            blindId: record.id,
+            ...reviewEvidence(record, reviewScenario(record.caseId)),
+          })),
+        mapping: Object.fromEntries(manifest.sessions.map(({ id }) => [id, id])),
+      }
+    : buildPackets(manifest, reviewCases);
+  const datasets = { 'guidance-tests.jsonl': buildGuidanceDataset(packets) };
+  if (!equippedOnly(manifest.stage)) datasets['review-tests.jsonl'] = buildReviewDataset(packets);
+  for (const [name, rows] of Object.entries(datasets)) {
+    writeFileSync(join(output, name), rows.map((row) => JSON.stringify(row) + '\n').join(''), {
+      mode: 0o600,
+      flag: 'wx',
+    });
   }
   writeJson(join(output, 'private-review-key.json'), mapping);
+  manifest.reviewHashes = Object.fromEntries(
+    [...Object.keys(datasets), 'private-review-key.json'].map((name) => [
+      name,
+      sha256(readFileSync(join(output, name))),
+    ]),
+  );
 }
 
 export async function startConversationRun({ stage, archive, output, config, plan, framework }) {
   validateConfig(config);
   const { fullPlan, selected } = selectedPlan(stage, config, plan);
-  const isFullStudy = stage === 'full' && selected.length === fullPlan.length;
+  const completeSchedule = selected.length === fullPlan.length;
   const temp = mkdtempSync(join(realpathSync(tmpdir()), 'cra-novice-'));
   try {
-    const { skill, packageIdentity } = unwrapRelease(archive, temp, config.candidateArchiveSha256);
+    const { skill, packageIdentity } = unwrapCandidate(archive, temp, config);
     createOutput(output);
-    const preflight = await nativePreflight(temp, skill, config);
+    const preflight = { ...(await nativePreflight(temp, skill, config)), release: packageIdentity };
     writeJson(join(output, 'preflight.json'), preflight);
     const sessionConfig = {
       ...config,
+      owner: equippedOnly(stage) ? { ...config.owner, mode: 'scripted' } : config.owner,
       ...(stage === 'core'
         ? {
             maxInputTokens: config.core.maxInputTokens,
@@ -534,13 +615,18 @@ export async function startConversationRun({ stage, archive, output, config, pla
     };
 
     const recordsByPair = new Map(
-      selected.map(({ pairId, caseId, arms }) => [
+      selected.map(({ pairId, caseId, arms, repetition = 1 }) => [
         pairId,
         arms.map((arm) => ({
           id: pairId + '-' + arm,
           pairId,
           caseId,
           family: caseById.get(caseId).family,
+          model: config.model,
+          stage,
+          repetition,
+          protocol,
+          packageSha256: arm === 'baseline' ? null : packageIdentity.archiveSha256,
           arm,
           status: 'pending',
           checkpoints: [],
@@ -551,8 +637,12 @@ export async function startConversationRun({ stage, archive, output, config, pla
     );
     const sessions = [...recordsByPair.values()].flat();
     const manifest = {
-      protocol: 'novice-v6',
-      mode: stage === 'full' && !isFullStudy ? 'sensitivity' : stage,
+      protocol,
+      stage,
+      completeSchedule,
+      grader,
+      readerSha256,
+      mode: completeSchedule || equippedOnly(stage) ? stage : 'sensitivity',
       startedAt: new Date().toISOString(),
       release: packageIdentity,
       framework: { ...framework },
@@ -572,7 +662,9 @@ export async function startConversationRun({ stage, archive, output, config, pla
 
     const persist = () => {
       manifest.usage = usage.total();
-      manifest.usageCoverage = pairReceipts(sessions).metadata.usageCoverage;
+      const { metadata } = pairReceipts(sessions);
+      manifest.usageCoverage = metadata.usageCoverage;
+      manifest.ownerUsage = metadata.ownerUsage ?? ownerUsage([]);
       manifest.stopReason = usage.stopReason;
       writeJson(join(output, 'manifest.json'), manifest);
     };
@@ -607,9 +699,9 @@ export async function startConversationRun({ stage, archive, output, config, pla
           stopRun,
         });
       }
-      const output = stage === 'core' ? summarizeCore(records[0]) : summarizePair(records);
+      const output = equippedOnly(stage) ? summarizeCore(records[0]) : summarizePair(records);
       if (
-        stage !== 'core' &&
+        !equippedOnly(stage) &&
         records.every(({ fixtureSha256 }) => fixtureSha256) &&
         !output.fixtureMatched
       ) {
@@ -653,7 +745,13 @@ export async function startConversationRun({ stage, archive, output, config, pla
           manifest.finishedAt = new Date().toISOString();
           if (typeof evalId === 'string') manifest.framework.evalId = evalId;
           persist();
-          if (stage !== 'core') saveReviewDataset(output, manifest);
+          saveReviewDataset(output, manifest);
+          persist();
+          writeFileSync(
+            join(output, 'manifest.sha256'),
+            sha256(readFileSync(join(output, 'manifest.json'))) + '\n',
+            { mode: 0o600, flag: 'wx' },
+          );
           console.log(`${stage} complete. Artifacts at ${output}`);
           return manifest;
         })();
@@ -677,18 +775,18 @@ export async function startConversationRun({ stage, archive, output, config, pla
 
 async function main() {
   const [stage, location, outputPath, configPath] = process.argv.slice(2);
-  if (stage !== 'preflight' || !location || !outputPath) {
+  if (stage !== 'preflight' || !location || !outputPath || !configPath) {
     throw new Error(
-      'Usage: node eval-support/run.mjs preflight <archive> <new output directory> [config]. Run conversations and grading with the Promptfoo YAML suites.',
+      'Usage: node eval-support/run.mjs preflight <archive> <new output directory> <config with candidateArchiveSha256>. Run conversations and grading with the Promptfoo YAML suites.',
     );
   }
   const output = resolve(outputPath);
   const config = readRunConfig(configPath);
   const temp = mkdtempSync(join(realpathSync(tmpdir()), 'cra-novice-'));
   try {
-    const { skill } = unwrapRelease(resolve(location), temp, config.candidateArchiveSha256);
+    const { skill, packageIdentity } = unwrapCandidate(resolve(location), temp, config);
     createOutput(output);
-    const preflight = await nativePreflight(temp, skill, config);
+    const preflight = { ...(await nativePreflight(temp, skill, config)), release: packageIdentity };
     writeJson(join(output, 'preflight.json'), preflight);
     console.log(JSON.stringify(preflight));
   } finally {
@@ -696,10 +794,10 @@ async function main() {
   }
 }
 
-function validateConfig(config) {
+export function validateConfig(config) {
   const integer = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
   const sessionValid =
-    config.model === 'gpt-6.2-sol' &&
+    targets.includes(config.model) &&
     config.reasoningEffort === 'low' &&
     config.maxTurns === 6 &&
     integer(config.maxToolCalls, 1, 100) &&
@@ -709,20 +807,48 @@ function validateConfig(config) {
   const stageValid = (stage, maxInput, maxOutput) =>
     integer(config[stage]?.maxInputTokens, 1, maxInput) &&
     integer(config[stage]?.maxOutputTokens, 1, maxOutput);
-  if (config.pilot?.caseIds !== undefined || config.full?.caseFamily !== undefined) {
-    throw new Error('Select a case or family with Promptfoo --filter-metadata.');
+  // The checked-in template also supports offline tests and standalone grading.
+  if (config.candidateArchiveSha256 !== undefined) candidatePin(config);
+  const limits = JSON.parse(readFileSync(join(directory, 'run-config.json'), 'utf8'));
+  const keys = new Set([
+    ...Object.keys(limits),
+    'candidateArchiveSha256',
+    'instructionFingerprint',
+  ]);
+  for (const key of Object.keys(config)) {
+    if (!keys.has(key)) throw new Error('Unknown evaluation setting: ' + key);
+    const defaults = limits[key];
+    if (
+      defaults &&
+      typeof defaults === 'object' &&
+      Object.keys(config[key] ?? {}).some((field) => !Object.hasOwn(defaults, field))
+    )
+      throw new Error(
+        'Unknown ' + key + ' setting. Select cases with Promptfoo --filter-metadata.',
+      );
   }
-  const candidateValid =
-    config.candidateArchiveSha256 === undefined ||
-    (typeof config.candidateArchiveSha256 === 'string' &&
-      /^[0-9a-f]{64}$/.test(config.candidateArchiveSha256) &&
-      config.candidateArchiveSha256 !== release.archiveSha256);
+  for (const name of ['owner', 'grader']) {
+    for (const key of ['maxCalls', 'maxInputTokens', 'maxOutputTokens']) {
+      // Saved guidance can span hundreds of assertions. A reviewed batch
+      // may explicitly set a larger grading allowance in its own config.
+      const ceiling = name === 'grader' ? Number.MAX_SAFE_INTEGER : limits[name][key];
+      if (!integer(config[name]?.[key], 1, ceiling))
+        throw new Error('Invalid ' + name + ' allowance.');
+    }
+  }
+  if (!['codex', 'scripted'].includes(config.owner.mode) || !targets.includes(config.owner.model))
+    throw new Error('Invalid owner mode or model.');
+  const additionalValid = [...projectStages, 'regression'].every(
+    (stage) =>
+      config[stage] === undefined ||
+      stageValid(stage, limits[stage].maxInputTokens, limits[stage].maxOutputTokens),
+  );
+  if (!additionalValid) throw new Error('Invalid project allowance.');
   const coreValid = config.core === undefined || stageValid('core', 1500000, 24000);
   if (
     !sessionValid ||
     !stageValid('pilot', 3000000, 72000) ||
     !stageValid('full', 9000000, 180000) ||
-    !candidateValid ||
     !coreValid
   ) {
     throw new Error('Invalid model or usage allowance.');

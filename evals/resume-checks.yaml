@@ -24,3 +24,6 @@ assert:
             enum: [project/assessment-handover.md, release/work-tracker.md]
           text: { type: string, pattern: '\S' }
           sha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+  - type: javascript
+    metric: saved_checkpoint_readable
+    value: file://checkpoint.mjs:readback

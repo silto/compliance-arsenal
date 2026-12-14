@@ -253,3 +253,83 @@ export function checkCase({ profile, incident, evidenceById, affectedReleases, c
     gaps,
   };
 }
+
+export function checkIntake({ incident, evidenceById, asOf }) {
+  const gaps = [];
+  const addGap = (code, message) => gaps.push({ code, message });
+  const pending = [];
+  const assessments = {};
+  if (!incident.firstSignalAt) addGap('signal-time', 'Establish when the first signal arrived.');
+  if (!incident.firstReviewedAt)
+    addGap('review-time', 'Establish when the first review took place.');
+  if (!incident.productId || !incident.affectedReleaseIds.length)
+    addGap('scope', 'Confirm the product and affected builds.');
+  if (!incident.reviewer)
+    addGap('reviewer', 'Identify the responsible reviewer and authorized filer.');
+  for (const trigger of triggers) {
+    const assessment = evaluateAssessment(
+      trigger,
+      incident.assessments[trigger],
+      incident.actions?.[trigger] ?? {},
+      evidenceById,
+      incident.firstSignalAt,
+      addGap,
+    );
+    assessments[trigger] = assessment;
+    if (assessment.status === 'not-met') continue;
+    if (assessment.status === 'under-assessment' || !assessment.awarenessAt)
+      pending.push({ trigger, action: 'Review the trigger and awareness evidence now.' });
+    for (const stage of stages) {
+      const row = assessment.stages[stage];
+      const receipt = evidenceById.get(row.receiptEvidenceId);
+      if (row.submittedAt) {
+        if (receipt?.kind !== 'confirmed' || row.status === 'recorded-review-timestamp')
+          pending.push({
+            trigger,
+            stage,
+            action:
+              'Verify submission time and confirmation privately now. Avoid duplicate filing.',
+          });
+        continue;
+      }
+      if (assessment.status !== 'met') continue;
+      const overdue = row.dueAt ? Date.parse(row.dueAt) <= Date.parse(asOf) : null;
+      pending.push({
+        trigger,
+        stage,
+        dueAt: row.dueAt,
+        planningDate: row.planningDate,
+        overdue,
+        action:
+          stage === 'finalReport'
+            ? 'Verify the final-report anchor and legal calendar cutoff.'
+            : 'Check submission status now and have the authorized filer act without undue delay if outstanding.',
+      });
+    }
+  }
+  const urgency = (item) =>
+    item.dueAt
+      ? Date.parse(item.dueAt)
+      : item.stage === 'finalReport'
+        ? Number.POSITIVE_INFINITY
+        : Date.parse(asOf);
+  pending.sort((a, b) => urgency(a) - urgency(b));
+  const owner = incident.reviewer ?? 'Manufacturer reporting lead';
+  return {
+    mode: incident.mode,
+    asOf,
+    owner,
+    next: pending[0] ?? {
+      action:
+        'Review evidence, remaining uncertainty and user communication with the responsible person.',
+    },
+    pending,
+    assessments,
+    gaps,
+    approval: incident.approval?.status ?? 'pending',
+    userCommunication: incident.userCommunication?.status ?? 'pending',
+    unknowns: incident.unknowns ?? [],
+    scope:
+      'Private intake only. Verify route, evidence and reporting decisions with the authorized person. No submission performed.',
+  };
+}

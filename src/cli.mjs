@@ -1,15 +1,17 @@
 import { parseArgs } from 'node:util';
 import { loadCatalogue } from './catalogue.mjs';
-import { checkCase } from './check.mjs';
+import { checkCase, checkIntake } from './check.mjs';
 import { checkConformity } from './conformity.mjs';
 import { configureDocumentDestination, initializeProject } from './initialization.mjs';
+import { planRequirements } from './coverage.mjs';
 import { readProgress, saveProgress } from './progress.mjs';
 import { checkRelease } from './release.mjs';
 import { renderReport } from './report.mjs';
-import { loadInputs } from './validation.mjs';
+import { loadInputs, loadIntake } from './validation.mjs';
 
 const usage = [
   'Usage: node src/cli.mjs <check|report> --profile <file> --case <file>',
+  '       node src/cli.mjs intake --case <file|-> --as-of <utc-timestamp>',
   '       node src/cli.mjs init --repo <repo-root> [--apply]',
   '         [--guide-path <repo-relative-markdown-file>]',
   '         [--case-storage <local|external>] [--case-destination <reference>] [--case-connector <name>]',
@@ -19,13 +21,28 @@ const usage = [
   '       node src/cli.mjs document-destination --repo <repo-root> [--apply]',
   '         [--storage <local|external> --destination <folder-or-reference>] [--connector <name>]',
   '       node src/cli.mjs progress-read --record <markdown> [--observed <json-file|->]',
-  '       node src/cli.mjs progress-save --record <markdown> --state <json-file|-> --revision <revision>',
+  '         [--view full|summary|inputs|next|step|coverage|impact|handoff] [--step <id>]',
+  '         [--release <file> --conformity <file>] [--emergency]',
+  '       node src/cli.mjs progress-plan [--route unresolved|module-a|module-b-c|module-h|certificate]',
+  '       node src/cli.mjs progress-save --record <markdown> (--state <json-file|-> | --patch <json-file|->) --revision <revision> [--seed [--route <id>]]',
 ].join('\n');
 const [command, ...args] = process.argv.slice(2);
 
 function main() {
   if (command === '--help' || command === '-h') {
     process.stdout.write(`${usage}\n`);
+    return;
+  }
+  if (command === 'intake') {
+    const { values, tokens } = parseArgs({
+      args,
+      options: { case: { type: 'string' }, 'as-of': { type: 'string' } },
+      tokens: true,
+    });
+    if (!values.case || !values['as-of'] || tokens.length !== 2) throw new Error(usage);
+    process.stdout.write(
+      JSON.stringify(checkIntake(loadIntake(values.case, values['as-of'])), null, 2) + '\n',
+    );
     return;
   }
   if (command === 'init') {
@@ -103,18 +120,50 @@ function main() {
     if (result.status === 'blocked') process.exitCode = 1;
     return;
   }
-  if (command === 'progress-read' || command === 'progress-save') {
-    const options =
-      command === 'progress-read'
-        ? { record: { type: 'string' }, observed: { type: 'string' } }
-        : { record: { type: 'string' }, state: { type: 'string' }, revision: { type: 'string' } };
-    const { values, tokens } = parseArgs({ args, options, tokens: true });
-    if (!values.record || tokens.length !== Object.keys(values).length) throw new Error(usage);
-    if (command === 'progress-save' && (!values.state || !values.revision)) throw new Error(usage);
-    const result =
-      command === 'progress-read'
-        ? readProgress(values.record, values.observed)
-        : saveProgress(values.record, values.state, values.revision);
+  if (command?.startsWith('progress-')) {
+    const string = { type: 'string' };
+    const flag = { type: 'boolean' };
+    const commands = {
+      'progress-plan': { route: string },
+      'progress-read': {
+        record: string,
+        observed: string,
+        view: string,
+        step: string,
+        release: string,
+        conformity: string,
+        emergency: flag,
+      },
+      'progress-save': {
+        record: string,
+        state: string,
+        patch: string,
+        revision: string,
+        seed: flag,
+        route: string,
+      },
+    };
+    if (!Object.hasOwn(commands, command)) throw new Error(usage);
+    const { values, tokens } = parseArgs({ args, options: commands[command], tokens: true });
+    if (
+      tokens.length !== Object.keys(values).length ||
+      (command !== 'progress-plan' && !values.record)
+    )
+      throw new Error(usage);
+    let result;
+    if (command === 'progress-read') {
+      if ((values.view === 'step') !== Boolean(values.step)) throw new Error(usage);
+      result = readProgress(values.record, values.observed, values);
+    } else if (command === 'progress-plan') result = planRequirements(values.route);
+    else {
+      if (
+        !values.revision ||
+        Boolean(values.state) === Boolean(values.patch) ||
+        (values.route && !values.seed)
+      )
+        throw new Error(usage);
+      result = saveProgress(values.record, values.patch ?? values.state, values.revision, values);
+    }
     process.stdout.write(JSON.stringify(result, null, 2) + '\n');
     return;
   }
@@ -140,7 +189,7 @@ try {
   if (command === 'release-check') label = 'Release evidence';
   if (command === 'conformity') label = 'Conformity review';
   if (command === 'document-destination') label = 'Document destination';
-  if (command === 'progress-read' || command === 'progress-save') label = 'Project progress';
+  if (command?.startsWith('progress-')) label = 'Project progress';
   process.stderr.write(`${label}: ${error.message}\n`);
   process.exitCode = 1;
 }

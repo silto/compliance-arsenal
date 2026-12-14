@@ -77,6 +77,8 @@ const sharedFiles = [
   'src/check.mjs',
   'src/cli.mjs',
   'src/conformity.mjs',
+  'src/coverage.mjs',
+  'src/handoff.mjs',
   'src/initialization.mjs',
   'src/progress.mjs',
   'src/release.mjs',
@@ -232,7 +234,6 @@ function build(output) {
       manifestVersion: 1,
       name: skillName,
       version: runtime.version,
-      workflowCompatibilityVersion: 1,
       nodeRuntime: runtime.nodeRuntime,
       skillsCli: { version: '1.10.1', nodeRuntime: '>=22.20.0' },
       regulations: {

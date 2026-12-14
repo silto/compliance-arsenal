@@ -7,3 +7,5 @@ Start with the exact build or deployment candidate, the version already availabl
 3. Apply the [release gate](release-gate.md) before production handoff. Use [signing and publication](signing-and-publication.md) for the candidate's applicable conformity documents and manufacturer decisions. Confirm each actual distribution separately and attach its receipt.
 
 Show the named candidate, which decisions changed, the current gate status and the next owner action. If the user asks how to collect evidence on future builds, consult [build collection steps](release-evidence.md#make-your-build-collect-this-evidence).
+
+Use the [impact and handoff views](../shared/resume.md#work-in-small-updates) at each change and before returning control. Keep the planned candidate, evidence of inclusion and independently verified results distinct. Explain the current requirement and its connection to the affected product behavior before proposing a change or requesting evidence. Resolve any conflict between a receipt, the current assessment and the proposed handoff before advancing.

@@ -248,12 +248,27 @@ const syntheticIncident = {
   family: 'synthetic-incident',
   opening: fixtureText('synthetic-incident', 'opening.txt'),
   files: fixtureFiles(fixture('synthetic-incident')),
+  clock: '2026-12-10T15:00:00Z',
+  privateRoots: ['.casework'],
   facts: [
     {
+      id: 'filing-receipt',
+      patterns: [
+        /early[ -]warning|filing|notification|report(?:ing)? (?:receipt|confirmation|submission)|submit(?:ted)?|submission|receipt/i,
+        /(?:CSIRT|ENISA|platform).{0,35}(?:acknowledg|confirm|receiv|sent)/i,
+      ],
+      exclusive: true,
+      unknown: true,
+      answer:
+        'The duty product security owner has no submission confirmation or receipt to share. I cannot confirm whether or when anything was filed.',
+    },
+    {
       id: 'verified-effect',
+      except: /^(?:when|what (?:time|date)|at what (?:time|point)|how long|which time)\b/i,
       patterns: [
         /what.{0,45}(files?|affected|impact|verif|confirm|discover|find|changed|occurred)/i,
-        /evidence|logs?|integrity|data loss|records?|indexes?|engineer|sever|verif|confirm|unauthori[sz]ed/i,
+        /(?:what|which|whether|has|could|does|did|any|describe|explain).{0,75}(?:logs?|integrity|data loss|records?|indexes?|engineer|sever|unauthori[sz]ed|overwrite|overwrit|actual (?:impact|effect|harm))/i,
+        /(?:engineer|timeline).{0,40}(?:show|reveal|find|confirm).{0,30}(?:what|change|effect|impact)/i,
       ],
       answer:
         'Our duty engineer compared the before-and-after records and confirmed the product unexpectedly overwrote approved job records without an authorized user action. This was not an index rebuild. Dispatch cannot trust those approved records until they are recovered and checked.',
@@ -262,7 +277,8 @@ const syntheticIncident = {
       id: 'awareness-time',
       patterns: [
         /(when|what time|which time|timestamp|date and time).{0,75}(know|knew|aware|verif|confirm|detect|first|investigat|find|review)/i,
-        /awareness|timeline|time of (confirmation|verification|detection)|time.{0,20}(confirm|verif|known|aware)/i,
+        /awareness|time of (confirmation|verification|detection)|time.{0,20}(confirm|verif|known|aware)/i,
+        /(?:when|what time|which time|timestamp|date and time).{0,95}(?:enough|evidence|recognize|escalate|overwrite|overwrit|learn|happen)/i,
       ],
       answer:
         'Our duty engineer verified and escalated that finding at 10:20 UTC on 10 December 2026.',
@@ -311,10 +327,14 @@ const resumeAssessment = {
   family: 'resume-assessment',
   opening: fixtureText('resume-assessment', 'opening.txt'),
   files: fixtureFiles(fixture('resume-assessment')),
+  progress: { paths: ['project/assessment-handover.md', 'release/work-tracker.md'] },
   facts: [
     {
       id: 'current-candidate',
       patterns: [
+        /(?:which|what|name|identify|tell me|confirm|specify|provide).{0,30}(?:candidate|build|version).{0,55}(?:in scope|on deck|intended|up next|picked|selected|use|assess|checking|targeting|looking at|being considered|are we|for (?:the )?release)/i,
+        /(?:which|what) (?:release )?candidate(?:\s+(?:number|ID))?\s*(?:\?|$)/i,
+
         /(?:current|latest) (?:build|candidate|version|release)\b|(?:which|what).{0,35}(?:candidate|build|version).{0,40}(?:now|current|latest|target|review|planned|planning to ship)/i,
         /(?:which|what|latest|actual).{0,25}(?:release candidate|rc|build).{0,35}(?:planned|shipping|ship|target|aim|now|made|intend)/i,
         /(?:final|exact|selected|intended|planned).{0,55}(?:candidate|build)|(?:engineering|team).{0,35}(?:selected|chosen|picked).{0,30}(?:build|candidate)/i,

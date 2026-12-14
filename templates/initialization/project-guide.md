@@ -26,3 +26,5 @@ node "$CRA_SKILL_DIR/src/cli.mjs" report \
 ```
 
 Review open checks and the draft with the reporting lead. Use the shared incident workflow to guide the next action. Record actual submission times and private confirmation references in the case after the authorized person files.
+
+If a profile is unavailable, give immediate guidance and use the installed skill's private partial intake procedure in `references/cra/reporting-records.md`. Keep case details separate. Resume the interrupted review from the approved assessment after addressing urgent actions.

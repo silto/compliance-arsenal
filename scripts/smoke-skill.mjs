@@ -145,6 +145,10 @@ describe(`${manifest.name} ${manifest.version} on Node ${process.versions.node}`
       join(reporting, 'severe-incident.json'),
     ];
     assert.equal(json(['check', ...incidentArgs]).mode, 'simulation');
+    assert.equal(
+      json(['intake', '--case', incidentArgs.at(-1), '--as-of', '2027-02-01T10:00:00Z']).mode,
+      'simulation',
+    );
     assert.match(run(process.execPath, [cli, 'report', ...incidentArgs]), /simulation/i);
   });
 
@@ -153,14 +157,14 @@ describe(`${manifest.name} ${manifest.version} on Node ${process.versions.node}`
     const input = join(product, 'Practice checkpoint.json');
     const notes = '# Practice review\n\nNotes from the fictional product owner.\n';
     const state = {
-      version: 1,
+      version: 2,
       assessment: {
         id: 'practice',
         regulation: 'cra',
         sourceVersion: 'practice baseline',
         scope: 'Fictional practice product',
         workflow: 'preparation',
-        workflowVersion: '1',
+        workflowVersion: '2',
         stage: 'assessment',
       },
       inputs: {},
@@ -188,12 +192,36 @@ describe(`${manifest.name} ${manifest.version} on Node ${process.versions.node}`
     writeFileSync(record, notes);
     writeFileSync(input, JSON.stringify(state));
     const { revision } = json(['progress-read', '--record', record]);
-    json(['progress-save', '--record', record, '--state', input, '--revision', revision]);
-    const { next } = json(['progress-read', '--record', record]);
-    assert.equal(next.status, 'needs-fact');
-    assert.equal(next.pendingFact.question, 'When does security support end?');
+    json([
+      'progress-save',
+      '--record',
+      record,
+      '--state',
+      input,
+      '--revision',
+      revision,
+      '--seed',
+      '--route',
+      'module-a',
+    ]);
+    const saved = json(['progress-read', '--record', record]);
+    const support = saved.steps.find((step) => step.id === 'support');
+    assert.equal(support.status, 'needs-fact');
+    assert.equal(support.pendingFact.question, 'When does security support end?');
+    assert.equal(saved.next.id, 'scope-route');
     assert.ok(readFileSync(record, 'utf8').startsWith(notes));
     assert.match(readFileSync(record, 'utf8'), /Review the support period/);
+    assert.ok(saved.state.steps.some((step) => step.id === 'annex-i-part-i-2-h'));
+    assert.equal(saved.state.assessment.route, 'module-a');
+    const summary = json(['progress-read', '--record', record, '--view', 'summary']);
+    assert.equal(summary.version, 2);
+    assert.equal(summary.missing, 0);
+    assert.equal(summary.blockers[0].status, 'needs-fact');
+    assert.equal(
+      json(['progress-read', '--record', record, '--view', 'handoff', '--emergency']).handoff
+        .outcome,
+      'interrupted',
+    );
   });
 
   test('verifies the build and inventory while leaving distribution pending', () => {

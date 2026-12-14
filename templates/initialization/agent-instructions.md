@@ -8,4 +8,6 @@ When a report or investigation reveals credible signs of a product security inci
 When a user asks about CRA applicability, preparation, release review, document refresh, or resuming an assessment, open the installed `cra-compliance` skill and follow `references/cra/workflows.md`. Continue routine engineering through the normal project workflow.
 
 Before a production build or signing handoff, store submission or deployment covered by the CRA assessment, apply `references/cra/release-gate.md` in the installed skill. Use the recorded project scope, including any product checks the team agreed to finish early.
+
+Explain the current check, requirement, product evidence and consequence in each question or proposed change. Recover the approved assessment after an interruption. Keep incident records private.
 <!-- compliance-arsenal:incident-intake:end -->

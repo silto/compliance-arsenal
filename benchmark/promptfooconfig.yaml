@@ -6,7 +6,7 @@ prompts:
 providers:
   - id: file://../eval-support/conversation-provider.mjs
     label: Signed-in Codex matched pair
-tests: file://schedule.{{ env.CRA_EVAL_STAGE | default('pilot', true) }}.json
+tests: file://schedule.mjs
 defaultTest: file://assertions/conversation.yaml
 extensions:
   - file://../eval-support/conversation-hooks.mjs:beforeAll

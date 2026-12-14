@@ -19,14 +19,14 @@ const inputs = {
 
 function assessment(steps) {
   return {
-    version: 1,
+    version: 2,
     assessment: {
       id: 'paper-fern-desktop',
       regulation: 'cra',
       sourceVersion: '2024/2847',
       scope: 'Paper Fern desktop app',
-      workflow: 'preparation',
-      workflowVersion: '1',
+      workflow: 'review-update',
+      workflowVersion: '2',
       stage: 'assessment',
     },
     inputs: structuredClone(inputs),
@@ -205,6 +205,7 @@ test('approval survives a fresh read but applies only to the same action and inp
 
   original.approvals.push({
     step: 'draft-note',
+    decision: 'granted',
     binding: beforeReview.next.binding,
     by: 'Fictional owner',
     at: '2026-12-08T10:00:00Z',

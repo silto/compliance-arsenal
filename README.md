@@ -4,17 +4,17 @@ CRA Compliance is the open-source Agent Skill from Compliance Arsenal for softwa
 
 ## Install
 
-In a terminal at the root of your product repository, run:
+For local review, [build and verify the skill](docs/SKILL-RELEASE.md#build-and-verify-the-release) and [install the archive](docs/SKILL-RELEASE.md#copy-a-verified-archive). After the v1.2.0 tag is published, you can install it from your product repository with the following command.
 
 ```sh
-npx skills@latest add silto/compliance-arsenal@v1.1.0 --skill cra-compliance --agent codex
+npx skills@latest add silto/compliance-arsenal@v1.2.0 --skill cra-compliance --agent codex
 ```
 
-Choose **Project** in the installer. Open a new Codex session in the same repository and try:
+Choose **Project** when using the installer. Open a new Codex session in the same repository and try this prompt.
 
 > Use the `cra-compliance` skill to check whether the EU Cyber Resilience Act applies to this project.
 
-See the [installation guide](docs/SKILL-RELEASE.md#install-the-reviewed-release-in-codex) for runtime requirements and the verified archive option. [Tagged release and archive](https://github.com/silto/compliance-arsenal/releases/tag/v1.1.0)
+See the [installation guide](docs/SKILL-RELEASE.md#install-the-reviewed-release-in-codex) for runtime requirements and the verified archive option.
 
 ## Start with applicability
 

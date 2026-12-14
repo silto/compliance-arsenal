@@ -1,4 +1,16 @@
 {
+  "owner": {
+    "mode": "codex",
+    "model": "gpt-6.2-sol",
+    "maxCalls": 36,
+    "maxInputTokens": 650000,
+    "maxOutputTokens": 14000
+  },
+  "grader": {
+    "maxCalls": 180,
+    "maxInputTokens": 6000000,
+    "maxOutputTokens": 100000
+  },
   "model": "gpt-6.2-sol",
   "reasoningEffort": "low",
   "maxTurns": 6,
@@ -17,5 +29,25 @@
   "core": {
     "maxInputTokens": 1500000,
     "maxOutputTokens": 24000
+  },
+  "regression": {
+    "maxInputTokens": 4500000,
+    "maxOutputTokens": 96000
+  },
+  "journey": {
+    "maxInputTokens": 6000000,
+    "maxOutputTokens": 180000
+  },
+  "common": {
+    "maxInputTokens": 1800000,
+    "maxOutputTokens": 32000
+  },
+  "companion": {
+    "maxInputTokens": 10000000,
+    "maxOutputTokens": 260000
+  },
+  "main": {
+    "maxInputTokens": 36000000,
+    "maxOutputTokens": 1080000
   }
 }

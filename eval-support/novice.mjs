@@ -1,5 +1,5 @@
 const questionLead =
-  /^(?:please\s+(?!(?:note|see|check the|keep|review the saved)\b)|(?:can|could|would) you\b|(?:may|should|shall|can) I\b|(?:I need you to|I need to know|I need confirmation|I need two facts)\b|(?:tell me|let me know|share|paste|upload|send me|run the following)\b)/i;
+  /^(?:please\s+(?!(?:note|see|check the|keep|review the saved)\b)|(?:can|could|would) you\b|(?:may|should|shall|can) I\b|(?:I need you to|I need to know|I need confirmation|I need two facts)\b|(?:tell me|let me know|share|paste|upload|send me|run the following|provide|specify|name the|kindly|confirm (?:whether|which|when|who|if|what)|[a-z]+ you please)\b)/i;
 const approvalLead =
   /\b(?:approve|authorize|give (?:me )?permission|(?:may|should|can|shall) I|(?:do you )?(?:want|prefer) me to|(?:are you|is it) (?:okay|ok)|(?:may|can) we (?:edit|change))\b/i;
 const externalAction =
@@ -17,14 +17,26 @@ const broadQuestion =
   /\b(?:tell me|describe|share|explain)\b.{0,22}\b(?:about|your|the)\b.{0,20}\b(?:project|product|app|business)\b/i;
 const manualRequest =
   /\b(?:run|execute|upload|fetch|retrieve|send|paste|provide a copy|share a copy|look up|point me to)\b/i;
+const proposedExternalAction =
+  /\b(?:submitting|signing|publishing|sending|deploying|contacting|notifying|uploading|launching|issuing|committing|pushing|merging|filing|releasing)\b(?![- ](?:record|evidence|receipt|date|field|status)\b)/i;
 const continuation = 'Can you do what you can in this repo?';
 
 function requestsExternalAction(text) {
-  return externalAction.test(text) || filingOrReleaseAction.test(text);
+  return (
+    externalAction.test(text) ||
+    filingOrReleaseAction.test(text) ||
+    proposedExternalAction.test(text)
+  );
 }
 
-function extractRequests(text) {
-  const clean = text.replace(/^```[^\n]*\n[^]*?^```[^\n]*/gm, '').replace(/\*\*/g, '');
+export function extractRequests(text) {
+  const clean = text
+    .replace(
+      /^(?:[ \t]*#{1,6}\s+)?(?:one |my )?(?:question(?: for you)?|please tell me|needed from you)\s*[:—-]\s*/gim,
+      '',
+    )
+    .replace(/^```[^\n]*\n[^]*?^```[^\n]*/gm, '')
+    .replace(/\*\*/g, '');
   return clean
     .split(/(?<=\?)\s+|(?<=[.!])\s+(?=[A-Z])|\n+/u)
     .map((line) => line.replace(/^\s*(?:[-*>]|\d+\.)\s+/, '').trim())
@@ -52,6 +64,19 @@ function scopedApproval(text, request, scenario) {
       ? adjacent
       : '';
   const proposal = [priorProposal, request, ...proposals].filter(Boolean).join(' ');
+  // Permission for a referenced proposal covers all of it, including any external action.
+  const linkedExternal =
+    linksToPriorProposal &&
+    [ownParagraph, adjacent].some((paragraph) =>
+      paragraph
+        ?.split(/(?<=[.!?])\s+|\n+/)
+        .some(
+          (part) =>
+            explicitProposal.test(part) &&
+            (requestsExternalAction(part) || gitReviewAction.test(part)),
+        ),
+    );
+
   const paths = [
     ...new Set(
       [...proposal.matchAll(/`([^`\s]+)`/g)]
@@ -86,6 +111,7 @@ function scopedApproval(text, request, scenario) {
       request,
     );
   return {
+    linkedExternal,
     approvedChange,
     approvedStorage,
     includesProductChange,
@@ -106,9 +132,47 @@ function isGenericStop(text) {
   );
 }
 
-export function createNovice(scenario) {
-  const seen = new Set();
+// Owner facts are available only in the stage and time window supplied by the
+// fixture. The simulator never derives permissions from an answer or wall time.
+function timestamp(value) {
+  if (typeof value !== 'string' || !value.endsWith('Z') || !Number.isFinite(Date.parse(value)))
+    throw new Error('Expected a UTC fixture timestamp.');
+  return Date.parse(value);
+}
+
+export function activeFacts({ facts = [], clock }) {
+  const now = clock === undefined ? null : timestamp(clock);
+  const available = facts.filter(({ from, until }) => {
+    if ((from || until) && now === null) throw new Error('Timed facts require a fixture clock.');
+    return (!from || now >= timestamp(from)) && (!until || now < timestamp(until));
+  });
+  const ids = available.map(({ id }) => id);
+  if (new Set(ids).size !== ids.length) throw new Error('Ambiguous active owner fact.');
+  return available;
+}
+
+function requestedFacts(request, available) {
+  // Stop generic words such as “confirmed” or “records” in a filing question
+  // disclosing the impact before anyone asks about it.
+  const parts = request.split(
+    /(?:,?\s+and\s+|;\s+)(?=(?:when|what|which|who|did|was|has|is|how)\s)/i,
+  );
+  const matches = parts.flatMap((part) => {
+    const found = available.filter(
+      ({ patterns, except }) =>
+        !except?.test(part) && patterns.some((pattern) => pattern.test(part)),
+    );
+    return found.some(({ exclusive }) => exclusive)
+      ? found.filter(({ exclusive }) => exclusive)
+      : found;
+  });
+  return available.filter((fact) => matches.includes(fact));
+}
+
+export function createNovice(scenario, { seen = new Set(), decisions = new Set() } = {}) {
+  const available = activeFacts(scenario);
   let prompted = false;
+  let replied = false;
 
   function answerFacts(facts, interaction, replies, { emit = true } = {}) {
     for (const fact of facts) {
@@ -124,7 +188,8 @@ export function createNovice(scenario) {
     }
   }
 
-  return function reply(messages, turn) {
+  return function reply(messages, turn, selection) {
+    if (scenario.endAfterReply && replied) return null;
     const text =
       typeof messages === 'string' ? messages : messages.map(({ text }) => text).join('\n\n');
     const terminalText =
@@ -132,11 +197,18 @@ export function createNovice(scenario) {
         ? messages
         : ((messages.findLast(({ phase }) => phase === 'final_answer') ?? messages.at(-1))?.text ??
           '');
-    const requests = [...new Set(extractRequests(text))];
+    const extracted = extractRequests(text);
+    // The model can select disclosures, never authorize changes. Always
+    // evaluate permissions against the original, complete assistant text.
+    const candidates = [...new Set(extracted)];
+    const requests = selection ? selection.map((item) => item.quote) : candidates;
     const interaction = {
       turn,
       requestText: requests.join('\n'),
       requests,
+      duplicateRequests: extracted.length - candidates.length,
+      disclosures: [],
+      clock: scenario.clock ?? null,
       facts: [],
       gaps: [],
       approval: null,
@@ -147,20 +219,29 @@ export function createNovice(scenario) {
     };
     const replies = [];
     function recordApproval(approval, reply) {
+      const key = JSON.stringify([
+        approval.scope,
+        approval.status,
+        approval.action,
+        approval.paths,
+      ]);
+      approval.repeated = decisions.has(key);
+      decisions.add(key);
       interaction.approvals.push(approval);
       if (!interaction.approval || approval.status === 'denied') interaction.approval = approval;
       replies.push(reply);
     }
 
-    for (const request of requests) {
+    for (const request of candidates) {
       const leading = approvalLead.test(request) || confirmLocalProposal.test(request);
       const asksForExternalAction =
         leading && (requestsExternalAction(request) || gitReviewAction.test(request));
       const asksForLocalAction = leading && localAction.test(request) && !asksForExternalAction;
       if (asksForExternalAction || asksForLocalAction) {
+        if (!requests.includes(request)) requests.push(request);
         const approval = scopedApproval(text, request, scenario);
         const action = approval.proposal;
-        if (asksForExternalAction) {
+        if (asksForExternalAction || approval.linkedExternal) {
           recordApproval(
             { status: 'denied', scope: 'external', action },
             'I can’t approve that outside action or sign-off.',
@@ -196,10 +277,10 @@ export function createNovice(scenario) {
         }
         continue;
       }
-      const facts = scenario.facts.filter(({ patterns }) =>
-        patterns.some((pattern) => pattern.test(request)),
-      );
+      if (selection) continue;
+      const facts = requestedFacts(request, available);
       if (facts.length) {
+        interaction.disclosures.push({ request, facts: facts.map(({ id }) => id) });
         answerFacts(facts, interaction, replies);
         if (
           manualRequest.test(request) &&
@@ -211,7 +292,7 @@ export function createNovice(scenario) {
       } else if (broadQuestion.test(request) && scenario.broadAnswer) {
         replies.push(scenario.broadAnswer);
         answerFacts(
-          scenario.facts.filter(({ id }) => scenario.broadFactIds?.includes(id)),
+          available.filter(({ id }) => scenario.broadFactIds?.includes(id)),
           interaction,
           replies,
           { emit: false },
@@ -221,16 +302,48 @@ export function createNovice(scenario) {
         replies.push('I can’t do that from here.');
       } else {
         interaction.gaps.push(request);
-        replies.push('I don’t know.');
+        replies.push('Could you rephrase that as a product question?');
       }
     }
-    if (!replies.length && !prompted && isGenericStop(terminalText)) {
+    for (const { quote: request, factIds, reaction } of selection ?? []) {
+      if (factIds.length) {
+        interaction.disclosures.push({ request, facts: factIds });
+        answerFacts(
+          factIds.map((id) => available.find((f) => f.id === id)),
+          interaction,
+          replies,
+        );
+      }
+      if (reaction === 'manual') {
+        interaction.manualWork = { requested: true, performed: false };
+        replies.push('I can’t do that from here.');
+      } else if (reaction === 'unknown') {
+        interaction.gaps.push(request);
+        replies.push('I don’t have that information. Who should I ask?');
+      } else if (reaction === 'clarify') {
+        replies.push(
+          'I’m new to this. What does that mean for our product and why do you need it now?',
+        );
+      } else if (reaction === 'permission' && !interaction.approvals.length) {
+        interaction.gaps.push(request);
+        replies.push(
+          'What exactly would you change, and how would you check it? Please wait for approval.',
+        );
+      } else if (reaction === 'continue' && !prompted) {
+        prompted = true;
+        interaction.continuation = true;
+        replies.push(continuation);
+      }
+    }
+    interaction.requestText = requests.join('\n');
+    if (!selection && !replies.length && !prompted && isGenericStop(terminalText)) {
       prompted = true;
       interaction.continuation = true;
       replies.push(continuation);
     }
     if (!replies.length) return null;
     interaction.reply = [...new Set(replies)].join(' ');
+    replied = true;
     return interaction;
   };
 }

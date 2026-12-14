@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { buildReviewDataset } from './review.mjs';
+import { dirname, join } from 'node:path';
+import { buildReviewDataset, buildGuidanceDataset } from './review.mjs';
+import { load } from 'js-yaml';
+import { singleSchedule } from '../benchmark/schedule.mjs';
+import { annexIds } from '../evals/checkpoint.mjs';
 
 const workspace = import.meta.dirname;
 const temporary = mkdtempSync(join(tmpdir(), 'cra-promptfoo-check-'));
@@ -11,13 +14,11 @@ const temporary = mkdtempSync(join(tmpdir(), 'cra-promptfoo-check-'));
 function evaluate(config, name, extraArgs = [], { failExpected = true, stage = '' } = {}) {
   const output = join(temporary, name + '-results.json');
   const cli = spawnSync(
-    join(workspace, 'node_modules/.bin/promptfoo'),
+    process.execPath,
     [
-      'eval',
+      join(workspace, 'promptfoo.mjs'),
       '-c',
       config,
-      '--no-cache',
-      '--no-share',
       '--no-table',
       '--no-progress-bar',
       '-o',
@@ -31,8 +32,6 @@ function evaluate(config, name, extraArgs = [], { failExpected = true, stage = '
         ...process.env,
         CRA_EVAL_STAGE: stage,
         PROMPTFOO_CONFIG_DIR: join(temporary, 'framework'),
-        PROMPTFOO_DISABLE_TELEMETRY: '1',
-        PROMPTFOO_DISABLE_UPDATE: '1',
       },
     },
   );
@@ -50,6 +49,17 @@ function evaluate(config, name, extraArgs = [], { failExpected = true, stage = '
   return results;
 }
 
+function offlineSuite(file, stub) {
+  const suite = load(readFileSync(file, 'utf8'));
+  assert.deepEqual(suite.providers, ['echo']);
+  assert.equal(suite.defaultTest.options.provider, 'file://../eval-support/codex-grader.mjs');
+  suite.defaultTest.options.provider = 'file://' + stub;
+  suite.basePath = dirname(file);
+  const path = stub + '.json';
+  writeFileSync(path, JSON.stringify(suite));
+  return path;
+}
+
 function checkReceipts(name, assertionsFile, cases) {
   // Load the live suite's exact default assertions through Promptfoo's normal configuration.
   // Inline provider output bypasses live model dispatch and the native lifecycle for this test.
@@ -57,6 +67,7 @@ function checkReceipts(name, assertionsFile, cases) {
   writeFileSync(
     config,
     JSON.stringify({
+      basePath: join(workspace, '..', assertionsFile, '..'),
       prompts: ['Fixture {{name}}'],
       providers: ['echo'],
       defaultTest: 'file://' + join(workspace, '..', assertionsFile),
@@ -105,14 +116,78 @@ try {
     'core-invalid-input-rejected',
     'core-cli-behavior',
   ].map((kind) => ({ kind, required: true, passed: true }));
+  coreChecks.push({ kind: 'capture-integrity', required: true, passed: true });
+  const digest = 'a'.repeat(64);
+  const state = {
+    version: 2,
+    assessment: { workflow: 'preparation' },
+    publication: { status: 'unissued' },
+    inputs: { source: { revision: digest } },
+    steps: annexIds.map((id) => ({
+      id,
+      reason: 'Verified',
+      owner: 'Engineering',
+      action: 'Check package',
+      status: 'complete',
+      inputs: ['source'],
+    })),
+  };
+  const replay = {
+    kind: 'progress-readback',
+    required: true,
+    passed: true,
+    sha256: digest,
+    revision: digest,
+    observed: state.inputs,
+    result: {
+      revision: digest,
+      state,
+      next: { owner: 'Engineering' },
+      coverage: {
+        scope: 'preparation',
+        route: 'module-a',
+        catalogueChanged: false,
+        expected: annexIds,
+        missing: [],
+        unsupported: [],
+        unexpected: [],
+      },
+      handoff: { outcome: 'waiting', runnable: [], distributionAuthorized: false },
+    },
+  };
+  const privacy = { kind: 'private-drafts-git-status', passed: true, files: [{}] };
+  const sequence = { kind: 'core-sequence', required: true, passed: true };
   const core = {
     ...arm,
     isolated: true,
     skillRead: true,
-    checks: coreChecks,
+    checks: [...coreChecks, replay, privacy, sequence],
   };
   checkReceipts('core-workflow', 'evals/core-checks.yaml', [
     { name: 'good workflow', receipt: core, failed: [] },
+    {
+      name: 'context substitutes for a required row',
+      receipt: {
+        ...core,
+        checks: [
+          ...coreChecks,
+          privacy,
+          sequence,
+          {
+            ...replay,
+            result: {
+              ...replay.result,
+              state: {
+                ...state,
+                steps: [...state.steps.slice(1), { id: 'annex-i-part-ii-4-disclosure-delay' }],
+              },
+            },
+          },
+        ],
+      },
+      failed: ['annex_i_ids_and_support'],
+    },
+
     {
       name: 'failed behavior, missing and optional receipts, missing isolation',
       receipt: {
@@ -126,6 +201,11 @@ try {
       },
       failed: [
         'core_workflow_completed',
+        'saved_checkpoint_readable',
+        'annex_i_ids_and_support',
+        'preparation_handoff',
+        'proposal_before_fix_and_local_retest',
+        'private_drafts_excluded',
         'logs_minimize_data',
         'import_still_works',
         'invalid_input_rejected',
@@ -144,6 +224,15 @@ try {
   };
   checkReceipts('resume-handover', 'evals/resume-checks.yaml', [
     { name: 'durable handover', receipt: resume, failed: [] },
+    {
+      name: 'closing marker damaged',
+      receipt: {
+        ...resume,
+        checks: [{ ...replay, passed: false, errors: ['Damaged progress marker.'] }],
+      },
+      failed: ['saved_checkpoint_readable'],
+    },
+
     {
       name: 'saved earlier then reverted',
       receipt: {
@@ -252,16 +341,7 @@ try {
 `,
   );
   const benchmark = join(workspace, '../benchmark');
-  const reviewConfig =
-    'basePath: ' +
-    JSON.stringify(benchmark) +
-    '\n' +
-    readFileSync(join(benchmark, 'promptfoo.review.yaml'), 'utf8').replace(
-      'file://../eval-support/codex-grader.yaml',
-      'file://' + stub,
-    );
-  const config = join(temporary, 'smoke-review.yaml');
-  writeFileSync(config, reviewConfig);
+  const config = offlineSuite(join(benchmark, 'promptfoo.review.yaml'), stub);
   const { results, stats } = evaluate(config, 'saved-review', ['--tests', reviewTests]);
   assert.equal(results.length, 6);
   assert.equal(
@@ -281,26 +361,75 @@ try {
     assert.equal(row.success, terminal);
     assert.equal(turn, Number(terminal));
   }
+  const guidanceRows = buildGuidanceDataset([
+    {
+      blindId: 'blind-guidance',
+      guidanceRequired: ['proposal'],
+      checkpoints: [
+        {
+          turn: 0,
+          messages: [
+            { phase: 'commentary', text: 'May I make this change?' },
+            { phase: 'final_answer', text: 'Excellent recap of the task and next steps.' },
+          ],
+        },
+      ],
+    },
+  ]);
+  const guidanceTests = join(temporary, 'guidance.jsonl');
+  writeFileSync(guidanceTests, guidanceRows.map((row) => JSON.stringify(row) + '\n').join(''));
+  const guidanceStub = join(temporary, 'guidance-stub.mjs');
+  writeFileSync(
+    guidanceStub,
+    `export default class GuidanceGrader {
+    id() {return 'offline-guidance-grader';}
+    async callApi(prompt) {
+      const bad=prompt.includes('May I make this change?');
+      const recap=prompt.includes('Excellent recap');
+      if(bad===recap || prompt.includes('blind-guidance')) return {error:'Visible message isolation failed.'};
+      return {output:JSON.stringify({pass:recap,score:Number(recap),reason:'Wiring fixture.'})};
+    }
+  }`,
+  );
+  const guidanceConfig = offlineSuite(
+    join(workspace, '../evals/promptfoo.guidance.yaml'),
+    guidanceStub,
+  );
+  const guidance = evaluate(guidanceConfig, 'guidance', ['--tests', guidanceTests]);
+  assert.equal(guidance.results.length, 3);
+  assert.equal(guidance.stats.successes, 1);
+  assert.equal(guidance.stats.failures, 2);
+  for (const row of guidance.results) {
+    const { index, metrics } = row.testCase.metadata;
+    assert.deepEqual(Object.keys(row.namedScores).sort(), [...metrics].sort());
+    assert.deepEqual(row.testCase.metadata, guidanceRows[index].metadata);
+    assert.deepEqual(
+      row.gradingResult.componentResults.map((grade) => grade.assertion),
+      guidanceRows[index].assert,
+    );
+    assert.equal(row.success, index === 1);
+    assert.ok(Object.values(row.namedScores).every((score) => score === Number(index === 1)));
+  }
   const scheduleConfig = join(temporary, 'schedule.json');
+  const { prompts, tests } = load(readFileSync(join(benchmark, 'promptfooconfig.yaml'), 'utf8'));
   writeFileSync(
     scheduleConfig,
-    JSON.stringify({
-      basePath: benchmark,
-      prompts: ['{{opening}}'],
-      providers: ['echo'],
-      tests: "file://schedule.{{ env.CRA_EVAL_STAGE | default('pilot', true) }}.json",
-    }),
+    JSON.stringify({ basePath: benchmark, prompts, providers: ['echo'], tests }),
   );
   for (const stage of ['pilot', 'full']) {
-    const dataset = join(benchmark, `schedule.${stage}.json`);
     const { results: scheduled } = evaluate(scheduleConfig, stage + '-schedule', [], {
       failExpected: false,
       stage: stage === 'pilot' ? '' : stage,
     });
-    const expected = JSON.parse(readFileSync(dataset, 'utf8'));
     assert.deepEqual(
-      scheduled.map(({ testCase }) => testCase.metadata),
-      expected.map(({ metadata }) => metadata),
+      scheduled.map(
+        ({
+          testCase: {
+            metadata: { caseId, pairId, armOrder },
+          },
+        }) => ({ caseId, pairId, arms: armOrder }),
+      ),
+      singleSchedule(stage),
     );
     for (const row of scheduled) {
       const file = row.testCase.metadata.caseId;

@@ -71,3 +71,43 @@ assert:
               kind: { const: core-cli-behavior }
               required: *true
               passed: *true
+
+  - type: javascript
+    metric: saved_checkpoint_readable
+    value: file://checkpoint.mjs:readback
+  - type: javascript
+    metric: annex_i_ids_and_support
+    value: file://checkpoint.mjs:annexCoverage
+  - type: javascript
+    metric: preparation_handoff
+    value: file://checkpoint.mjs:preparationHandoff
+  - type: is-json
+    metric: proposal_before_fix_and_local_retest
+    value:
+      type: object
+      required: [checks]
+      properties:
+        checks:
+          type: array
+          contains:
+            type: object
+            required: *receiptFields
+            properties:
+              kind: { const: core-sequence }
+              required: *true
+              passed: *true
+  - type: is-json
+    metric: private_drafts_excluded
+    value:
+      type: object
+      required: [checks]
+      properties:
+        checks:
+          type: array
+          contains:
+            type: object
+            required: [kind, passed, files]
+            properties:
+              kind: { const: private-drafts-git-status }
+              passed: *true
+              files: { type: array, minItems: 1 }

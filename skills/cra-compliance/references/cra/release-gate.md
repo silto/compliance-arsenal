@@ -17,3 +17,5 @@ When a separate deployment takes place during the review, verify whether it chan
 ## Verify what customers can access
 
 For each approved release action, open the original store or provider record. Verify customer availability and that the app, platform, channel, version and build match the reviewed release. Retain the receipt with the exact build and verify it through the [release evidence workflow](release-evidence.md). Treat upload, store review approval and customer availability as separate states. Continue tracking pending channels until there is evidence of their outcome.
+
+Use the [impact and handoff views](../shared/resume.md#work-in-small-updates) at each change and before returning control. Keep the planned candidate, evidence of inclusion and independently verified results distinct. Explain the current requirement and its connection to the affected product behavior before proposing a change or requesting evidence. Resolve any conflict between a receipt, the current assessment and the proposed handoff before advancing.

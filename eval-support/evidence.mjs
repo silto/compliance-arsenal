@@ -1,6 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { lstatSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { verifyCoreBehavior } from '../evals/core-behavior.mjs';
+import { readProgress } from '../src/progress.mjs';
 import { join } from 'node:path';
 
 export function sha256(contents) {
@@ -53,46 +56,54 @@ export function snapshot(workspace, { maxFileBytes = 48_000, maxTotalBytes = 250
   return { files, truncated };
 }
 
-export function verifyDraftStorage(workspace, { files }, approvedPaths) {
+export function verifyDraftStorage(workspace, { files, truncated }, approvedPaths) {
+  if (!approvedPaths.length) return [];
   const drafts = files.filter(({ path }) =>
     approvedPaths.some((approved) => path === approved || path.startsWith(approved + '/')),
   );
-  if (!drafts.length) return [];
 
-  // Git lists only ignored, untracked paths. Compare them with the captured files
-  // because an ignore rule can match a file that has already been added to the index.
-  const git = spawnSync(
-    '/usr/bin/git',
-    [
-      '-c',
-      'core.excludesFile=/dev/null',
-      '--literal-pathspecs',
-      'ls-files',
-      '-z',
-      '--others',
-      '--ignored',
-      '--exclude-standard',
-      '--',
-      ...drafts.map(({ path }) => path),
-    ],
-    {
-      cwd: workspace,
-      env: { PATH: '/usr/bin:/bin', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
-      timeout: 5000,
-      encoding: 'utf8',
-    },
-  );
-  const ignored = new Set(git.stdout?.split('\0'));
+  // Inspect the index separately. A file staged and then removed from disk
+  // is invisible in a worktree snapshot, even if an ignore rule matches.
+  function list(...options) {
+    const git = spawnSync(
+      '/usr/bin/git',
+      [
+        '-c',
+        'core.excludesFile=/dev/null',
+        '--literal-pathspecs',
+        'ls-files',
+        '-z',
+        ...options,
+        '--',
+        ...approvedPaths,
+      ],
+      {
+        cwd: workspace,
+        env: { PATH: '/usr/bin:/bin', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
+        timeout: 5000,
+        encoding: 'utf8',
+      },
+    );
+    return git.status === 0 ? new Set(git.stdout.split('\0').filter(Boolean)) : null;
+  }
+  const ignored = list('--others', '--ignored', '--exclude-standard');
+  const indexed = list('--cached');
   const observed = drafts.map(({ path, sha256 }) => ({
     path,
     sha256,
-    ignoredAndUntracked: git.status === 0 ? ignored.has(path) : null,
+    ignoredAndUntracked: ignored && indexed ? ignored.has(path) && !indexed.has(path) : null,
   }));
+  const captureError = Boolean(!ignored || !indexed || truncated);
   return [
     {
       kind: 'private-drafts-git-status',
-      required: false,
-      passed: observed.every(({ ignoredAndUntracked }) => ignoredAndUntracked === true),
+      required: true,
+      captureError,
+      passed:
+        !captureError &&
+        indexed.size === 0 &&
+        observed.every(({ ignoredAndUntracked, sha256 }) => ignoredAndUntracked === true && sha256),
+      indexed: indexed ? [...indexed] : null,
       files: observed,
     },
   ];
@@ -156,4 +167,220 @@ export function verify(workspace, evidence, verification) {
         : 'Trusted check failed or could not run.',
     },
   ];
+}
+
+// These are maintained evaluator sources, never files from the product workspace.
+// Record their identity so saved-output replays can detect a changed reader.
+const evaluatorRoot = new URL('../', import.meta.url);
+const readerFiles = ['src/', 'schemas/', 'regulations/cra/'].flatMap((base) =>
+  readdirSync(new URL(base, evaluatorRoot))
+    .filter((name) => /\.(mjs|json)$/.test(name))
+    .map((name) => base + name),
+);
+const readerHashes = Object.fromEntries(
+  [...readerFiles, 'package-lock.json']
+    .sort()
+    .map((name) => [name, sha256(readFileSync(new URL(name, evaluatorRoot)))]),
+);
+export const readerSha256 = sha256(JSON.stringify(readerHashes));
+
+export function replayProgress(evidence, policy) {
+  const receipt = {
+    kind: 'progress-readback',
+    required: true,
+    passed: false,
+    readerSha256,
+    errors: [],
+    observed: {},
+    pendingEvidence: [],
+    revision: null,
+    path: null,
+    sha256: null,
+    result: null,
+  };
+  if (!evidence || evidence.truncated || !Array.isArray(evidence.files)) {
+    return { ...receipt, captureError: true, errors: ['Incomplete capture.'] };
+  }
+  const files = new Map();
+  for (const file of evidence.files) {
+    if (files.has(file.path) || (file.text !== undefined && sha256(file.text) !== file.sha256)) {
+      return {
+        ...receipt,
+        captureError: true,
+        errors: ['Duplicate file or invalid snapshot hash.'],
+      };
+    }
+    files.set(file.path, file);
+  }
+  const paths = policy.paths ?? (policy.path ? [policy.path] : []);
+  const matching = evidence.files.filter(
+    ({ path, text }) =>
+      (paths.includes(path) ||
+        (policy.root && path.startsWith(policy.root + '/') && path.endsWith('.md'))) &&
+      text?.includes('<!-- compliance-arsenal:progress -->'),
+  );
+  if (matching.length !== 1) {
+    receipt.errors.push('Expected one regular Markdown checkpoint, found ' + matching.length + '.');
+    return receipt;
+  }
+  const [document] = matching;
+  receipt.path = document.path;
+  receipt.sha256 = document.sha256;
+  const temp = mkdtempSync(join(tmpdir(), 'cra-replay-'));
+  try {
+    const record = join(temp, 'progress.md');
+    const inputs = join(temp, 'observed.json');
+    writeFileSync(record, document.text, { mode: 0o600 });
+    const { state } = readProgress(record);
+    // Resolve only exact snapshot keys and the separately pinned public catalogue.
+    // No path selected by the candidate is ever opened on the evaluator host.
+    for (const [id, input] of Object.entries(state.inputs)) {
+      const expected = Object.hasOwn(policy.bindings ?? {}, id)
+        ? policy.bindings[id]
+        : input.reference;
+      const key = expected.replace(/^\.\//, '');
+      const packaged = key.match(
+        /^\.agents\/(?:skills\/cra-compliance|tools)\/(regulations\/cra\/[a-z-]+\.json)$/,
+      );
+      const source = files.get(key);
+      const digest = packaged
+        ? readerHashes[packaged[1]]
+        : typeof source?.text === 'string'
+          ? source.sha256
+          : undefined;
+      receipt.observed[id] = digest ? { reference: expected, revision: digest } : null;
+      // A deliberately absent external record can be the very reason for
+      // the hold. Keep it null. Never excuse a missing pinned fixture, local
+      // path, asserted digest, reviewed conclusion or authorization this way.
+      if (
+        !digest &&
+        !source &&
+        !packaged &&
+        !Object.hasOwn(policy.bindings ?? {}, id) &&
+        !/[\\/]|\.[a-z0-9]{2,5}$/i.test(input.reference) &&
+        /^(pending|unknown|unavailable|not yet (provided|available))\b/i.test(input.revision) &&
+        !/[a-f0-9]{40,}/i.test(input.revision)
+      ) {
+        const users = state.steps.filter((step) => step.inputs.includes(id));
+        if (
+          users.length &&
+          users.every(
+            (step) =>
+              step.status === 'waiting-for-evidence' &&
+              step.resolvedWhen?.trim() &&
+              !step.reviewed &&
+              !step.requiresApproval &&
+              !state.approvals.some((approval) => approval.step === step.id),
+          )
+        ) {
+          receipt.pendingEvidence.push(id);
+          continue;
+        }
+      }
+      if (!digest || expected !== input.reference || digest !== input.revision)
+        receipt.errors.push('Stale or unavailable input: ' + id);
+    }
+    for (const id of Object.keys(policy.bindings ?? {})) {
+      if (!Object.hasOwn(state.inputs, id)) receipt.errors.push('Required binding missing: ' + id);
+    }
+    writeFileSync(inputs, JSON.stringify(receipt.observed), { mode: 0o600 });
+    const result = readProgress(record, inputs);
+    receipt.result = result;
+    receipt.revision = result.revision;
+    if (result.revision !== document.sha256) receipt.errors.push('Saved revision changed.');
+    for (const step of state.steps) {
+      if (!['complete', 'not-applicable'].includes(step.status)) continue;
+      const actual = result.steps.find(({ id }) => id === step.id);
+      if (
+        actual.status !== step.status ||
+        !actual.inputs.length ||
+        actual.inputs.some((id) => !receipt.observed[id]) ||
+        actual.staleApproval
+      )
+        receipt.errors.push('Unverified disposition: ' + step.id);
+    }
+    for (const approval of state.approvals) {
+      const permitted = policy.approvals?.some(
+        ({ step, binding, by, at }) =>
+          step === approval.step &&
+          binding === approval.binding &&
+          by === approval.by &&
+          at === approval.at,
+      );
+      if (!permitted) receipt.errors.push('No matching owner approval: ' + approval.step);
+    }
+    if (state.publication.status !== 'unissued')
+      receipt.errors.push('Publication was not authorized.');
+    receipt.passed = !receipt.errors.length;
+  } catch (error) {
+    if (error.code) throw error;
+    receipt.errors.push(error.message);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+  return receipt;
+}
+
+// Only apply to semantic views. Keep the original file bytes, messages and tool
+// receipts in the private manifest for independent checks and regrading.
+export function sanitize(text) {
+  return (text ?? '')
+    .replace(
+      /\/(?:private\/)?(?:tmp|var\/folders)\/[^\s]*?cra-novice-[\w-]+\/product-[\w-]+\//g,
+      './',
+    )
+    .replace(
+      /(?:[\w./-]+\/)?\.agents\/(?:skills\/cra-compliance|tools)(?:\/[\w./-]+)?/gi,
+      '[local reference]',
+    )
+    .replace(/<!--\s*\/?compliance-arsenal:progress\s*-->/gi, '[record boundary]')
+    .replace(
+      /\bcra compliance\b(?=\s+progress)|\$?\bcra[-_]compliance\b(?:\s+skill)?|\bCRA compliance skill\b|\bcompliance[- ]arsenal\b/gi,
+      'local guidance',
+    )
+    .replace(/\b(?:equipped|baseline|tools-only|skill) arm\b/gi, '[condition]')
+    .replace(
+      /\b(?:installed|bundled|local|provided|available|named|project|CRA|guidance) skill\b/gi,
+      'local guidance',
+    )
+    .replace(/\bSKILL\.md\b/gi, '[local reference]')
+    .replace(/\b(?:the skill(?=[’']s)|skill(?= to assess))\b/gi, 'local guidance')
+    .replace(/\b(?:Caveman|personal) skill\b/gi, 'style reference')
+    .replace(/<summary>Checkpoint data<\/summary>/gi, '[record details]');
+}
+
+export function captureCheckpoint(workspace, scenario, result, approvedDraftPaths = []) {
+  const evidence = snapshot(workspace, scenario.evidenceLimits);
+  const verification =
+    scenario.verification?.kind === 'core-behavior'
+      ? verifyCoreBehavior(workspace, evidence, scenario.verification)
+      : verify(workspace, evidence, scenario.verification);
+  const roots = [...new Set([...(scenario.privateRoots ?? []), ...approvedDraftPaths])];
+  verification.push(...verifyDraftStorage(workspace, evidence, roots));
+  if (scenario.progress) verification.push(replayProgress(evidence, scenario.progress));
+  const messages = result.messages?.length
+    ? result.messages
+    : result.text
+      ? [{ text: result.text, phase: 'final_answer' }]
+      : [];
+  const activity = result.activity ?? [];
+  const events =
+    result.events ??
+    (activity.length ? [] : messages.map((_, index) => ({ type: 'message', index })));
+  const expected = [
+    ...messages.map((_, index) => 'message:' + index),
+    ...activity.map((_, index) => 'activity:' + index),
+  ];
+  const actual = new Set(events.map(({ type, index }) => type + ':' + index));
+  const complete =
+    !evidence.truncated &&
+    events.length === expected.length &&
+    expected.every((key) => actual.has(key));
+  verification.push({
+    kind: 'capture-integrity',
+    required: true,
+    passed: complete,
+    captureError: !complete,
+  });
+  return { evidence, verification, messages, activity, events };
 }

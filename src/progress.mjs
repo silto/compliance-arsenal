@@ -18,14 +18,27 @@ import {
 import { dirname, join, resolve } from 'node:path';
 import { compileSchema, readJson, validateRecord } from './validation.mjs';
 
+import {
+  isPreparation,
+  planRequirements,
+  preserveWork,
+  reconcileCoverage,
+  requirementRevision,
+  seedProgress,
+} from './coverage.mjs';
+import { finished, runnable, projectHandoff, progressView } from './handoff.mjs';
+
 const validateProgress = compileSchema('../schemas/project-progress.json');
 const start = '<!-- compliance-arsenal:progress -->';
 const end = '<!-- /compliance-arsenal:progress -->';
 const dataStart = '\n<details>\n<summary>Checkpoint data</summary>\n\n' + '~~~json\n';
 const dataEnd = '\n~~~\n</details>\n' + end;
-const runnable = new Set(['ready', 'approved', 'recheck', 'verify-inputs']);
-const finished = new Set(['complete', 'not-applicable']);
+
 const statusLabels = {
+  'waiting-for-evidence': 'Waiting for evidence',
+  'fix-needed': 'Fix needed',
+  'retest-needed': 'Retest needed',
+  declined: 'Declined',
   complete: 'Complete',
   'not-applicable': 'Does not apply',
   ready: 'To check',
@@ -54,6 +67,12 @@ function validateState(state) {
   }
   if (state.approvals.some(({ step }) => !knownSteps.has(step)))
     throw new Error('Each approval must name an existing step.');
+  for (const item of state.deliverables) {
+    if (item.dependsOn?.some((id) => !knownSteps.has(id)))
+      throw new Error('Each deliverable dependency must name a recorded step.');
+  }
+  if (new Set(state.deliverables.map((item) => item.name)).size !== state.deliverables.length)
+    throw new Error('Use distinct deliverable names.');
   return state;
 }
 
@@ -133,6 +152,12 @@ function readObserved(file, state) {
 function assessProgress(state, observed) {
   const known = new Map();
   const recordedSteps = new Map(state.steps.map((step) => [step.id, step]));
+  const plannedActions = new Map(
+    (isPreparation(state) ? planRequirements(state.assessment.route).steps : []).map((row) => [
+      row.id,
+      row.action,
+    ]),
+  );
   const { id, regulation, sourceVersion, scope, workflow, workflowVersion } = state.assessment;
   const assessment = [id, regulation, sourceVersion, scope, workflow, workflowVersion];
   const steps = state.steps.map((step) => {
@@ -150,6 +175,10 @@ function assessProgress(state, observed) {
         state.version,
         assessment,
         step.id,
+        requirementRevision(step.id),
+        /^(scope-route|review-package|article-32-|annex-viii-)/.test(step.id)
+          ? state.assessment.route
+          : null,
         step.title,
         step.action,
         step.owner,
@@ -164,7 +193,9 @@ function assessProgress(state, observed) {
     const row = {
       id: step.id,
       title: step.title,
+      recordedStatus: step.status,
       status: step.status,
+      resolvedWhen: step.resolvedWhen,
       reason: step.reason,
       action: step.action,
       owner: step.owner,
@@ -174,19 +205,38 @@ function assessProgress(state, observed) {
       binding,
     };
     known.set(step.id, row);
-    const approval = state.approvals.find(
+    const decision = state.approvals.findLast(
       (approval) => approval.step === step.id && approval.binding === binding,
     );
+    const approval = decision?.decision === 'granted' ? decision : undefined;
     const changed = inputs.filter(([id, reference, revision]) => {
       const current = Object.hasOwn(observed, id) ? observed[id] : null;
       return current && (current.reference !== reference || current.revision !== revision);
     });
     const unavailable = inputIds.filter(
-      (id) => Object.hasOwn(observed, id) && observed[id] === null,
+      (id) => !Object.hasOwn(observed, id) || observed[id] === null,
     );
-    if (dependencies.some((dependency) => !finished.has(dependency.status))) {
+    if (changed.length) row.changedInputs = changed.map(([id]) => id);
+    if (unavailable.length) row.unavailableInputs = unavailable;
+    const blockedBy = dependencies
+      .filter((dependency) => !finished.has(dependency.status))
+      .map((row) => row.id);
+    if (
+      step.requiresApproval &&
+      state.approvals.some((item) => item.step === step.id) &&
+      (!approval || changed.length || unavailable.length || blockedBy.length)
+    )
+      row.staleApproval = true;
+    if (blockedBy.length) {
+      row.blockedBy = blockedBy;
       row.status = 'depends-on';
       row.reason = 'Resolve the earlier steps this action depends on.';
+    } else if (
+      step.status === 'declined' ||
+      (step.requiresApproval && decision?.decision === 'revoked')
+    ) {
+      row.status = 'declined';
+      row.action = 'Keep the affected work paused until the owner reopens the decision.';
     } else if (changed.length || (finished.has(step.status) && step.reviewed !== binding)) {
       row.status = 'recheck';
       row.reason = changed.length
@@ -194,13 +244,11 @@ function assessProgress(state, observed) {
         : 'The reviewed scope, action or inputs changed. Review this step again.';
       row.action = 'Reconcile the affected inputs and update this step.';
       row.owner = 'Agent';
-      row.changedInputs = changed.map(([id]) => id);
-    } else if (finished.has(step.status) && unavailable.length) {
+    } else if (finished.has(step.status) && (unavailable.length || !inputIds.length)) {
       row.status = 'verify-inputs';
       row.reason = 'Evidence for this completed step could not be verified.';
       row.action = 'Recover access to the affected evidence before relying on this step.';
       row.owner = 'Agent';
-      row.unavailableInputs = unavailable;
     } else if (finished.has(step.status)) {
       if (step.requiresApproval && !approval && step.status === 'complete') {
         row.status = 'needs-approval';
@@ -210,7 +258,19 @@ function assessProgress(state, observed) {
       if (step.requiresApproval && approval) row.approval = approval;
     } else if (step.status === 'waiting-for-fact') {
       row.status = 'needs-fact';
-    } else if (inputIds.some((id) => !Object.hasOwn(observed, id) || observed[id] === null)) {
+    } else if (step.status === 'waiting-for-evidence') {
+      // A generated instruction describes the work. Copying it into the
+      // resolution field cannot establish that an outside dependency exists.
+      if (step.resolvedWhen.trim() === plannedActions.get(step.id)) {
+        row.status = 'recheck';
+        row.owner = 'Agent';
+        row.reason = 'The resolution condition repeats the original checklist instruction.';
+        row.action =
+          'Check available evidence. Identify the specific missing proof, who can supply it and how to verify it.';
+      } else {
+        row.status = step.status;
+      }
+    } else if (unavailable.length) {
       row.status = 'verify-inputs';
       row.reason = 'Check the applicable recorded inputs before continuing.';
       row.action = 'Verify the current versions of the listed inputs.';
@@ -220,7 +280,7 @@ function assessProgress(state, observed) {
       row.approval = approval;
       if (!approval) row.action = 'Ask the owner to approve this action. ' + step.action;
     } else {
-      row.status = 'ready';
+      row.status = step.status === 'open' ? 'ready' : step.status;
     }
     return row;
   });
@@ -239,6 +299,7 @@ function text(value) {
 function renderSection(state) {
   const { assessment, deliverables, publication } = state;
   const { next, steps } = assessProgress(state, state.inputs);
+  const coverage = reconcileCoverage(state, steps);
   const entries = [
     start,
     '## CRA Compliance progress',
@@ -257,6 +318,19 @@ function renderSection(state) {
       ' · ' +
       text(assessment.sourceVersion),
     '',
+    ...(coverage.scope === 'preparation'
+      ? [
+          '**Coverage** · ' +
+            coverage.missing.length +
+            ' missing · ' +
+            coverage.unsupported.length +
+            ' unsupported · ' +
+            coverage.open.length +
+            ' open' +
+            (coverage.catalogueChanged ? ' · Reconcile catalogue' : ''),
+          '',
+        ]
+      : []),
     '**Next** · ' +
       (next
         ? statusLabels[next.status] +
@@ -299,6 +373,9 @@ function renderSection(state) {
             text(row.pendingFact.resolvedWhen),
         );
       }
+      if (!finished.has(row.status))
+        lines.push('  - ' + text(row.owner) + ' · ' + text(row.action));
+      if (row.resolvedWhen) lines.push('  - Resolve when · ' + text(row.resolvedWhen));
       if (row.approval)
         lines.push('  - Approval · ' + text(row.approval.by) + ' · ' + row.approval.at);
       if (row.timing && !finished.has(row.status)) lines.push('  - Timing · ' + text(row.timing));
@@ -328,19 +405,69 @@ function renderSection(state) {
   return entries.join('\n') + dataStart + data + dataEnd;
 }
 
-export function readProgress(file, observations) {
+export function readProgress(file, observations, options = {}) {
   const { content, revision } = readDocument(resolve(file));
   const { state } = readSection(content);
   if (!state && observations) throw new Error('Save a checkpoint before checking current inputs.');
   const progress = state
     ? assessProgress(state, readObserved(observations, state))
     : { next: null, steps: [] };
-  return { revision, state, ...progress };
+  if (!state) return progressView({ revision, state, ...progress }, options);
+  const coverage = reconcileCoverage(state, progress.steps);
+  const handoff = projectHandoff(state, progress.steps, coverage, options);
+  return progressView({ revision, state, ...progress, coverage, handoff }, options);
 }
 
-export function saveProgress(file, input, revision) {
+// A patch replaces complete named rows, never the whole list. Validate the
+// resulting graph under the same lock as the revision check and atomic write.
+function patchProgress(prior, patch) {
+  if (
+    !prior ||
+    !patch ||
+    typeof patch !== 'object' ||
+    Array.isArray(patch) ||
+    !Object.keys(patch).length ||
+    Object.keys(patch).some(
+      (key) =>
+        !['stage', 'inputs', 'steps', 'deliverables', 'approvals', 'publication'].includes(key),
+    )
+  )
+    throw new Error('Supply only named changes to an existing checkpoint.');
+  const state = structuredClone(prior);
+  for (const [field, key] of [
+    ['steps', 'id'],
+    ['deliverables', 'name'],
+  ]) {
+    if (!Object.hasOwn(patch, field)) continue;
+    const changes = patch[field];
+    if (
+      !Array.isArray(changes) ||
+      new Set(changes.map((item) => item[key])).size !== changes.length
+    )
+      throw new Error('Supply distinct rows for each patch.');
+    for (const item of changes) {
+      const index = state[field].findIndex((row) => row[key] === item[key]);
+      if (index === -1) state[field].push(item);
+      else state[field][index] = item;
+    }
+  }
+  if ('stage' in patch) state.assessment.stage = patch.stage;
+  if ('publication' in patch) state.publication = patch.publication;
+  if ('inputs' in patch) {
+    if (!patch.inputs || typeof patch.inputs !== 'object' || Array.isArray(patch.inputs))
+      throw new Error('Supply named inputs.');
+    state.inputs = { ...state.inputs, ...patch.inputs };
+  }
+  if ('approvals' in patch) {
+    if (!Array.isArray(patch.approvals)) throw new Error('Supply an array of approval receipts.');
+    state.approvals.push(...patch.approvals);
+  }
+  return state;
+}
+
+export function saveProgress(file, input, revision, options = {}) {
   const path = resolve(file);
-  const state = validateState(readJson(input === '-' ? 0 : input, 'Checkpoint'));
+  const data = readJson(input === '-' ? 0 : input, 'Checkpoint');
   const lock = path + '.compliance-arsenal.lock';
   let lockHandle;
   try {
@@ -356,6 +483,17 @@ export function saveProgress(file, input, revision) {
     if (current.revision !== revision)
       throw new Error('The progress record changed. Reload and reconcile before saving.');
     const { offset, limit, state: prior } = readSection(current.content);
+    const state = options.patch ? patchProgress(prior, data) : data;
+    if (options.seed) seedProgress(state, options.route);
+    validateState(state);
+    if (
+      prior &&
+      !options.seed &&
+      (prior.assessment.route !== state.assessment.route ||
+        prior.assessment.catalogue !== state.assessment.catalogue)
+    )
+      throw new Error('Review the scope change and explicitly seed the reconciled catalogue.');
+    preserveWork(prior, state);
     if (prior && prior.assessment.id !== state.assessment.id)
       throw new Error('The progress record belongs to a different assessment.');
     const newline = current.content.includes('\r\n') ? '\r\n' : '\n';
@@ -398,7 +536,14 @@ export function saveProgress(file, input, revision) {
         throw new Error('The progress record changed. Reload and reconcile before saving.');
       renameSync(pending, path);
     }
-    return { revision: sha256(content) };
+    const coverage = reconcileCoverage(state, assessProgress(state, state.inputs).steps);
+    return {
+      revision: sha256(content),
+      missing: coverage.missing,
+      unsupported: coverage.unsupported,
+      catalogueChanged: coverage.catalogueChanged,
+      readbackRequired: true,
+    };
   } finally {
     try {
       if (temporary) rmSync(temporary, { recursive: true, force: true });

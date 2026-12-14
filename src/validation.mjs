@@ -204,3 +204,57 @@ export function verifyArtifact(directory, artifact, directoryLabel = 'case direc
     if (descriptor !== undefined) closeSync(descriptor);
   }
 }
+
+// Intake can precede both the profile and a known signal time. Reuse the
+// existing field validators, without manufacturing dates or identity values.
+const intakeSchema = readJson(
+  new URL('../schemas/article-14-case.json', import.meta.url),
+  'Case schema',
+);
+delete intakeSchema.$id;
+intakeSchema.required = ['mode', 'summary'];
+delete intakeSchema.properties.assessments.required;
+intakeSchema.properties.reviewer = { $ref: '#/definitions/text' };
+intakeSchema.properties.returnPoint = { $ref: '#/definitions/text' };
+intakeSchema.properties.drafts = { $ref: '#/definitions/references' };
+const validateIntake = ajv.compile(intakeSchema);
+const validateTime = ajv.compile({ type: 'string', format: 'utc-timestamp' });
+
+export function loadIntake(file, asOf) {
+  validateRecord(asOf, 'Current time', validateTime);
+  const input = loadRecord(file === '-' ? 0 : file, 'Intake', validateIntake);
+  const incident = { evidence: [], affectedReleaseIds: [], ...input };
+  const evidenceById = indexRecords(incident.evidence, 'evidence');
+  const current = Date.parse(asOf);
+  const checkTime = (time) => {
+    if (time && Date.parse(time) > current)
+      throw new Error('Recorded event is later than the intake time.');
+  };
+  checkTime(incident.firstSignalAt);
+  checkTime(incident.firstReviewedAt);
+  checkTime(incident.approval?.at);
+  if (Date.parse(incident.firstReviewedAt) < Date.parse(incident.firstSignalAt))
+    throw new Error('First review precedes the recorded first signal.');
+  if (incident.evidence.some((item) => item.artifact))
+    throw new Error(
+      'Use private evidence references for partial intake. Verify artifacts with the approved profile and case.',
+    );
+  incident.assessments ??= {};
+  for (const trigger of triggers) {
+    const assessment = (incident.assessments[trigger] ??= {
+      status: 'under-assessment',
+      reason: 'No decision recorded.',
+      evidenceIds: [],
+    });
+    checkTime(assessment.awarenessAt);
+    for (const id of assessment.evidenceIds) requireReference(evidenceById, id, 'Assessment');
+    const actions = incident.actions?.[trigger];
+    checkTime(actions?.mitigationAvailableAt);
+    for (const stage of stages) {
+      checkTime(actions?.[stage]?.submittedAt);
+      requireReference(evidenceById, actions?.[stage]?.receiptEvidenceId, 'Submission');
+    }
+  }
+  requireReference(evidenceById, incident.userCommunication?.evidenceId, 'User communication');
+  return { incident, evidenceById, asOf };
+}

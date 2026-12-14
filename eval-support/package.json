@@ -11,5 +11,8 @@
   "scripts": {
     "smoke": "node smoke.mjs",
     "eval": "node promptfoo.mjs"
+  },
+  "devDependencies": {
+    "js-yaml": "5.5.0"
   }
 }

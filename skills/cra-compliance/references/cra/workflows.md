@@ -1,6 +1,6 @@
 # Choose the CRA workflow
 
-Open the entry file for the user's goal. For a live incident, lead with the immediate next action. For an existing record, resume from its first open action.
+Use the [decision guidance](../operating-rules.md#explain-the-current-action) throughout, including when a route below suggests a short question. Treat example prompts as the fact to elicit. Supply the purpose, product context and consequence before asking. Open the entry file for the user's goal. For a live incident, lead with the immediate next action. For an existing record, resume from its first open action.
 
 ## First-use choices
 

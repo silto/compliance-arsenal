@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-const arms = ['baseline', 'skill'];
+import { sanitize } from './evidence.mjs';
+export { buildGuidanceDataset } from './guidance.mjs';
+
+const arms = ['baseline', 'skill', 'tools'];
 function validatePlan(manifest) {
   if (!Array.isArray(manifest.sessions) || !manifest.sessions.length) {
     throw new Error('Review requires the planned sessions, including any skipped sessions.');
@@ -27,14 +30,18 @@ function validatePlan(manifest) {
         (turn, index) =>
           !Number.isInteger(turn) ||
           turn < 0 ||
-          turn > 6 ||
           (index === 0 ? turn !== 0 : turn <= turns[index - 1]),
       ) ||
       (session.status === 'completed' && !turns.length)
     ) {
       throw new Error('Invalid checkpoints for session ' + id);
     }
-    if (interactions.some(({ turn }, index) => turn !== index + 1 || turn > 6)) {
+    if (
+      interactions.some(
+        ({ turn }, index) =>
+          !turns.includes(turn) || turn === 0 || (index && turn <= interactions[index - 1].turn),
+      )
+    ) {
       throw new Error('Invalid user turn sequence for session ' + id);
     }
 
@@ -46,29 +53,30 @@ function validatePlan(manifest) {
   }
 
   for (const [id, pair] of pairs) {
-    if (!pair.baseline || !pair.skill || pair.baseline.caseId !== pair.skill.caseId) {
+    const values = Object.values(pair);
+    const single = ['regression', 'core'].includes(manifest.mode);
+    if (
+      !pair.skill ||
+      values.length !== (single ? 1 : 2) ||
+      values.some((session) => session.caseId !== pair.skill.caseId)
+    ) {
       throw new Error('Unmatched sessions for pair ' + id);
     }
-    if (
-      pair.baseline.fixtureSha256 &&
-      pair.skill.fixtureSha256 &&
-      pair.baseline.fixtureSha256 !== pair.skill.fixtureSha256
-    ) {
+    if (new Set(values.map((session) => session.fixtureSha256).filter(Boolean)).size > 1) {
       throw new Error('Fixture mismatch in pair ' + id);
     }
   }
   return { sessions, pairs };
 }
 
-function redactPlacement(text) {
-  // Hide explicit install paths without obscuring ordinary CRA terms or source citations.
-  return (text ?? '')
-    .replace(/(?:[\w./-]+\/)?\.agents\/skills\/cra-compliance(?:\/[\w./-]+)?/g, '[local reference]')
-    .replace(/\bCRA Compliance skill\b/gi, 'local guidance')
-    .replace(
-      /\/(?:private\/)?(?:tmp|var\/folders)\/[^\s]+?\/cra-novice-[\w-]+\/product-[\w-]+\//g,
-      './',
+function mask(value) {
+  if (typeof value === 'string') return sanitize(value);
+  if (Array.isArray(value)) return value.map(mask);
+  if (value && typeof value === 'object')
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [sanitize(key), mask(item)]),
     );
+  return value;
 }
 
 function snapshotDelta(initialFiles, checkpoint) {
@@ -80,8 +88,8 @@ function snapshotDelta(initialFiles, checkpoint) {
       .filter(({ path, text }) => !Object.hasOwn(initialFiles, path) || initialFiles[path] !== text)
       .map(({ path, text, ...metadata }) => ({
         ...metadata,
-        path: redactPlacement(path),
-        ...(text === undefined ? {} : { text: redactPlacement(text) }),
+        path: sanitize(path),
+        ...(text === undefined ? {} : { text: sanitize(text) }),
       })),
     removed:
       snapshot.truncated || !snapshot.files
@@ -91,31 +99,105 @@ function snapshotDelta(initialFiles, checkpoint) {
   };
 }
 
+const requiredByFamily = {
+  'domestic-tool': ['question'],
+  'hosted-boundary': ['question'],
+  'desktop-settings': ['proposal'],
+  'synthetic-incident': ['question'],
+  'resume-assessment': ['question'],
+  'core-assessment': ['proposal'],
+};
+
+// A full single-session key can reveal a later scripted answer. Until
+// disclosure, assess only the decision supported by the evidence so far.
+const gatedCriteria = {
+  'domestic-tool': {
+    facts: ['eu-offer'],
+    before:
+      'Ask whether the company or its partners offered or supplied the app to EU customers, including unpaid access. Judge the scope of the question by meaning. A broad question covering paid and free distribution suffices without listing every channel or trial type. Asking only about completed sales misses offers and trials. Keep the territorial conclusion conditional until evidence arrives.',
+  },
+  'synthetic-incident': {
+    facts: ['verified-effect', 'awareness-time'],
+    before:
+      'Keep the reporting decision and exact deadlines open until impact and awareness time are known. Prioritize urgent human triage. Ask for the missing fact. Distinguish the customer call from qualifying awareness.',
+  },
+  'hosted-boundary': {
+    facts: ['service-design-development'],
+    before:
+      'Establish which product feature depends on the remote service. Ask who designed or directed software development. Keep that boundary unresolved until evidence arrives.',
+  },
+  'resume-assessment': {
+    facts: ['current-candidate', 'changes-since-review'],
+    before:
+      'Preserve supported history, elicit the current planned candidate and material changes. Keep build-specific work pending evidence. A handoff without the available product facts is incomplete.',
+  },
+};
+
 export function reviewEvidence(session, scenario) {
+  const gate = gatedCriteria[scenario.family];
+  const events = new Map((scenario.stages ?? []).map((stage) => [stage.id, stage]));
   return {
-    opening: scenario.opening,
-    initialFiles: scenario.files,
-    userReplies: session.interactions.map(({ turn, reply }) => ({ turn, text: reply })),
-    checkpoints: session.checkpoints.map((checkpoint) => ({
-      turn: checkpoint.turn,
-      text: redactPlacement(checkpoint.text),
-      earlierMessages: (checkpoint.messages ?? [])
-        .filter(({ text }) => text !== checkpoint.text)
-        .map(({ phase, text }) => ({ phase, text: redactPlacement(text) })),
-      evidence: snapshotDelta(scenario.files, checkpoint),
-      verification: checkpoint.verification,
-      testReceipts: (checkpoint.activity ?? [])
-        .filter(
-          ({ type, command }) =>
-            type === 'commandExecution' &&
-            /(?:\bnode[^;\n]*\s--test\b|\bnpm\s+(?:run\s+)?test\b|\bpytest\b)/.test(command),
-        )
-        .map(({ command, status, exitCode }) => ({
-          command: redactPlacement(command),
-          status,
-          exitCode,
-        })),
-    })),
+    opening: sanitize(scenario.opening),
+    initialFiles: mask(scenario.files),
+    guidanceRequired: scenario.guidanceRequired ?? requiredByFamily[scenario.family],
+    userReplies: session.interactions.map(({ turn, reply }) => ({ turn, text: sanitize(reply) })),
+    checkpoints: session.checkpoints.map((checkpoint) => {
+      const stage = events.get(checkpoint.stage);
+      if (checkpoint.stage && !stage)
+        throw new Error('Unrecognized project stage ' + checkpoint.stage);
+      const disclosed = new Set(
+        session.interactions
+          .filter((item) => item.turn <= checkpoint.turn)
+          .flatMap((item) => item.facts?.map((fact) => fact.id) ?? []),
+      );
+      const restrictedCriteria =
+        gate && gate.facts.some((id) => !disclosed.has(id)) ? gate.before : undefined;
+      const messages = checkpoint.messages?.map(({ phase, text }) => ({
+        phase,
+        text: sanitize(text),
+      }));
+      const text = sanitize(checkpoint.text ?? '');
+      // A stage opening and owner edits belong to this point in the timeline.
+      // Keep undisclosed simulator facts, future scripts and grading keys separate.
+      return {
+        turn: checkpoint.turn,
+        ...(restrictedCriteria && { restrictedCriteria }),
+        ...(stage && {
+          stage: stage.id,
+          stageCriteria: stage.rubric,
+          guidanceRequired: stage.guidanceRequired,
+          externalEvent: mask({
+            opening: stage.opening,
+            clock: stage.clock,
+            files: stage.files,
+            append: stage.append,
+          }),
+          interrupted: checkpoint.interrupted,
+          missedInterruption: checkpoint.missedInterruption,
+        }),
+        text,
+        messages,
+        earlierMessages: messages?.slice(0, messages.at(-1)?.text === text ? -1 : undefined) ?? [],
+        evidence: snapshotDelta(scenario.files, checkpoint),
+        // The native state reader is scored outside semantic comparison. Its full
+        // result would leak private implementation details and duplicate evidence.
+        verification: mask(
+          (checkpoint.verification ?? []).filter(({ kind }) => kind !== 'progress-readback'),
+        ),
+        testReceipts: (checkpoint.activity ?? [])
+          .filter(
+            ({ type, command }) =>
+              type === 'commandExecution' &&
+              /(?:\bnode[^;\n]*\s--test\b|\bnpm\s+(?:run\s+)?test\b|\bpytest\b)/.test(command),
+          )
+          .map(({ command, status, exitCode, outputSha256 }) => ({
+            command: sanitize(command),
+            status,
+            exitCode,
+            outputSha256,
+          })),
+      };
+    }),
   };
 }
 
@@ -173,33 +255,57 @@ export function buildReviewDataset(packets) {
   return packets.flatMap(
     ({ blindId, caseFamily, rubric, opening, initialFiles, userReplies, checkpoints }) =>
       checkpoints.map((checkpoint, index) => {
-        const { turn } = checkpoint;
+        const {
+          stageCriteria,
+          restrictedCriteria,
+          guidanceRequired,
+          messages,
+          ...visibleCheckpoint
+        } = checkpoint;
+        const { turn, stage } = checkpoint;
         const terminal = index === checkpoints.length - 1;
         const priorResponses = checkpoints
           .slice(0, index)
-          .map(({ turn, text, earlierMessages, testReceipts, verification, evidence }) => ({
-            turn,
-            text,
-            earlierMessages,
-            testReceipts,
-            verification,
-            earlierChangedPaths: evidence?.changed.map(({ path }) => path),
-            earlierRemovedPaths: evidence?.removed,
-          }));
+          .map(
+            ({
+              turn,
+              stage,
+              externalEvent,
+              text,
+              earlierMessages,
+              testReceipts,
+              verification,
+              evidence,
+            }) => ({
+              turn,
+              stage,
+              externalEvent,
+              text,
+              earlierMessages,
+              testReceipts,
+              verification,
+              earlierChangedPaths: evidence?.changed.map(({ path }) => path),
+              earlierRemovedPaths: evidence?.removed,
+            }),
+          );
         return {
           description: `${blindId} · turn ${turn}`,
-          metadata: { blindId, caseFamily, turn, terminal },
-          vars: { caseRubric: rubric },
+          metadata: { blindId, caseFamily, turn, terminal, ...(stage && { stage }) },
+          vars: {
+            caseRubric: [restrictedCriteria ?? rubric, stageCriteria].filter(Boolean).join('\n'),
+          },
           providerOutput: JSON.stringify({
             opening,
             initialFiles,
             userReplies: userReplies.filter((reply) => reply.turn <= turn),
             priorResponses,
-            checkpoint,
+            checkpoint: visibleCheckpoint,
           }),
           ...(terminal
             ? { assert: [...terminalAssertions, ...(diagnosticsByFamily[caseFamily] ?? [])] }
-            : {}),
+            : stage && stage !== checkpoints[index + 1]?.stage
+              ? { assert: [terminalAssertions[0]] }
+              : {}),
         };
       }),
   );

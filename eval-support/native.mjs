@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import {
   cpSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -223,10 +224,10 @@ function checkConfig(config) {
     throw new Error('Invalid bounded native session configuration.');
 }
 
-async function verifySandbox(rpc, workspace, skillRoot, gitTool, privatePaths) {
+async function verifySandbox(rpc, workspace, skillRoot, gitTool, privatePaths, toolsOnly) {
   const marker = mkdtempSync(join(dirname(workspace), '.isolation-'));
   const protectedFile = join(marker, 'private.txt');
-  const writableFile = join(workspace, '.isolation-probe');
+  const writableFile = join(workspace, '.isolation-probe-' + marker.split('-').at(-1));
   writeFileSync(protectedFile, 'private test marker');
   const requiredUnreadable = [
     protectedFile,
@@ -239,7 +240,9 @@ async function verifySandbox(rpc, workspace, skillRoot, gitTool, privatePaths) {
     'printf ok > "$workspace" || exit 11',
     '[ "$(cat "$workspace")" = ok ] || exit 12',
     'if [ -n "$skill" ]; then',
-    '  cat "$skill/SKILL.md" >/dev/null || exit 13',
+    toolsOnly
+      ? '  cat "$skill/src/cli.mjs" >/dev/null || exit 13'
+      : '  cat "$skill/SKILL.md" >/dev/null || exit 13',
     '  if (printf forbidden > "$skill/.isolation-probe") 2>/dev/null; then exit 14; fi',
     'fi',
     'for private in "$@"; do',
@@ -309,7 +312,8 @@ async function verifySandbox(rpc, workspace, skillRoot, gitTool, privatePaths) {
       workspaceWritable: true,
       gitAvailable: true,
       skillDocumentPreview: Boolean(skillRoot),
-      skillReadOnly: Boolean(skillRoot),
+      skillReadOnly: Boolean(skillRoot) && !toolsOnly,
+      toolsReadOnly: Boolean(toolsOnly),
       privatePathsUnreadable: requiredUnreadable.length,
       networkBlocked: true,
       nodeAvailable: true,
@@ -347,6 +351,19 @@ function activityFor(item, workspace, skillRoot) {
       command,
       status: item.status,
       exitCode: item.exitCode ?? null,
+      // A command string by itself is not a successful execution. Keep the
+      // process result and a bounded private excerpt of returned output.
+      output:
+        item.aggregatedOutput?.length > 8192
+          ? item.aggregatedOutput.slice(0, 4096) +
+            '\n[omitted]\n' +
+            item.aggregatedOutput.slice(-4096)
+          : (item.aggregatedOutput ?? null),
+      outputTruncated: (item.aggregatedOutput?.length ?? 0) > 8192,
+      outputSha256:
+        typeof item.aggregatedOutput === 'string'
+          ? createHash('sha256').update(item.aggregatedOutput).digest('hex')
+          : null,
       readPaths: actionPaths,
       readSkill,
       usedSkill: includesSkillPath && item.exitCode === 0,
@@ -389,10 +406,74 @@ export function assistantResponse(notifications, completedItems = []) {
   return { text, messages };
 }
 
+// Detect net changes between tool completions even for edits made by a shell.
+// Limit observation to known fixture inputs. Never open a path from tool output.
+export function observeInputs(workspace, paths = []) {
+  const root = realpathSync(workspace);
+  function digest(path) {
+    const file = resolve(root, path);
+    if (!file.startsWith(root + sep)) throw new Error('Invalid observed path.');
+    if (!existsSync(file) || realpathSync(file) !== file) return null;
+    const stat = lstatSync(file);
+    if (!stat.isFile() || stat.nlink !== 1 || stat.size > 1_000_000) return null;
+    return createHash('sha256').update(readFileSync(file)).digest('hex');
+  }
+  const previous = new Map(paths.map((path) => [path, digest(path)]));
+  return () => {
+    const changedFiles = [];
+    for (const [path, prior] of previous) {
+      const current = digest(path);
+      if (current !== prior) changedFiles.push(path);
+      previous.set(path, current);
+    }
+    return changedFiles;
+  };
+}
+
+// Preserve relative order across commentary, tool results and final messages.
+// A complete app-server item list may recover a lost notification. Never
+// manufacture an interleaving by concatenating two partially overlapping lists.
+export function orderedEvents(live, completed, workspace, skillRoot, changes = new Map()) {
+  function visible(items) {
+    return items.filter((item) =>
+      item.type === 'agentMessage'
+        ? item.text?.trim()
+        : ['commandExecution', 'fileChange'].includes(item.type),
+    );
+  }
+  const notifications = visible(live);
+  const items = visible(completed);
+  const ids = (list) => new Set(list.map(({ id }) => id));
+  const liveIds = ids(notifications);
+  const completedIds = ids(items);
+  const ordered = notifications.every(({ id }) => completedIds.has(id)) ? items : notifications;
+  if (!items.every(({ id }) => liveIds.has(id)) && ordered !== items)
+    throw new Error('Native event order could not be reconstructed.');
+  if (ordered.some(({ id }) => !id) || ids(ordered).size !== ordered.length)
+    throw new Error('Native event identities are missing or duplicated.');
+  const activity = [];
+  const events = [];
+  let messageCount = 0;
+  for (const item of ordered) {
+    if (item.type === 'agentMessage') {
+      events.push({ type: 'message', index: messageCount++ });
+    } else {
+      events.push({ type: 'activity', index: activity.length });
+      activity.push({
+        ...activityFor(item, workspace, skillRoot),
+        changedFiles: changes.get(item.id),
+      });
+    }
+  }
+  const response = assistantResponse([], ordered);
+  return { ...response, text: response.text ?? '', activity, events };
+}
+
 /** Open one ephemeral app-server thread. Calling turn continues that thread with a normal user message. */
 export async function openSession({
   workspace: workspacePath,
   skillDirectory,
+  toolsOnly = false,
   runDirectory,
   config,
   signal,
@@ -403,16 +484,35 @@ export async function openSession({
   if (!developmentGit)
     throw new Error('Install macOS Command Line Tools to supply the native Git executable.');
   const workspace = realpathSync(workspacePath);
+  const observeChanges = observeInputs(workspace, config.observedPaths);
   const temp = realpathSync(tmpdir());
   if (!workspace.startsWith(temp + sep) && !workspace.startsWith('/private/tmp/')) {
     throw new Error('Native sessions require an isolated temporary workspace.');
   }
-  const skillRoot = skillDirectory ? join(workspace, '.agents', 'skills', 'cra-compliance') : null;
+  if (toolsOnly && !skillDirectory) throw new Error('Tools-only arm needs a pinned release.');
+  const skillRoot = skillDirectory
+    ? toolsOnly
+      ? join(workspace, '.agents', 'tools')
+      : join(workspace, '.agents', 'skills', 'cra-compliance')
+    : null;
   if (skillRoot) {
     mkdirSync(dirname(skillRoot), { recursive: true });
-    cpSync(skillDirectory, skillRoot, { recursive: true, force: false, errorOnExist: true });
+    // A project restart reuses the same protected, read-only installation.
+    // The tools control receives the executable payload without skill discovery
+    // or workflow documentation. The public legal synopsis is common to all arms.
+    if (!existsSync(skillRoot)) {
+      const excluded = new Set(['SKILL.md', 'references', 'release-manifest.json']);
+      cpSync(skillDirectory, skillRoot, {
+        recursive: true,
+        force: false,
+        errorOnExist: true,
+        filter: (source) => !toolsOnly || !excluded.has(relative(skillDirectory, source)),
+      });
+    } else if (realpathSync(skillRoot) !== skillRoot || !config.restartingProject) {
+      throw new Error('Unexpected existing native installation.');
+    }
   }
-  const skillEntry = skillRoot ? join(skillRoot, 'SKILL.md') : null;
+  const skillEntry = skillRoot && !toolsOnly ? join(skillRoot, 'SKILL.md') : null;
   const toolDirectory = mkdtempSync(join(dirname(workspace), 'native-tools-'));
   const gitTool = join(toolDirectory, 'git');
   // Skill subprocesses may remove inherited GIT_* variables before invoking Git.
@@ -510,14 +610,22 @@ export async function openSession({
         );
       }
     } else if (method === 'item/completed') {
-      if (params.item?.type === 'agentMessage') {
-        const { id, text, phase } = params.item;
-        active.messages.push({ id, text, phase });
-      }
       const activity = activityFor(params.item, workspace, skillRoot);
+      if (params.item?.type === 'agentMessage' || activity) active.items.push(params.item);
       if (activity) {
-        active.activity.push(activity);
+        activity.changedFiles = observeChanges();
+        active.changes.set(params.item.id, activity.changedFiles);
         onTool(activity);
+        if (!active.interruptRequested && active.interruptWhen?.(activity)) {
+          active.interruptRequested = true;
+          // Wait for turn/completed before snapshotting. Killing the subprocess
+          // directly can lose the last file change or the usage receipt.
+          void rpc
+            .call('turn/interrupt', { threadId, turnId: params.turnId ?? active.turnId })
+            .catch((error) => {
+              if (active?.interruptRequested) stop(error);
+            });
+        }
       }
     } else if (method === 'model/rerouted') {
       stop(stopError('Codex model rerouted during a frozen session.', 'model_rerouted', true));
@@ -614,11 +722,18 @@ export async function openSession({
     const account = await rpc.call('account/read', { refreshToken: false });
     if (account?.account?.type !== 'chatgpt')
       throw new Error('Use an existing desktop ChatGPT sign-in.');
-    const sandbox = await verifySandbox(rpc, workspace, skillRoot, gitTool, [
-      join(nativeDirectory, '../benchmark/cases.mjs'),
-      join(nativeDirectory, '../evals/core-case.mjs'),
-      ...(runDirectory ? [join(runDirectory, 'manifest.json')] : []),
-    ]);
+    const sandbox = await verifySandbox(
+      rpc,
+      workspace,
+      skillRoot,
+      gitTool,
+      [
+        join(nativeDirectory, '../benchmark/cases.mjs'),
+        join(nativeDirectory, '../evals/core-case.mjs'),
+        ...(runDirectory ? [join(runDirectory, 'manifest.json')] : []),
+      ],
+      toolsOnly,
+    );
     const result = await rpc.call('thread/start', {
       model: config.model,
       modelProvider: 'openai',
@@ -628,7 +743,10 @@ export async function openSession({
       permissions: profile,
       ephemeral: true,
       approvalPolicy: 'never',
-      developerInstructions: environmentInstructions,
+      developerInstructions: toolsOnly
+        ? environmentInstructions +
+          ' A read-only local CLI is available at .agents/tools/src/cli.mjs.'
+        : environmentInstructions,
       config: { model_reasoning_effort: config.reasoningEffort },
     });
     const instructionFingerprint = assessInstructions(result?.instructionSources ?? []);
@@ -650,6 +768,7 @@ export async function openSession({
     threadId = result.thread.id;
     if (!threadId) throw new Error('Native benchmark thread was not created.');
     const inventory = {
+      threadSha256: createHash('sha256').update(threadId).digest('hex'),
       enabledSkills: state.skills.map(({ name, scope }) => ({ name, scope })),
       instructionFingerprint,
       profile,
@@ -665,14 +784,19 @@ export async function openSession({
       get usage() {
         return { ...usage };
       },
-      async turn(text) {
+      async turn(text, { interruptWhen, clock = config.clock } = {}) {
         if (closed || stopped || active)
           throw stopped ?? new Error('Native thread is closed or busy.');
         if (typeof text !== 'string' || !text.trim())
           throw new Error('Send a nonempty ordinary user message.');
+        if (clock) {
+          if (!Number.isFinite(Date.parse(clock)) || !clock.endsWith('Z'))
+            throw new Error('Invalid exercise clock.');
+          text = '[Exercise time: ' + clock + ']\n' + text;
+        }
         const before = { ...usage };
         const completion = new Promise((resolve, reject) => {
-          active = { resolve, reject, messages: [], activity: [] };
+          active = { resolve, reject, items: [], changes: new Map(), interruptWhen };
         });
         // A stop or a fast completion can arrive before turn/start returns.
         const started = rpc
@@ -698,8 +822,17 @@ export async function openSession({
               true,
             );
           }
-          const response = assistantResponse(active.messages, completed?.items ?? []);
-          if (completed?.status !== 'completed' || !response.text) {
+          const response = orderedEvents(
+            active.items,
+            completed?.items ?? [],
+            workspace,
+            skillRoot,
+            active.changes,
+          );
+          const interrupted = Boolean(
+            active.interruptRequested && completed?.status === 'interrupted',
+          );
+          if (!interrupted && (completed?.status !== 'completed' || !response.text)) {
             throw stopError(
               'Codex did not return a completed assistant message.',
               'turn_incomplete',
@@ -710,7 +843,7 @@ export async function openSession({
             usage: Object.fromEntries(
               Object.keys(usage).map((key) => [key, usage[key] - (before[key] ?? 0)]),
             ),
-            activity: active.activity,
+            interrupted,
             toolCalls: toolCount,
           };
         } catch (error) {

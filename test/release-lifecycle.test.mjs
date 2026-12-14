@@ -80,6 +80,7 @@ function fixture(t) {
     const { state, next, revision } = expectNext(id, 'needs-approval');
     state.approvals.push({
       step: id,
+      decision: 'granted',
       binding: next.binding,
       by: 'Fictional manufacturer',
       at: '2026-12-08T10:00:00Z',
@@ -138,14 +139,14 @@ function fixture(t) {
 test('one coordinated release preserves unaffected work and requires evidence for each gate', (t) => {
   const product = fixture(t);
   const state = {
-    version: 1,
+    version: 2,
     assessment: {
       id: 'paper-fern-desktop',
       regulation: 'cra',
       sourceVersion: '2024/2847',
       scope: 'Paper Fern desktop 2.4',
-      workflow: 'preparation',
-      workflowVersion: '1',
+      workflow: 'release-gate',
+      workflowVersion: '2',
       stage: 'assessment',
     },
     inputs: {},
@@ -258,11 +259,13 @@ test('one coordinated release preserves unaffected work and requires evidence fo
   product.complete(approved, 'Exact build 28 has a matching production confirmation.');
   Object.assign(approved.state.deliverables[0], {
     status: 'complete',
+    dependsOn: ['release'],
     reference: 'production.json',
   });
   product.save(approved.state, approved.revision);
   const closed = product.read();
   assert.equal(closed.next, null);
+  assert.equal(closed.handoff.outcome, 'targeted-review-only');
   assert.equal(closed.state.deliverables[0].reference, 'production.json');
   assert.equal(closed.state.publication.status, 'unissued');
   assert.doesNotMatch(JSON.stringify(closed.state), /dashboard/i);
