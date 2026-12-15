@@ -10,10 +10,10 @@
       "additionalProperties": false,
       "required": ["id", "regulation", "sourceVersion", "scope", "workflow", "workflowVersion", "stage"],
       "properties": {
-        "id": {"$ref": "#/definitions/id"},
+        "id": {"description":"Stable identity of this assessment and product boundary.","$ref": "#/definitions/id"},
         "regulation": {"$ref": "#/definitions/id"},
         "sourceVersion": {"$ref": "#/definitions/text"},
-        "scope": {"$ref": "#/definitions/text"},
+        "scope": {"description":"Owner-facing description. Link decisions to named inputs and facts for their actual scope.","$ref": "#/definitions/text"},
         "workflow": {"$ref": "#/definitions/id"},
         "workflowVersion": {"const": "2"},
         "stage": {"$ref": "#/definitions/text"},
@@ -35,7 +35,7 @@
       "items": {"$ref": "#/definitions/ownerFact"}
     },
     "waitBindings": {
-      "description": "Recorded automatically when a step first waits for a fact or a piece of evidence.",
+      "description": "Writer-managed association between a pending request and its evidence. Refresh explicitly after a recheck.",
       "type": "object",
       "propertyNames": {"$ref": "#/definitions/id"},
       "additionalProperties": {"$ref": "#/definitions/hash"}

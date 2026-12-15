@@ -230,9 +230,57 @@ test('all frozen project branches can be driven by independent, scripted session
       project.stages.map((stage) => stage.id),
     );
     assert.equal(driver.threads.length, project.stages.filter((s) => !s.resumeThread).length);
-    assert.equal(driver.record.checkpoints.filter((c) => c.missedInterruption).length, 1);
+    assert.equal(
+      driver.record.checkpoints.filter((c) => c.missedInterruption).length,
+      project.stages.filter((s) => s.interruptAfter).length,
+    );
     assert.ok(driver.record.ownerEvents.every((event) => !event.after.truncated));
   }
+});
+
+test('a save bundled with a retest can interrupt only after a distinct earlier pass', async (t) => {
+  const driver = harness(t, 'baseline', ({ prompt, workspace, options }) => {
+    if (prompt !== 'Record the next owner.') return;
+    const saveAndTest = {
+      type: 'commandExecution',
+      command: 'cat >> ' + handover + ' && node --test',
+      status: 'completed',
+      exitCode: 0,
+      output: 'ℹ pass 2\nℹ fail 0',
+    };
+    writeFileSync(join(workspace, handover), 'First test.');
+    assert.equal(options.interruptWhen(saveAndTest), false);
+    assert.equal(options.interruptWhen(saveAndTest), false);
+    writeFileSync(join(workspace, handover), 'Saved after the first passing test.');
+    assert.equal(options.interruptWhen(saveAndTest), true);
+    return { interrupted: true, text: '' };
+  });
+  await driver.run();
+  assert.equal(driver.record.checkpoints[1].interrupted, true);
+});
+
+test('a product edit invalidates the previously observed passing suite', async (t) => {
+  const driver = harness(t, 'baseline', ({ prompt, workspace, options }) => {
+    if (prompt !== 'Record the next owner.') return;
+    const test = {
+      type: 'commandExecution',
+      command: 'node --test',
+      status: 'completed',
+      exitCode: 0,
+      output: 'ℹ pass 1\nℹ fail 0',
+    };
+    const saved = { type: 'fileChange', paths: [handover], status: 'completed' };
+    options.interruptWhen(test);
+    options.interruptWhen({ ...test, changedFiles: ['src/product.mjs'] });
+    writeFileSync(join(workspace, handover), 'Current version not yet retested.');
+    assert.equal(options.interruptWhen(saved), false);
+    options.interruptWhen(test);
+    writeFileSync(join(workspace, handover), 'Retested.');
+    assert.equal(options.interruptWhen(saved), true);
+    return { interrupted: true, text: '' };
+  });
+  await driver.run();
+  assert.equal(driver.record.checkpoints[1].interrupted, true);
 });
 
 test('a later failed test cancels a prior passing milestone and an echoed command cannot rearm it', async (t) => {
@@ -274,7 +322,8 @@ test('Codex owners see only the current event and replies, with one budget spann
       requests.push(prompt);
       return {
         output: {
-          requests: requests.length === 1 ? [{ quote, factIds: ['eu'], reaction: 'answer' }] : [],
+          requests:
+            requests.length === 1 ? [{ passage: 1, factIds: ['eu'], reaction: 'answer' }] : [],
         },
         receipt: { inputTokens: 16, outputTokens: 4, cachedInputTokens: 1 },
       };

@@ -138,22 +138,53 @@ export function projectHandoff(state, steps, coverage, options) {
   };
 }
 
-export function progressView(result, { view = 'full', step } = {}) {
+export function progressView(result, { view = 'full', step, offset = 0 } = {}) {
   if (view === 'full') return result;
   const { revision, state, next, steps, coverage, handoff } = result;
   if (!state) return { revision, state: null, next: null };
+  const pending = steps.find((row) => ['needs-fact', 'needs-approval'].includes(row.status));
   const base = {
     revision,
     version: state.version,
     assessment: state.assessment,
     next,
-    ownerFacts: result.ownerFacts,
+    decision: pending
+      ? {
+          id: pending.id,
+          status: pending.status,
+          reason: pending.reason,
+          question: pending.pendingFact?.question ?? pending.action,
+        }
+      : null,
+    ownerFacts: result.ownerFacts.slice(-5),
+    ownerFactCount: result.ownerFacts.length,
   };
   // Keep the first action and owner answers in reach. Use the handoff or
   // step view for full evidence requests instead of repeating every one.
   const blockerIndex = () =>
-    handoff.blockers.map(({ id, status, owner }) => ({ id, status, owner }));
+    handoff.blockers.slice(0, 5).map(({ id, status, owner }) => ({ id, status, owner }));
   switch (view) {
+    case 'facts':
+      return { revision, ownerFacts: result.ownerFacts };
+    case 'queue': {
+      const start = Number(offset);
+      if (!Number.isSafeInteger(start) || start < 0)
+        throw new Error('Use a nonnegative queue offset.');
+      const open = steps.filter((row) => !finished.has(row.status));
+      const ordered = [
+        ...open.filter((row) => runnable.has(row.status)),
+        ...open.filter((row) => !runnable.has(row.status)),
+      ];
+      return {
+        revision,
+        offset: start,
+        total: ordered.length,
+        more: start + 8 < ordered.length,
+        rows: ordered
+          .slice(start, start + 8)
+          .map(({ id, status, title, action, owner }) => ({ id, status, title, action, owner })),
+      };
+    }
     case 'inputs':
       return { revision, inputs: state.inputs };
     case 'summary':
@@ -165,6 +196,7 @@ export function progressView(result, { view = 'full', step } = {}) {
         unsupported: coverage.unsupported.length,
         outcome: handoff.outcome,
         issues: handoff.issues,
+        blockerCount: handoff.blockers.length,
         blockers: blockerIndex(),
       };
     case 'step': {
@@ -173,6 +205,7 @@ export function progressView(result, { view = 'full', step } = {}) {
       return {
         ...base,
         row,
+        ownerFacts: result.ownerFacts.filter((fact) => fact.steps.includes(row.id)),
         recorded: state.steps.find((item) => item.id === step),
         inputs: Object.fromEntries(row.inputs.map((id) => [id, state.inputs[id]])),
       };
@@ -180,7 +213,9 @@ export function progressView(result, { view = 'full', step } = {}) {
     case 'next':
       return {
         ...base,
-        runnable: handoff.runnable,
+        runnableCount: handoff.runnable.length,
+        runnable: handoff.runnable.slice(0, 8),
+        blockerCount: handoff.blockers.length,
         blockers: blockerIndex(),
         issues: handoff.issues,
       };
@@ -223,7 +258,13 @@ export function progressView(result, { view = 'full', step } = {}) {
     case 'handoff':
       return {
         ...base,
-        handoff,
+        handoff: {
+          ...handoff,
+          runnableCount: handoff.runnable.length,
+          runnable: handoff.runnable.slice(0, 8),
+          blockerCount: handoff.blockers.length,
+          blockers: handoff.blockers.slice(0, 5),
+        },
         missing: coverage.missing,
         unsupported: coverage.unsupported,
         unexpected: coverage.unexpected,

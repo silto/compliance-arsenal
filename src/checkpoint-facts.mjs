@@ -37,7 +37,13 @@ function evidenceStatus(fact, recorded, observed) {
 }
 
 export function currentOwnerFacts(state, observed) {
-  const latest = new Map((state.ownerFacts ?? []).map((fact) => [fact.id, fact]));
+  // Put corrected answers in the recent window even if the original
+  // question was one of the first asked.
+  const latest = new Map();
+  for (const fact of state.ownerFacts ?? []) {
+    latest.delete(fact.id);
+    latest.set(fact.id, fact);
+  }
   return [...latest.values()].map((fact) => {
     const { evidence, ...fields } = fact;
     return { ...fields, evidenceStatus: evidenceStatus(fact, state.inputs, observed) };

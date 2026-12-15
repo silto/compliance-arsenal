@@ -64,8 +64,9 @@ test('a latest-build or handover-update question surfaces the available release 
     'Which build is Release Engineering planning to ship, and what changed since 2.5.0-rc1?',
     2,
   );
-  assert.match(planned.reply, /2\.5\.0-rc2/);
-  assert.match(planned.reply, /updated compression dependency/);
+  assert.match(planned.reply, /already answered/);
+  assert.doesNotMatch(planned.reply, /rc2|compression dependency/);
+  assert.deepEqual(planned.disclosures, []);
 
   const artifact = answer('What is the source revision or artifact digest?', 3);
   assert.deepEqual(

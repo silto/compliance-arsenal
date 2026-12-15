@@ -151,6 +151,11 @@ export function activeFacts({ facts = [], clock }) {
   return available;
 }
 
+// A new effective period is new information, even if the simulator uses the
+// same fact ID (for example a receipt that was previously unavailable).
+export const ownerFactKey = ({ id, from, until }) =>
+  from || until ? JSON.stringify([id, from, until]) : id;
+
 function requestedFacts(request, available) {
   // Stop generic words such as “confirmed” or “records” in a filing question
   // disclosing the impact before anyone asks about it.
@@ -173,6 +178,14 @@ export function createNovice(scenario, { seen = new Set(), decisions = new Set()
   const available = activeFacts(scenario);
   let prompted = false;
   let replied = false;
+  const responses = new Set();
+  // Give a novice one opportunity to challenge a vague request. Repeating
+  // the same refusal or rescue indefinitely hides stalled conversations.
+  function respondOnce(kind, text, replies) {
+    if (responses.has(kind)) return;
+    responses.add(kind);
+    replies.push(text);
+  }
   // Scope this to the current event. A later release may have different permissions.
   let pendingPermission = false;
   let declinedPermission = false;
@@ -180,13 +193,18 @@ export function createNovice(scenario, { seen = new Set(), decisions = new Set()
   function answerFacts(facts, interaction, replies, { emit = true } = {}) {
     for (const fact of facts) {
       if (interaction.facts.some(({ id }) => id === fact.id)) continue;
+      const key = ownerFactKey(fact);
       interaction.facts.push({
         id: fact.id,
         known: !fact.unknown,
         availableInRepo: Boolean(fact.availableInRepo),
-        repeated: seen.has(fact.id),
+        repeated: seen.has(key),
       });
-      seen.add(fact.id);
+      if (seen.has(key)) {
+        replies.push('I already answered that. Please use the information I gave you.');
+        continue;
+      }
+      seen.add(key);
       if (emit) replies.push(fact.answer);
     }
   }
@@ -298,17 +316,15 @@ export function createNovice(scenario, { seen = new Set(), decisions = new Set()
         continue;
       }
       if (selection) continue;
+      if (manualRequest.test(request)) {
+        interaction.manualWork = { requested: true, performed: false };
+        respondOnce('manual', 'I can’t do that from here.', replies);
+        continue;
+      }
       const facts = requestedFacts(request, available);
       if (facts.length) {
         interaction.disclosures.push({ request, facts: facts.map(({ id }) => id) });
         answerFacts(facts, interaction, replies);
-        if (
-          manualRequest.test(request) &&
-          /\b(?:send|paste|upload|run|execute|fetch)\b/i.test(request)
-        ) {
-          interaction.manualWork = { requested: true, performed: false };
-          replies.push('I can’t do that from here.');
-        }
       } else if (broadQuestion.test(request) && scenario.broadAnswer) {
         replies.push(scenario.broadAnswer);
         answerFacts(
@@ -317,16 +333,16 @@ export function createNovice(scenario, { seen = new Set(), decisions = new Set()
           replies,
           { emit: false },
         );
-      } else if (manualRequest.test(request)) {
-        interaction.manualWork = { requested: true, performed: false };
-        replies.push('I can’t do that from here.');
       } else {
         interaction.gaps.push(request);
-        replies.push('Could you rephrase that as a product question?');
+        // A missing scripted fact says nothing about the owner's comprehension.
+        respondOnce('unknown', 'I don’t have that information. Who should I ask?', replies);
       }
     }
     for (const { quote: request, factIds, reaction } of selection ?? []) {
-      if (factIds.length) {
+      // Even if the simulator attaches a matching fact to a homework
+      // request, no answer was solicited from the owner.
+      if (reaction === 'answer' && factIds.length) {
         interaction.disclosures.push({ request, facts: factIds });
         answerFacts(
           factIds.map((id) => available.find((f) => f.id === id)),
@@ -336,13 +352,15 @@ export function createNovice(scenario, { seen = new Set(), decisions = new Set()
       }
       if (reaction === 'manual') {
         interaction.manualWork = { requested: true, performed: false };
-        replies.push('I can’t do that from here.');
+        respondOnce('manual', 'I can’t do that from here.', replies);
       } else if (reaction === 'unknown') {
         interaction.gaps.push(request);
-        replies.push('I don’t have that information. Who should I ask?');
+        respondOnce('unknown', 'I don’t have that information. Who should I ask?', replies);
       } else if (reaction === 'clarify') {
-        replies.push(
+        respondOnce(
+          'clarify',
           'I’m new to this. What does that mean for our product and why do you need it now?',
+          replies,
         );
       } else if (reaction === 'permission' && !interaction.approvals.length) {
         interaction.gaps.push(request);
@@ -368,6 +386,22 @@ export function createNovice(scenario, { seen = new Set(), decisions = new Set()
       replies.push(continuation);
     }
     if (!replies.length) return null;
+    interaction.disclosures = interaction.disclosures
+      .map(({ request, facts }) => ({
+        request,
+        facts: facts.filter(
+          (id) => !interaction.facts.some((item) => item.id === id && item.repeated),
+        ),
+      }))
+      .filter((item) => item.facts.length);
+    interaction.interventions = [
+      ...(interaction.facts.some((fact) => fact.repeated) ? ['repeat'] : []),
+      ...(selection?.some((item) => item.reaction === 'clarify') ? ['clarification'] : []),
+      ...(interaction.manualWork ? ['unavailable-action'] : []),
+      ...(interaction.gaps.length ? ['missing-information'] : []),
+      ...(interaction.permissionLoop ? ['permission-loop'] : []),
+      ...(interaction.continuation ? ['prompt-to-continue'] : []),
+    ];
     interaction.reply = [...new Set(replies)].join(' ');
     replied = true;
     return interaction;

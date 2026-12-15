@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: Guided CRA project restarts and matched controls
+description: Matched CRA project reviews
 sharing: false
 prompts:
   - '{{opening}}'

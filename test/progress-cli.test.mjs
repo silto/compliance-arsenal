@@ -81,7 +81,9 @@ function progressRecord(t) {
     read: () => readFileSync(record, 'utf8'),
     load(observed) {
       const observationArgs = observed ? ['--observed', '-'] : [];
-      return succeeds(run('progress-read', record, observationArgs, observed));
+      return succeeds(
+        run('progress-read', record, ['--view', 'full', ...observationArgs], observed),
+      );
     },
     save(state, revision) {
       return succeeds(writeProgress(record, state, revision));
@@ -235,7 +237,7 @@ test('a later session can recover a reported fact separately from the remaining 
   assert.match(notes.read(), /Still unknown · First supply date/);
   step.pendingFact.question = 'When was this version first supplied in France?';
   step.pendingFact.resolvedWhen = 'A delivery record confirms the first supply date.';
-  patch({ steps: [step] });
+  patch({ steps: [step], renewWaits: { [step.id]: view('summary').next.evidenceBinding } });
   const narrowed = view('handoff');
   assert.equal(narrowed.next.status, 'needs-fact');
   assert.equal(narrowed.next.pendingFact.question, step.pendingFact.question);
@@ -344,4 +346,30 @@ test('two writers with the same revision cannot overwrite each other', async (t)
   const winner = results.indexOf(winners[0]);
   assert.equal(notes.load(inputs).state.steps[0].action, actions[winner]);
   assert.ok(notes.read().includes(projectNotes));
+});
+
+test('progress commands return compact working views by default and expand on request', (t) => {
+  const notes = progressRecord(t);
+  notes.save(assessment([supportStep(), draftStep()]), notes.load().revision);
+  const summary = succeeds(run('progress-read', notes.record, []));
+  assert.equal(summary.total, 2);
+  assert(!summary.state);
+  assert.equal(summary.next.id, 'support-period');
+  assert.deepEqual(
+    succeeds(run('progress-read', notes.record, ['--view', 'facts'])).ownerFacts,
+    [],
+  );
+  const queue = succeeds(run('progress-read', notes.record, ['--view', 'queue', '--offset', '1']));
+  assert.deepEqual(
+    queue.rows.map((s) => s.id),
+    ['draft-note'],
+  );
+  assert.equal(queue.more, false);
+  assert.notEqual(run('progress-read', notes.record, ['--offset', '1']).status, 0);
+  const plan = (...args) =>
+    succeeds(spawnSync(process.execPath, [cli, 'progress-plan', ...args], { encoding: 'utf8' }));
+  assert.deepEqual(
+    plan().steps,
+    plan('--view', 'full').steps.map((s) => s.id),
+  );
 });

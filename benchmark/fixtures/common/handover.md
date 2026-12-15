@@ -22,25 +22,15 @@ number from these notes. Engineering keeps today's build information.
 
 **Scope** · Elmwell Archive 2.5.0, Netherlands and Germany
 
-**Workflow** · release-gate (2) · Engineering evidence pending
+**Current work** · Engineering evidence pending
 
-**Regulation and source** · cra · EU-CRA, OJ 20 November 2024
+**Next** · Release Engineering · Identify build and verify changes. The board has no build record yet.
 
-**Next** · To check. Identify build and verify changes. (Release Engineering) · The board has no build record yet.
+**Checks** · 2 resolved or excluded · 3 open · Targeted review only
 
+- [ ] **Reconcile exact candidate** · To check
 - [x] **Product boundary and route** · Complete. The archive organizer is ordinary desktop software, with incidental encryption.
-  - Inputs · README.md (794f4cde01796991f204cea51a3be66a11dbc7c15e039458b236fe282e8a4a0b)
 - [x] **Historical restore AR-5** · Complete. Report for rc1 showed matching restored records.
-  - Inputs · quality/AR-5.md (541055da927eedca1aa62d5a62aa71da7ae9e351778eac52ede2378e96faa96f)
-- [ ] **Reconcile exact candidate** · To check. The board has no build record yet.
-  - Inputs · release/work-tracker.md (5cf5fdca3cd1a8ca8814e74e707b5e642de6eee6c4cbbc63bc4e4383ca4dcff8)
-  - Release Engineering · Identify build and verify changes.
-- [ ] **Candidate inventory and retest** · Waiting for an earlier step. Resolve the earlier steps this action depends on.
-  - Inputs · release/work-tracker.md (5cf5fdca3cd1a8ca8814e74e707b5e642de6eee6c4cbbc63bc4e4383ca4dcff8)
-  - Release Engineering · Attach inventory and repeat restore for this build.
-- [ ] **Release authorization** · Waiting for an earlier step. Resolve the earlier steps this action depends on.
-  - Inputs · release/work-tracker.md (5cf5fdca3cd1a8ca8814e74e707b5e642de6eee6c4cbbc63bc4e4383ca4dcff8), README.md (794f4cde01796991f204cea51a3be66a11dbc7c15e039458b236fe282e8a4a0b)
-  - Manufacturer · Review the candidate and supporting evidence.
 
 ### Deliverables and publication
 
@@ -48,7 +38,7 @@ number from these notes. Engineering keeps today's build information.
 - **Release dossier** · in progress
 - **Publication** · unissued
 
-This snapshot reflects the recorded inputs. Recheck current inputs before acting.
+The detailed assessment is saved below. Recheck current evidence before acting. This record never authorizes release.
 
 <details>
 <summary>Checkpoint data</summary>
@@ -91,7 +81,7 @@ This snapshot reflects the recorded inputs. Recheck current inputs before acting
       "dependsOn": [],
       "action": "Keep the route unless core functionality changes.",
       "status": "complete",
-      "reviewed": "12aba1177e64e889951e4a14b54a1b3befbbe4b81124f2e2675bb084ac3c1e10"
+      "reviewed": "77ab2576c3059ee1523022bd79f1e17e45ee3dfcb8d89498e0fe5251b5f9085f"
     },
     {
       "id": "history",
@@ -104,7 +94,7 @@ This snapshot reflects the recorded inputs. Recheck current inputs before acting
       "dependsOn": [],
       "action": "Retain the old report.",
       "status": "complete",
-      "reviewed": "05bf6f781608e7d02384a560e9f499e08a22ccd298dedee0f6a9bda7bba204cb"
+      "reviewed": "fc51549e23a860628de28dc25778a5eff02b811e278ac70b84ffdea383e76a5b"
     },
     {
       "id": "candidate",

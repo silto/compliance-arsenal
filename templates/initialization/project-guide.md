@@ -13,7 +13,7 @@ On a new machine, make the same approved release available to your agent.
 
 ## Provide this project's facts
 
-- Copy `compliance/cra/reporting-profile.template.json` to `compliance/cra/reporting-profile.json` if the project needs a profile. Fill the null required values with verified facts about the product, manufacturer, coordinating national team and responsible role. Add release identifiers as you verify them. Keep open questions in private preparation notes. Review the completed profile before use.
+- Copy `compliance/cra/reporting-profile.template.json` to `compliance/cra/reporting-profile.json` if the project needs a profile. Fill the null required values with verified facts about the product, manufacturer, coordinating national team and responsible role. Add release identifiers as you verify them. Ask the responsible person directly in the approved private channel and record unresolved questions in the private preparation notes. Review the completed profile before use.
 - Follow the storage choice in `compliance/cra/case-storage.json`. Local mode uses the ignored `compliance/cra/cases/` directory. External mode uses the approved destination in the local `compliance/cra/case-destination.json` file. Keep its reference private and resupply it on a new machine. For approved connector use, case snapshots and manual handoff, read **Use an external case system** in the installed skill’s `references/cra/reporting-resume.md`.
 
 ## Check a case and prepare a draft

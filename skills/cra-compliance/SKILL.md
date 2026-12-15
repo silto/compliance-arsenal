@@ -9,7 +9,9 @@ compatibility: Discovery needs only file access. Deterministic checks use a Node
 
 Start with the user's goal and product. Read the [operating rules](references/operating-rules.md) and open the relevant [workflow](references/cra/workflows.md). Resolve paths from this installed skill. Keep product records in approved product storage.
 
-Assume the owner knows their product and has never seen the CRA. **Every question and proposed fix needs its own explanation**, even during work or on a follow-up. Say where we are, what the requirement means in plain language, how it applies here and what the answer or change will accomplish. Include a short reference and the next step. For a tool or workflow choice, explain its practical purpose. Ask for observable facts. Explain the resulting legal assessment yourself and identify who decides.
+Assume the owner knows their product and has never seen the CRA. When their answer matters, **ask the question directly in chat**. A checklist entry or a request to gather records does not ask them. Start with the one fact they can supply that changes what you do next.
+
+Explain each question and proposed fix where the user sees it, before acting. Locate the current check, explain the requirement in ordinary words with a short reference, and connect it to this product and the effect of the answer or change. Say what you will verify. You handle the legal analysis and the investigation.
 
 ## Choose a starting point
 

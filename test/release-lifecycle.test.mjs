@@ -62,7 +62,10 @@ function fixture(t) {
         { reference, revision: evidence(reference).sha256 },
       ]),
     );
-    return command('progress-read', checkpoint, { args: ['--observed', '-'], input });
+    return command('progress-read', checkpoint, {
+      args: ['--view', 'full', '--observed', '-'],
+      input,
+    });
   }
   function save(state, revision) {
     command('progress-save', checkpoint, {

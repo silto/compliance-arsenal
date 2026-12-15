@@ -1,17 +1,17 @@
 {
   "owner": {
     "mode": "codex",
-    "model": "gpt-6.2-sol",
-    "maxCalls": 36,
-    "maxInputTokens": 650000,
-    "maxOutputTokens": 14000
+    "model": "gpt-6.3-astra",
+    "maxCalls": 72,
+    "maxInputTokens": 2000000,
+    "maxOutputTokens": 32000
   },
   "grader": {
-    "maxCalls": 180,
-    "maxInputTokens": 6000000,
-    "maxOutputTokens": 100000
+    "maxCalls": 240,
+    "maxInputTokens": 12000000,
+    "maxOutputTokens": 160000
   },
-  "model": "gpt-6.2-sol",
+  "model": "gpt-6.3-astra",
   "reasoningEffort": "low",
   "maxTurns": 6,
   "maxToolCalls": 60,
@@ -19,12 +19,12 @@
   "maxInputTokens": 900000,
   "maxOutputTokens": 16000,
   "pilot": {
-    "maxInputTokens": 2400000,
-    "maxOutputTokens": 72000
+    "maxInputTokens": 10000000,
+    "maxOutputTokens": 216000
   },
   "full": {
-    "maxInputTokens": 9000000,
-    "maxOutputTokens": 180000
+    "maxInputTokens": 45000000,
+    "maxOutputTokens": 1100000
   },
   "core": {
     "maxInputTokens": 1500000,
@@ -35,8 +35,8 @@
     "maxOutputTokens": 96000
   },
   "journey": {
-    "maxInputTokens": 6000000,
-    "maxOutputTokens": 180000
+    "maxInputTokens": 40000000,
+    "maxOutputTokens": 240000
   },
   "common": {
     "maxInputTokens": 1800000,
@@ -49,5 +49,17 @@
   "main": {
     "maxInputTokens": 36000000,
     "maxOutputTokens": 1080000
+  },
+  "benchmarkSession": {
+    "maxInputTokens": 2400000,
+    "maxOutputTokens": 48000,
+    "timeoutMs": 1800000,
+    "maxToolCalls": 140
+  },
+  "journeySession": {
+    "maxInputTokens": 20000000,
+    "maxOutputTokens": 120000,
+    "timeoutMs": 4800000,
+    "maxToolCalls": 480
   }
 }

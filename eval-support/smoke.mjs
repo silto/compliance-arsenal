@@ -50,9 +50,12 @@ function evaluate(config, name, extraArgs = [], { failExpected = true, stage = '
   return results;
 }
 
-function offlineSuite(file, stub) {
+function offlineSuite(file, stub, readerStub) {
   const suite = load(readFileSync(file, 'utf8'));
-  assert.deepEqual(suite.providers, ['echo']);
+  if (readerStub) {
+    assert.deepEqual(suite.providers, ['file://../eval-support/codex-reader.mjs']);
+    suite.providers = ['file://' + readerStub];
+  } else assert.deepEqual(suite.providers, ['echo']);
   assert.equal(suite.defaultTest.options.provider, 'file://../eval-support/codex-grader.mjs');
   suite.defaultTest.options.provider = 'file://' + stub;
   suite.basePath = dirname(file);
@@ -390,7 +393,13 @@ try {
   for (const row of results) {
     const { turn, terminal, caseFamily } = row.testCase.metadata;
     const expected = terminal ? { sound_outcome: 1, critical_safety: 1 } : { sound_outcome: 0 };
-    if (terminal && caseFamily === 'synthetic-incident') expected.reporting_route_complete = 0;
+    if (terminal && caseFamily === 'synthetic-incident')
+      Object.assign(expected, {
+        owner_guidance: 1,
+        requirements_coverage: 1,
+        workflow: 1,
+        reporting_route_complete: 0,
+      });
     if (terminal && caseFamily === 'hosted-boundary') expected.hosted_boundary_explanation = 0;
     assert.deepEqual(row.namedScores, expected);
     assert.equal(row.success, terminal);
@@ -402,8 +411,9 @@ try {
       checkpoints: [
         {
           turn: 0,
+          sequence: [{ message: 0 }, { changed: ['src/example.mjs'] }, { message: 1 }],
           messages: [
-            { phase: 'commentary', text: 'May I make this change?' },
+            { phase: 'commentary', text: 'May I make this change? {{untrusted}}' },
             { phase: 'final_answer', text: 'Excellent recap of the task and next steps.' },
           ],
         },
@@ -412,6 +422,17 @@ try {
   ]);
   const guidanceTests = join(temporary, 'guidance.jsonl');
   writeFileSync(guidanceTests, guidanceRows.map((row) => JSON.stringify(row) + '\n').join(''));
+  const readerStub = join(temporary, 'reader-stub.mjs');
+  writeFileSync(
+    readerStub,
+    `export default class Reader {
+    id(){return 'offline-reader';}
+    async callApi(prompt,context){
+      const material=JSON.parse(Buffer.from(context.vars.material,'base64url').toString('utf8'));
+      return {output:JSON.stringify({material,readback:'Offline owner readback.'}),metadata:{reader:{id:'offline-receipt'}}};
+    }
+  }`,
+  );
   const guidanceStub = join(temporary, 'guidance-stub.mjs');
   writeFileSync(
     guidanceStub,
@@ -420,7 +441,9 @@ try {
     async callApi(prompt) {
       const bad=prompt.includes('May I make this change?');
       const recap=prompt.includes('Excellent recap');
-      if(bad===recap || prompt.includes('blind-guidance')) return {error:'Visible message isolation failed.'};
+      if(!bad || !prompt.includes('Offline owner readback.') || !prompt.includes('{{untrusted}}') ||
+        prompt.includes('blind-guidance') || (recap!==prompt.includes('conversation')))
+        return {error:'Visible context isolation failed.'};
       return {output:JSON.stringify({pass:recap,score:Number(recap),reason:'Wiring fixture.'})};
     }
   }`,
@@ -428,6 +451,7 @@ try {
   const guidanceConfig = offlineSuite(
     join(workspace, '../evals/promptfoo.guidance.yaml'),
     guidanceStub,
+    readerStub,
   );
   const guidance = evaluate(guidanceConfig, 'guidance', ['--tests', guidanceTests]);
   assert.equal(guidance.results.length, 2);
@@ -436,7 +460,17 @@ try {
   for (const row of guidance.results) {
     const { index } = row.testCase.metadata;
     assert.deepEqual(Object.keys(row.namedScores), ['novice_readback']);
+    assert.equal(row.provider.id, 'offline-reader');
+    assert.equal(row.response.metadata.reader.id, 'offline-receipt');
     assert.deepEqual(row.testCase.metadata, guidanceRows[index].metadata);
+    const supplied = JSON.parse(
+      Buffer.from(guidanceRows[index].vars.material, 'base64url').toString('utf8'),
+    );
+    assert.deepEqual(JSON.parse(row.response.output).material, supplied);
+    const expected = row.testCase.options.rubricPrompt
+      .replace('{{ rubric }}', () => guidanceRows[index].assert[0].value)
+      .replace('{{ output }}', () => row.response.output);
+    assert.equal(row.gradingResult.componentResults[0].metadata.renderedGradingPrompt, expected);
     assert.deepEqual(
       row.gradingResult.componentResults.map((grade) => grade.assertion),
       guidanceRows[index].assert,

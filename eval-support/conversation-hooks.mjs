@@ -13,6 +13,7 @@ export async function beforeAll({ suite }) {
   if (!stage || suite.tests.some((test) => test.metadata?.stage !== stage)) {
     throw new Error('Select at least one row and a single evaluation stage.');
   }
+  const config = readRunConfig(process.env.CRA_EVAL_CONFIG);
   const plan = suite.tests.map(({ vars, metadata }) => ({
     pairId: vars.pairId,
     caseId: vars.caseId,
@@ -22,7 +23,7 @@ export async function beforeAll({ suite }) {
     stage,
     archive,
     output,
-    config: readRunConfig(process.env.CRA_EVAL_CONFIG),
+    config,
     plan,
     framework,
   });

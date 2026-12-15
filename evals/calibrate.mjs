@@ -5,8 +5,8 @@ import { buildGuidanceDataset } from '../eval-support/guidance.mjs';
 import { gradeRows } from '../benchmark/report.mjs';
 import { readerControls } from './reader-controls.mjs';
 
-// Each fresh judge sees just one answer. Neither the better variant, the
-// intended action, the owner's answer nor the key is in the rendered prompt.
+// Each fresh owner sees one variant. Only the independent judge sees that
+// variant and the resulting readback together. Both are blind to the key.
 export function calibrationTests() {
   return buildGuidanceDataset(
     readerControls.map(({ id, text }) => ({

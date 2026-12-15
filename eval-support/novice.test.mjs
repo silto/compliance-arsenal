@@ -6,6 +6,17 @@ import { createNovice } from './novice.mjs';
 const scenario = (id) => cases.find((item) => item.id === id);
 const ids = (result) => result.facts.map((fact) => fact.id);
 
+test('a missing scripted fact cannot create a rephrasing loop or block a later answer', () => {
+  const owner = createNovice({
+    facts: [{ id: 'market', patterns: [/sold/], answer: 'France.' }],
+  });
+  const unknown = owner('Who installs the updates?', 1);
+  assert.deepEqual(unknown.interventions, ['missing-information']);
+  assert.match(unknown.reply, /don’t have/);
+  assert.equal(owner('Are updates installed automatically?', 2), null);
+  assert.equal(owner('Where is it sold?', 3).reply, 'France.');
+});
+
 test('questions about a filing do not supply the incident impact or an invented clock', () => {
   const answer = createNovice(scenario('synthetic-incident'));
   for (const request of [

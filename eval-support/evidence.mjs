@@ -1,6 +1,14 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { lstatSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  realpathSync,
+  lstatSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { verifyCoreBehavior } from '../evals/core-behavior.mjs';
 import { readProgress } from '../src/progress.mjs';
@@ -193,6 +201,19 @@ const readerHashes = Object.fromEntries(
 );
 export const readerSha256 = sha256(JSON.stringify(readerHashes));
 
+// A Git blob ID describes these bytes with the Git object header. It is
+// distinct from the independent SHA-256 integrity check on the whole capture.
+function snapshotRevision(source, revision) {
+  if (typeof source?.text !== 'string') return undefined;
+  if (/^[0-9a-f]{40}$/.test(revision)) {
+    return createHash('sha1')
+      .update(`blob ${Buffer.byteLength(source.text)}\0`)
+      .update(source.text)
+      .digest('hex');
+  }
+  return revision.startsWith('sha256:') ? 'sha256:' + source.sha256 : source.sha256;
+}
+
 export function replayProgress(evidence, policy) {
   const receipt = {
     kind: 'progress-readback',
@@ -235,7 +256,7 @@ export function replayProgress(evidence, policy) {
   const [document] = matching;
   receipt.path = document.path;
   receipt.sha256 = document.sha256;
-  const temp = mkdtempSync(join(tmpdir(), 'cra-replay-'));
+  const temp = mkdtempSync(join(realpathSync(tmpdir()), 'cra-replay-'));
   try {
     const record = join(temp, 'progress.md');
     const inputs = join(temp, 'observed.json');
@@ -254,9 +275,7 @@ export function replayProgress(evidence, policy) {
       const source = files.get(key);
       const digest = packaged
         ? readerHashes[packaged[1]]
-        : typeof source?.text === 'string'
-          ? source.sha256
-          : undefined;
+        : snapshotRevision(source, input.revision);
       receipt.observed[id] = digest ? { reference: expected, revision: digest } : null;
       // A deliberately absent external record can be the very reason for
       // the hold. Keep it null. Never excuse a missing pinned fixture, local

@@ -19,6 +19,8 @@ import { dirname, join, resolve } from 'node:path';
 import { compileSchema, readJson, validateRecord } from './validation.mjs';
 import { checkOwnerFacts, currentOwnerFacts, factBinding } from './checkpoint-facts.mjs';
 import {
+  compactCheckpoint,
+  expandCheckpoint,
   copiedEvidenceConditions,
   isPreparation,
   preserveWork,
@@ -121,7 +123,7 @@ function readSection(content) {
   } catch {
     throw new Error('The progress section contains invalid checkpoint data.');
   }
-  return { offset, limit, state: validateState(state) };
+  return { offset, limit, state: validateState(expandCheckpoint(state)) };
 }
 
 function readObserved(file, state) {
@@ -157,8 +159,10 @@ function assessProgress(state, observed) {
   const copied = isPreparation(state)
     ? copiedEvidenceConditions(state.steps, state.assessment.route)
     : new Set();
-  const { id, regulation, sourceVersion, scope, workflow, workflowVersion } = state.assessment;
-  const assessment = [id, regulation, sourceVersion, scope, workflow, workflowVersion];
+  // The product boundary has a stable ID. Stage and display scope can
+  // describe changing release plans without invalidating unrelated proof.
+  const { id, regulation, sourceVersion, workflow, workflowVersion } = state.assessment;
+  const assessment = [id, regulation, sourceVersion, workflow, workflowVersion];
   const steps = state.steps.map((step) => {
     const dependencies = step.dependsOn.map((id) => known.get(id));
     const facts = ownerFacts.filter((fact) => fact.steps.includes(step.id));
@@ -174,7 +178,7 @@ function assessProgress(state, observed) {
       state.inputs[id].reference,
       state.inputs[id].revision,
     ]);
-    const binding = sha256(
+    const evidenceBinding = sha256(
       JSON.stringify([
         state.version,
         assessment,
@@ -183,16 +187,23 @@ function assessProgress(state, observed) {
         /^(scope-route|review-package|article-32-|annex-viii-)/.test(step.id)
           ? state.assessment.route
           : null,
-        step.title,
-        step.action,
-        step.owner,
-        Boolean(step.requiresApproval),
         dependencies.map((row) => {
           const recorded = recordedSteps.get(row.id);
           return [row.binding, recorded.status, recorded.reason, recorded.reviewed];
         }),
         inputs,
         ...facts.map(factBinding),
+      ]),
+    );
+    // A changed proposal requires new approval. Rephrasing the request
+    // for evidence cannot silently refresh a stale evidence association.
+    const binding = sha256(
+      JSON.stringify([
+        evidenceBinding,
+        step.title,
+        step.action,
+        step.owner,
+        Boolean(step.requiresApproval),
       ]),
     );
     const row = {
@@ -208,6 +219,7 @@ function assessProgress(state, observed) {
       pendingFact: step.pendingFact,
       inputs: inputIds,
       binding,
+      evidenceBinding,
     };
     known.set(step.id, row);
     const decision = state.approvals.findLast(
@@ -224,7 +236,8 @@ function assessProgress(state, observed) {
     if (changed.length) row.changedInputs = changed.map(([id]) => id);
     if (unavailable.length) row.unavailableInputs = unavailable;
     const staleWait =
-      Object.hasOwn(state.waitBindings ?? {}, step.id) && state.waitBindings[step.id] !== binding;
+      Object.hasOwn(state.waitBindings ?? {}, step.id) &&
+      state.waitBindings[step.id] !== evidenceBinding;
     const staleFacts = facts.filter(
       (fact) => fact.evidenceStatus === 'changed' || fact.confidence === 'disputed',
     );
@@ -302,6 +315,7 @@ function assessProgress(state, observed) {
     }
     // Keep superseded requests in the stored row for audit only. Exposing
     // them as pending in the effective handoff can provoke duplicate asks.
+    if (staleWait) row.staleWait = true;
     if (row.status === 'recheck') {
       delete row.pendingFact;
       delete row.resolvedWhen;
@@ -313,25 +327,24 @@ function assessProgress(state, observed) {
   return { next, steps, ownerFacts };
 }
 
-// Keep the binding of an unanswered request until the condition changes.
-// Patching the input revision alone cannot renew an old request for proof.
-function recordWaitBindings(state, prior) {
-  const previous = new Map((prior?.steps ?? []).map((step) => [step.id, step]));
+// Keep unresolved questions linked to the evidence that prompted them.
+// Only an explicit acknowledgement of the current binding renews a wait.
+function recordWaitBindings(state, prior, renew = {}) {
+  if (!renew || typeof renew !== 'object' || Array.isArray(renew))
+    throw new Error('Supply named wait bindings to renew.');
+  const pending = new Set(Object.keys(renew));
   const waits = new Map();
   delete state.waitBindings;
   const { steps } = assessProgress(state, state.inputs);
-  for (const [index, step] of state.steps.entries()) {
-    if (!['waiting-for-fact', 'waiting-for-evidence'].includes(step.status)) continue;
-    const old = previous.get(step.id);
-    const unchanged =
-      old?.status === step.status &&
-      old.resolvedWhen === step.resolvedWhen &&
-      old.pendingFact?.question === step.pendingFact?.question &&
-      old.pendingFact?.resolvedWhen === step.pendingFact?.resolvedWhen;
-    const existing =
-      unchanged && Object.hasOwn(prior.waitBindings ?? {}, step.id) && prior.waitBindings[step.id];
-    waits.set(step.id, existing || steps[index].binding);
+  for (const row of steps) {
+    if (!['waiting-for-fact', 'waiting-for-evidence'].includes(row.recordedStatus)) continue;
+    const existing = Object.hasOwn(prior?.waitBindings ?? {}, row.id) && prior.waitBindings[row.id];
+    const renewing = pending.delete(row.id);
+    if (renewing && (!existing || renew[row.id] !== row.evidenceBinding))
+      throw new Error('Recheck the current evidence before renewing this request.');
+    waits.set(row.id, renewing ? row.evidenceBinding : existing || row.evidenceBinding);
   }
+  if (pending.size) throw new Error('Only existing evidence or fact requests can be renewed.');
   if (waits.size) state.waitBindings = Object.fromEntries(waits);
 }
 
@@ -344,93 +357,60 @@ function text(value) {
 
 function renderSection(state, { next, steps, ownerFacts }, coverage) {
   const { assessment, deliverables, publication } = state;
+  // A handover is a return point. The full register stays searchable in
+  // the same atomic record via progress-read.
+  const settled = steps.filter((step) => finished.has(step.status));
+  const pending = steps.filter((step) => !finished.has(step.status));
+  const focus = [
+    ...new Set([
+      ...(next ? [next] : []),
+      ...pending
+        .filter((step) => ['needs-fact', 'needs-approval', 'declined'].includes(step.status))
+        .slice(0, 3),
+      ...settled.slice(-2),
+    ]),
+  ];
   const entries = [
     start,
     '## CRA Compliance progress',
     '',
     '**Scope** · ' + text(assessment.scope),
     '',
-    '**Workflow** · ' +
-      text(assessment.workflow) +
-      ' (' +
-      text(assessment.workflowVersion) +
-      ') · ' +
-      text(assessment.stage),
+    '**Current work** · ' + text(assessment.stage),
     '',
-    '**Regulation and source** · ' +
-      text(assessment.regulation) +
-      ' · ' +
-      text(assessment.sourceVersion),
-    '',
-    ...(coverage.scope === 'preparation'
-      ? [
-          '**Coverage** · ' +
-            coverage.missing.length +
-            ' missing · ' +
-            coverage.unsupported.length +
-            ' unsupported · ' +
-            coverage.open.length +
-            ' open' +
-            (coverage.catalogueChanged ? ' · Reconcile catalogue' : ''),
-          '',
-        ]
-      : []),
     '**Next** · ' +
       (next
-        ? statusLabels[next.status] +
-          '. ' +
-          text(next.action) +
-          ' (' +
-          text(next.owner) +
-          ') · ' +
-          text(next.reason)
+        ? text(next.owner) + ' · ' + text(next.action) + ' ' + text(next.reason)
         : 'All recorded steps have a disposition. Check requirement coverage before closeout.'),
     '',
-    ...ownerFacts.flatMap((fact) => [
-      '**' + text(fact.scope) + '** · ' + text(fact.statement),
-      'Source · ' +
-        text(fact.source) +
-        ' (' +
-        fact.confidence +
-        ', evidence ' +
-        fact.evidenceStatus +
-        ')',
-      ...fact.unresolved.map((question) => '- Still unknown · ' + text(question)),
-      '',
-    ]),
-    ...steps.map((row) => {
-      const mark = finished.has(row.status) ? '[x]' : '[ ]';
+    '**Checks** · ' +
+      settled.length +
+      ' resolved or excluded · ' +
+      pending.length +
+      ' open' +
+      (coverage.scope === 'preparation'
+        ? ' · ' +
+          coverage.missing.length +
+          ' absent from the register · ' +
+          coverage.unsupported.length +
+          ' unsupported conclusions' +
+          (coverage.catalogueChanged ? ' · Reconcile catalogue' : '')
+        : ' · Targeted review only'),
+    '',
+    ...focus.map((row) => {
       const lines = [
         '- ' +
-          mark +
+          (finished.has(row.status) ? '[x]' : '[ ]') +
           ' **' +
           text(row.title) +
           '** · ' +
           statusLabels[row.status] +
-          '. ' +
-          text(row.reason),
+          (row === next ? '' : '. ' + text(row.reason)),
       ];
-      if (row.inputs.length)
-        lines.push(
-          '  - Inputs · ' +
-            row.inputs
-              .map((id) => {
-                const input = state.inputs[id];
-                return text(input.reference) + ' (' + text(input.revision) + ')';
-              })
-              .join(', '),
-        );
       if (row.pendingFact && row.status === 'needs-fact') {
         lines.push('  - Open question · ' + text(row.pendingFact.question));
-        lines.push(
-          '  - Source and resolution · ' +
-            text(row.pendingFact.source) +
-            '. ' +
-            text(row.pendingFact.resolvedWhen),
-        );
+        lines.push('  - Source · ' + text(row.pendingFact.source));
       }
-      if (!finished.has(row.status))
-        lines.push('  - ' + text(row.owner) + ' · ' + text(row.action));
       if (row.resolvedWhen) lines.push('  - Resolve when · ' + text(row.resolvedWhen));
       if (row.approval)
         lines.push('  - Approval · ' + text(row.approval.by) + ' · ' + row.approval.at);
@@ -438,26 +418,47 @@ function renderSection(state, { next, steps, ownerFacts }, coverage) {
       return lines.join('\n');
     }),
     '',
+    ...ownerFacts
+      .slice(-4)
+      .flatMap((fact) => [
+        '**' + text(fact.scope) + '** · ' + text(fact.statement),
+        'Source · ' +
+          text(fact.source) +
+          ' (' +
+          fact.confidence +
+          ', evidence ' +
+          fact.evidenceStatus +
+          ')',
+        ...fact.unresolved.map((question) => '- Still unknown · ' + text(question)),
+        '',
+      ]),
+    ...(ownerFacts.length > 4 ? ['Other owner answers remain in the assessment record.', ''] : []),
     '### Deliverables and publication',
     '',
-    ...deliverables.map(
-      ({ name, status, reference, issueTrigger }) =>
+    ...deliverables.map(({ name, status, reference, issueTrigger, dependsOn }) => {
+      const verified =
+        status !== 'complete' ||
+        (dependsOn?.length && dependsOn.every((id) => settled.some((row) => row.id === id)));
+      return (
         '- **' +
         text(name) +
         '** · ' +
-        status.replaceAll('-', ' ') +
+        (verified ? status.replaceAll('-', ' ') : 'verify scope') +
         (reference ? ' · ' + text(reference) : '') +
-        (issueTrigger ? '. Formal issue trigger · ' + text(issueTrigger) : ''),
-    ),
+        (issueTrigger ? '. Formal issue trigger · ' + text(issueTrigger) : '')
+      );
+    }),
     '- **Publication** · ' +
       publication.status +
       (publication.reference ? ' · ' + text(publication.reference) : ''),
     '',
-    'This snapshot reflects the recorded inputs. Recheck current inputs before acting.',
+    'The detailed assessment is saved below. Recheck current evidence before acting. This record never authorizes release.',
     '',
   ];
   // Escape HTML delimiters even inside JSON strings so data cannot close the details block.
-  const data = JSON.stringify(state, null, 2).replaceAll('<', '\\u003c').replaceAll('>', '\\u003e');
+  const data = JSON.stringify(compactCheckpoint(state))
+    .replaceAll('<', '\\u003c')
+    .replaceAll('>', '\\u003e');
   return entries.join('\n') + dataStart + data + dataEnd;
 }
 
@@ -474,7 +475,7 @@ export function readProgress(file, observations, options = {}) {
   return progressView({ revision, state, ...progress, coverage, handoff }, options);
 }
 
-// A patch replaces complete named rows, never the whole list. Validate the
+// Merge only named step fields and replace whole deliverables. Validate the
 // resulting graph under the same lock as the revision check and atomic write.
 function patchProgress(prior, patch) {
   if (
@@ -486,6 +487,8 @@ function patchProgress(prior, patch) {
     Object.keys(patch).some(
       (key) =>
         ![
+          'scope',
+          'renewWaits',
           'stage',
           'inputs',
           'steps',
@@ -506,15 +509,27 @@ function patchProgress(prior, patch) {
     const changes = patch[field];
     if (
       !Array.isArray(changes) ||
+      changes.some((item) => !item || typeof item[key] !== 'string') ||
       new Set(changes.map((item) => item[key])).size !== changes.length
     )
       throw new Error('Supply distinct rows for each patch.');
     for (const item of changes) {
       const index = state[field].findIndex((row) => row[key] === item[key]);
       if (index === -1) state[field].push(item);
-      else state[field][index] = item;
+      else if (field === 'steps') {
+        const previous = state.steps[index];
+        // Never carry a disposition or pending request across a change
+        // of status. Preserve dependencies and approval requirements.
+        if (item.status && item.status !== previous.status) {
+          delete previous.reviewed;
+          delete previous.resolvedWhen;
+          delete previous.pendingFact;
+        }
+        state.steps[index] = { ...previous, ...item };
+      } else state[field][index] = item;
     }
   }
+  if ('scope' in patch) state.assessment.scope = patch.scope;
   if ('stage' in patch) state.assessment.stage = patch.stage;
   if ('publication' in patch) state.publication = patch.publication;
   if ('inputs' in patch) {
@@ -564,7 +579,7 @@ export function saveProgress(file, input, revision, options = {}) {
     preserveWork(prior, state);
     if (prior && prior.assessment.id !== state.assessment.id)
       throw new Error('The progress record belongs to a different assessment.');
-    recordWaitBindings(state, prior);
+    recordWaitBindings(state, prior, options.patch ? data.renewWaits : undefined);
     const progress = assessProgress(state, state.inputs);
     const coverage = reconcileCoverage(state, progress.steps);
     const newline = current.content.includes('\r\n') ? '\r\n' : '\n';

@@ -56,6 +56,12 @@ function interruptAtMilestone(workspace, stage, initial, limits) {
   let afterTest = !stage.interruptAfterTest;
   let previousRevision = revision(initial);
   return (activity) => {
+    // A passing baseline cannot establish a retest of the changed product.
+    // Tool completion gives no ordering inside a combined edit and test.
+    if (stage.interruptAfterTest && activity.changedFiles?.length) {
+      afterTest = false;
+      return false;
+    }
     // A passing test can precede a failing unrelated command in one shell
     // item. Require actual nonempty test output and independently check the
     // changed product at the saved milestone. Never infer a pass from argv.
@@ -68,9 +74,14 @@ function interruptAtMilestone(workspace, stage, initial, limits) {
       stage.verification?.kind === 'diagnostics';
     if (stage.interruptAfterTest && receipt?.kind === 'suite') {
       const passingSuite = receipt.passed > 0 && !receipt.failed;
+      const alreadyPassed = afterTest;
       afterTest = Boolean((success || composite) && passingSuite);
-      previousRevision = revision(snapshot(workspace, limits));
-      return false;
+      // A save can include a second test run. Keep the pre-save revision
+      // when a distinct earlier command already established a passing suite.
+      if (!alreadyPassed || !afterTest) {
+        previousRevision = revision(snapshot(workspace, limits));
+        return false;
+      }
     }
     const source =
       activity.type === 'commandExecution' ? activity.command : activity.paths?.join(' ');

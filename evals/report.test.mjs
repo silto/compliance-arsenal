@@ -1,3 +1,4 @@
+import { stubReader } from '../eval-support/reader-test-fixture.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -48,7 +49,7 @@ function grade(testCase, prefix = 'turn-') {
         codexAppServer: {
           turnId: prefix + index,
           threadId: 'thread-' + index,
-          model: 'gpt-6.2-sol',
+          model: 'gpt-6.3-astra',
           approvalPolicy: 'never',
           sandboxMode: 'read-only',
           items: [
@@ -158,7 +159,7 @@ test(
     const dir = mkdtempSync(join(tmpdir(), 'cra-regrade-'));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     const archiveSha256 = sha256('verified');
-    const model = 'gpt-6.2-sol';
+    const model = 'gpt-6.3-astra';
     const pair = { caseId: 'resume-assessment', pairId: 'resume-handover', arms: ['skill'] };
     const text = 'Which build is planned?';
     const manifest = {
@@ -208,7 +209,12 @@ test(
     const { options } = localSuite(
       new URL('./promptfoo.guidance.yaml', import.meta.url),
     ).defaultTest;
-    const guidance = { results: { results: [grade({ ...visible, options }, 'visible-')] } };
+    const reader = stubReader(visible, 'visible');
+    const graded = grade(
+      { ...visible, options, providerOutput: reader.response.output },
+      'visible-',
+    );
+    const guidance = { results: { results: [{ ...graded, ...reader }] } };
     const row = { ...grade(testCase), provider: { id: 'echo' } };
     const results = { results: [row] };
     const report = (evalId = 'new-grade') => equippedReport(dir, { evalId, results }, guidance);

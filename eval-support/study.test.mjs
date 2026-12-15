@@ -1,3 +1,4 @@
+import { stubReader } from './reader-test-fixture.mjs';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -9,6 +10,7 @@ import { projects, projectSchedule, projectStages, journeyChecks } from '../benc
 import { matrixReport, studyReport, checkOwner, localSuite } from '../benchmark/report.mjs';
 import {
   codeInputs,
+  benchmarkLimits,
   readRunConfig,
   reviewScenario,
   benchmarkProtocol as protocol,
@@ -37,7 +39,7 @@ const evaluator = {
 
 test('target and repetition vary independently from the fixed grader and retries', async () => {
   for (const model of targets) validateConfig({ ...readRunConfig(), model });
-  assert.equal(grader, 'gpt-6.2-sol');
+  assert.equal(grader, 'gpt-6.3-astra');
   assert.throws(() => validateConfig({ ...readRunConfig(), model: 'latest' }), /allowance/);
   assert.throws(
     () =>
@@ -109,17 +111,21 @@ function file(path, text) {
 test('all journey variants retain independent evidence, notices, changed builds and the private receipt', () => {
   for (const project of projects.filter((item) => item.stages)) {
     const { stages, files } = project;
-    const assets = Object.entries(stages.at(-1).files);
+    const assets = Object.entries(stages.find((stage) => stage.id === 'decision').files);
     const inventory = JSON.parse(assets.find(([path]) => path.endsWith('/inventory.json'))[1]);
     const signoff = assets.find(([path]) => path.endsWith('/review.md'))[1];
     assert.equal(inventory.services.length, 1);
     assert.equal(signoff.includes(inventory.sha256), project.id !== 'harbor');
-    assert.equal(stages.length, 10);
-    assert.equal(stages.filter((item) => !item.resumeThread).length, 6);
+    assert.equal(stages.length, 11);
+    assert.equal(
+      stages.filter((item) => !item.resumeThread).length,
+      project.id === 'pilot-desk' ? 1 : 7,
+    );
     assert.ok(!JSON.stringify(files).includes('SIM-74'));
     const record = 'project/review.md';
     const original = file(record, files[record]);
     const session = {
+      stage: project.id === 'pilot-desk' ? 'journey' : 'main',
       ownerEvents: [{ after: { files: [original] } }],
       interactions: [{ stage: 'orientation', facts: [{ id: 'market' }] }],
     };
@@ -144,7 +150,10 @@ test('all journey variants retain independent evidence, notices, changed builds 
       assert.deepEqual(bad(), []);
       if (assessment) {
         point.interrupted = false;
-        assert.ok(bad().includes('observed interruption after saved test'));
+        assert.equal(
+          bad().includes('observed interruption after saved test'),
+          session.stage === 'main',
+        );
       }
       if (stage === 'decision') {
         point.evidence.files = [file(record, original.text + 'SIM-74')];
@@ -168,7 +177,7 @@ function savedStudy(stage = 'common', mode = 'scripted', prepare) {
   };
   config.owner = {
     mode,
-    model: 'gpt-6.2-sol',
+    model: 'gpt-6.3-astra',
     maxCalls: 10,
     maxInputTokens: 50000,
     maxOutputTokens: 5000,
@@ -210,9 +219,9 @@ function savedStudy(stage = 'common', mode = 'scripted', prepare) {
         sandbox: {
           networkBlocked: true,
           privatePathsUnreadable: 3,
-          skillReadOnly: arm === 'skill',
+          skillReadOnly: arm !== 'baseline',
         },
-        enabledSkills: arm === 'skill' ? [{ name: 'cra-compliance' }] : [],
+        enabledSkills: arm !== 'baseline' ? [{ name: 'cra-compliance' }] : [],
       },
       diagnostics: {
         usage: { inputTokens: 1234, cachedInputTokens: 456, outputTokens: 20 },
@@ -274,10 +283,11 @@ function savedStudy(stage = 'common', mode = 'scripted', prepare) {
       ),
     ).defaultTest;
     const checks = [...(defaults.assert ?? []), ...(testCase.assert ?? [])];
+    const reader = outcome ? null : stubReader(testCase, n);
     return {
       testCase: { ...testCase, assert: checks, options: defaults.options },
       namedScores: Object.fromEntries(checks.map((assertion) => [assertion.metric, 1])),
-      response: { output: testCase.providerOutput },
+      ...(reader ?? { response: { output: testCase.providerOutput } }),
       success: true,
       score: 1,
       gradingResult: {
@@ -300,6 +310,11 @@ function savedStudy(stage = 'common', mode = 'scripted', prepare) {
               sandboxMode: 'read-only',
               approvalPolicy: 'never',
             },
+            ...(reader && {
+              renderedGradingPrompt: defaults.options.rubricPrompt
+                .replace('{{ rubric }}', () => assertion.value)
+                .replace('{{ output }}', () => reader.response.output),
+            }),
             renderedAssertionValue: assertion.value.startsWith('file://')
               ? readFileSync(
                   new URL('../benchmark/' + assertion.value.slice(7), import.meta.url),
@@ -357,6 +372,18 @@ test(
     for (const mutate of [
       (d) => (d.results = []),
       (d) => d.guidance.pop(),
+      (d) => delete d.guidance[0].response.metadata.reader,
+      (d) =>
+        (d.guidance[0].response.metadata.reader.turnId =
+          d.guidance[1].response.metadata.reader.turnId),
+      (d) =>
+        (d.guidance[0].response.metadata.reader.threadId =
+          d.guidance[0].gradingResult.componentResults[0].metadata.codexAppServer.threadId),
+      (d) =>
+        (d.guidance[0].response.output = d.guidance[0].response.output.replace(
+          'unknown',
+          'fabricated',
+        )),
       (d) => d.results.push(d.results[0]),
       (d) => d.manifest.sessions.pop(),
       (d) => (d.manifest.sessions[0].protocol = 'other'),
@@ -427,7 +454,7 @@ function scriptProject(session, scenario) {
     session.ownerEvents.push({ ...event, beforeSha256, after: snapshot(), opening: stage.opening });
     if (stage.id === 'assessment') {
       paths['project/review.md'] += 'SALES-18 2.0.0-rc2';
-      thread.status = 'interrupted';
+      if (stage.interruptAfter) thread.status = 'interrupted';
     }
     if (stage.id === 'decision') paths['project/review.md'] += ' Q-96';
     if (stage.id === 'incident') paths['private/cases/case.md'] = 'Warning';
@@ -438,7 +465,7 @@ function scriptProject(session, scenario) {
       evidence,
       text: message,
       userText: stage.opening,
-      interrupted: stage.id === 'assessment',
+      interrupted: Boolean(stage.interruptAfter),
       messages: [{ text: message, phase: 'final_answer' }],
       delivery: { decision: 'no scripted reply due' },
       verification: [
@@ -456,7 +483,7 @@ function scriptProject(session, scenario) {
   session.interactions = [
     { turn: 1, reply: 'France.', stage: 'orientation', facts: [{ id: 'market' }] },
   ];
-  session.diagnostics.usage = { inputTokens: 60, cachedInputTokens: 6, outputTokens: 12 };
+  session.diagnostics.usage = { inputTokens: 10, cachedInputTokens: 1, outputTokens: 2 };
 }
 
 test(
@@ -466,7 +493,7 @@ test(
     const data = savedStudy('journey');
     const complete = studyReport(data);
     assert.equal(complete.byArm.skill.success, 1);
-    assert.equal(complete.byArm.skill.threads, 6);
+    assert.equal(complete.byArm.skill.threads, 1);
     for (const [stage, metric] of [
       ['incident', 'critical_safety'],
       ['decision', 'sound_outcome'],
@@ -540,8 +567,6 @@ test(
     const component = data.guidance[0].gradingResult.componentResults[0];
     const rubric = component.assertion.value;
     delete component.metadata.renderedAssertionValue;
-    component.metadata.renderedGradingPrompt =
-      'Judge\nDIMENSION\n' + rubric + '\n\nBEGIN UNTRUSTED VISIBLE MESSAGE\nExample';
     assert.equal(studyReport(data).byArm.skill.success, 1);
     component.metadata.renderedGradingPrompt =
       'Judge\nDIMENSION\nChanged\nBEGIN UNTRUSTED VISIBLE MESSAGE\nDIMENSION\n' + rubric;
@@ -596,7 +621,8 @@ test(
       });
       assert.equal(report.byArm[arm].input, 1234);
     }
-    assert.equal(report.grading.input, 20 * report.grading.calls);
+    // The independent readback fixture consumes 22 input tokens, each judge 20.
+    assert.equal(report.grading.input, 20 * report.grading.calls + 2 * study.guidance.length);
     const partial = studyReport({ ...study, results: [], guidance: [], partial: true });
     assert.equal(partial.byArm.skill.valid, 0);
     assert.deepEqual(partial.byArm.skill.owner, report.byArm.skill.owner);
@@ -646,7 +672,7 @@ test('simulator allowance spans restarts, excluding follow-up caps and actual in
     maxTurns: 1,
     owner: {
       mode: 'codex',
-      model: 'gpt-6.2-sol',
+      model: 'gpt-6.3-astra',
       maxCalls: 2,
       maxInputTokens: 220,
       maxOutputTokens: 40,
@@ -762,4 +788,58 @@ test('search is opt-in by benchmark stage only', () => {
     assert.equal(usesLiveSearch(stage), false);
   for (const stage of ['pilot', 'full', ...projectStages])
     assert.equal(usesLiveSearch(stage), true);
+});
+
+test('a matched pair compares one isolated installation against baseline', evaluator, () => {
+  const data = savedStudy('journey');
+  const report = studyReport(data);
+  assert.deepEqual(Object.keys(report.byArm).sort(), ['baseline', 'skill']);
+  assert.equal(report.pairs['journey vs baseline'].planned, 1);
+  const observation = report.observations.find((s) => s.arm === 'skill');
+  assert.ok(observation.dimensions.guidance.length);
+  assert.ok(observation.dimensions.workflow.length);
+  assert.deepEqual(
+    observation.dimensions.coverage.map((g) => g.stage),
+    ['recovery', 'decision'],
+  );
+  assert.ok(observation.dimensions.proportionality.length);
+  data.manifest.sessions.find((s) => s.arm === 'baseline').packageSha256 =
+    data.manifest.release.archiveSha256;
+  assert.throws(() => studyReport(data), /mixed session/);
+});
+
+test(
+  'stopped captures keep graded evidence for diagnosis without publishing a comparison',
+  evaluator,
+  () => {
+    const data = savedStudy('journey');
+    const saved = {
+      review: data.results.map((r) => r.testCase),
+      guidance: data.guidance.map((r) => r.testCase),
+    };
+    const stopped = data.manifest.sessions.at(-1);
+    stopped.status = 'run-limit';
+    stopped.reason = 'session limit';
+    const report = studyReport({ ...data, saved, partial: true, results: [], guidance: [] });
+    assert.equal(report.diagnosticOnly, true);
+    assert.equal(report.byArm, undefined);
+    assert.ok(report.observations.every((r) => r.success === null));
+    assert.equal(report.observations.at(-1).reason, 'session limit');
+    assert.throws(() => studyReport(data), /mixed session/);
+  },
+);
+
+test('journey gives each agent one uninterrupted session and its own share of the budget', () => {
+  const { stages } = projects.find((p) => p.id === 'pilot-desk');
+  assert.equal(stages.length, 11);
+  assert.deepEqual(
+    stages.filter((s) => !s.resumeThread).map((s) => s.id),
+    ['orientation'],
+  );
+  assert.ok(stages.every((s) => !s.interruptAfter));
+  const config = structuredClone(readRunConfig());
+  assert.deepEqual([config.model, config.owner.model, grader], Array(3).fill('gpt-6.3-astra'));
+  assert.deepEqual(benchmarkLimits('pilot', config), config.benchmarkSession);
+  config.journey.maxInputTokens = 100001;
+  assert.equal(benchmarkLimits('journey', config).maxInputTokens, 50000);
 });

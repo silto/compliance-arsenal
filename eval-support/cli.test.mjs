@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { checkExport, conversationSuite, selection } from './cli.mjs';
+import { minimumReviewCalls } from './review.mjs';
+import { projects, projectSchedule } from '../benchmark/projects.mjs';
+
+test('main reserves focused reviews in addition to outcomes and safety', () => {
+  assert.equal(minimumReviewCalls(projectSchedule('main'), projects), 384);
+});
 
 test('defaults use a single assessment or one matched project, with larger runs opt-in', () => {
   assert.deepEqual(selection('eval', []).stages, ['core']);
@@ -38,4 +44,9 @@ test('negative judgments still reach the report, failed captures and missing res
   assert.throws(() => checkExport(output([{ success: true }], 1), false));
   assert.throws(() => checkExport(output([]), false));
   assert.throws(() => checkExport({}, false));
+});
+
+test('the benchmark accepts only one package and its control', () => {
+  for (const stage of ['pilot', 'journey'])
+    assert.throws(() => selection('benchmark', [stage, '--compare', 'another/config.json']));
 });

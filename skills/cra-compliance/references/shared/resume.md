@@ -1,49 +1,51 @@
 # Save and resume a product assessment
 
-Use this for ongoing assessment or release work. Read-only discovery can stay in chat. For an incident, [resume the private case](../cra/reporting-resume.md) and give time-sensitive guidance first.
+Keep read-only discovery in chat. For an incident, [resume the private case](../cra/reporting-resume.md) and give time-sensitive guidance first.
 
 ## Locate the progress document
 
-Use the approved assessment, risk or release record identified by the project instructions, README or release checklist. If several fit, confirm the product and candidate. If none exists, [agree on a private destination](destinations.md) before writing. Leave a pointer in the approved runbook or instructions. Keep private references out of tracked files unless the owner approves disclosure.
+Use the approved assessment, risk or release record identified by the project instructions, README or release checklist. If several fit, confirm the product and candidate. If none exists, [agree on a private destination](destinations.md) before writing. Leave a pointer in the approved runbook or instructions. Keep private details out of shared notes.
 
 ## Pick up the first action you can take
 
-1. Read the notes and run `progress-read --record <markdown> --view summary`. Recover the scope, owner answers, last result, pending decisions and deliverables. If no checkpoint exists, preserve the notes and verify their claims. Add the progress section on the first authorized update. Without a compatible [runtime](../runtime.md), use the readable notes and state what still needs verification.
-2. Check the current product, governing sources and release against the evidence. Use `--view inputs` to locate it. Independently observe each reference and revision using the same kind of digest, commit ID or immutable provider revision. Supply these to `progress-read --observed <json-file|->`, using `null` for inaccessible or unknown inputs. Copying stored values defeats the check.
-3. [Explain the next action](../operating-rules.md#explain-the-current-action) in context. On `verify-inputs`, check the evidence or identify the access issue. On `recheck`, reconcile the change. On `needs-fact` or `needs-approval`, request only the missing fact or exact authorization. On `ready` or `approved`, follow the [workflow](../cra/workflows.md) within current authority. Continue independent work.
+1. Read the owner notes and visible handover. Run `progress-read --record <markdown>` for a summary. If there is no checkpoint, preserve existing notes and verify their claims. Without a compatible [runtime](../runtime.md), use the readable notes and state what remains unverified.
+2. Use `--view inputs` to locate evidence. Independently observe each reference and revision using the original digest method, commit ID or immutable provider revision. Supply `--observed <json-file|->` to subsequent reads. Map each input ID to `{"reference":"…","revision":"…"}` or `null` if inaccessible. Copying stored values defeats the check.
+3. Check `decision` alongside `next`. When a decision matters now, first check existing answers and evidence. **Ask the remaining question directly in chat.** [Explain the requirement](../operating-rules.md#explain-the-current-action), why the answer matters and who can help if needed. Recording a question does not ask it. Keep independent work moving.
+4. On `verify-inputs`, check the evidence or identify the access issue. On `recheck`, reconcile the change. On `ready` or `approved`, follow the [workflow](../cra/workflows.md) within current authority.
 
-For a release, establish the intended candidate and changes since the last reviewed build. Save reported changes even if the build is unavailable. Use build evidence to verify which changes the exact artifact contains before relying on its inventory or tests. Retain prior results against the versions they cover. Keep local verification, store approval and customer availability distinct. Apply the [release gate](../cra/release-gate.md) before production handoff.
+Use the smallest relevant view. Summary and handoff show up to five recent answers and five blockers, with counts. Use `--view facts` for all current answers, `--view queue --offset 0` for eight pending actions at a time and `--view step --step <id>` for one decision and its evidence. Use `--view full` only for a complete export or audit. Avoid reading or rewriting the folded data by hand.
 
 ## Reconcile planned work with new findings
 
-Use `--view impact` when scope, sources, evidence or planned work change. Reopen affected decisions and approvals. Keep independent findings intact. [Add missing checks](../operating-rules.md#add-work-when-it-closes-a-compliance-gap) and update dependencies and deliverables. Confirm material scope changes with the owner.
+Keep `assessment.id` stable for this product boundary. Use separate records for distinct assessments. The scope description and stage are display text. **Record substantive changes as specific owner facts or evidence inputs**, then check `--view impact`. Confirm material scope changes with the owner. [Add missing checks](../operating-rules.md#add-work-when-it-closes-a-compliance-gap) and update affected decisions, approvals and deliverables.
+
+Link an input to a step only if a change to that input could change its conclusion. A release plan belongs on the candidate check. A local test depends on source and test revisions. Evidence of installed behavior depends on the exact artifact. A support decision can cover multiple builds. Avoid attaching general background to every step.
+
+When the release changes, establish both which version is planned and what changed since the last review. If the records leave a gap, ask the owner what they know. Explain which earlier checks might need repeating and why. Save reported changes even before the build exists. Keep earlier results against the versions they cover. Verify inclusion, inventory and affected tests against actual release evidence. Keep local verification, store approval and customer availability distinct. Apply the [release gate](../cra/release-gate.md) before production handoff.
 
 ## Save the owner-readable record
 
-Use one checkpoint per assessment in the approved Markdown file. The [bundled writer](../runtime.md#invoke-the-bundled-cli) maintains a readable checklist and [checkpoint data](../../schemas/project-progress.json). Keep other notes outside its generated section. For provider-managed versions or custom file permissions, use the authorized connector or owner-managed record and verify revisions before each write. If safe saving is unavailable, state what remains unsaved and agree on a private handoff.
+The [bundled writer](../runtime.md#invoke-the-bundled-cli) maintains a short handover and the detailed register together in one Markdown file. The writer stores catalogue defaults by reference. Keep owner notes outside the generated section. For provider-managed versions or custom permissions, use the authorized connector or owner-managed record and verify revisions before each write. If safe saving is unavailable, state what remains unsaved.
 
-- For the first save, run `progress-save --record <markdown> --state - --revision <revision>`. Use the revision from `progress-read`, or `missing` for a new file. Pass JSON privately via stdin or a protected file. For full preparation use the [seed option](#generate-and-reconcile-the-checklist).
-- Give each step a stable ID, readable title with requirement reference, status, reason, exact next action and owner. Attach specific input IDs and list only real prerequisites in `dependsOn`. Link each deliverable to its prerequisite steps and keep future issue triggers visible.
-- Save changed inputs first. Inspect `--view step --step <id>` for the stored row, effective result, inputs and `binding`. After checking the evidence, record the reason for completion or exclusion and copy the binding into `reviewed`. Record publication only after the authorized action, with its receipt or official reference.
-- When [approval is needed](../operating-rules.md#work-within-approved-destinations-and-actions), set `requiresApproval` and name the exact action and inputs for review. Record the step ID, binding, approver, UTC time and `decision` of `granted` or `revoked`. Append withdrawals and record refusal on the step. The latest decision for that binding applies. A changed binding requires fresh approval. Handle signing, filing and publishing separately. The CLI cannot grant authority.
+Use `progress-save --record <markdown> --state - --revision <revision>` initially. Pass the revision from the read, or `missing` for a new file. Pass [state](../../schemas/project-progress.json) privately via stdin or a protected file. For full preparation use the [seed option](#generate-and-reconcile-the-checklist).
+
+Give each new check a stable ID, readable title with requirement reference, status, reason, action, owner, input IDs and genuine prerequisites in `dependsOn`. Link each deliverable to its prerequisite steps and retain future issue triggers.
 
 ## Retain owner facts
 
-Save answers that affect a decision as soon as the relevant steps and authorization exist. Until then, include relevant facts in the private handoff and flag the pending save. For example, the following patch links the owner's account to an existing scope check.
+Save material answers as soon as the relevant steps and authorization exist. Until then, include relevant facts in the private handoff and flag the pending save. For example, patch the owner's answer onto the affected scope check.
 
 ```json
 {"ownerFacts":[{"id":"booking-channel","scope":"Studio booking app","statement":"Venues also receive a tablet app","source":"Product owner at intake","confidence":"reported","unresolved":["Who supplies the tablet app?"],"inputs":[],"steps":["scope-route"]}]}
 ```
 
-Link all affected step IDs and include the source reference if available. Use `disputed` for conflicting accounts and `verified` only after checking linked inputs. The writer pins their revisions. Keep case details private. Append corrections using the same fact ID, use a new ID for a different scope and preserve history on full saves.
-
-Read the latest facts with fresh observations on resumption. A matching revision identifies which evidence was reviewed. Check its meaning before relying on it. Carry supported facts into the assessment and drafts, asking only about unresolved points.
+Link all affected steps. Use `disputed` for conflicting accounts and `verified` only after checking linked inputs. The writer pins their revisions. Append corrections using the same fact ID. Use a new ID for a different scope. Retain the source and explain what the answer established.
 
 ## Generate and reconcile the checklist
 
 For targeted work, use the workflow filename without `.md`, such as `review-update`, and only the relevant steps. Limit conclusions to that scope.
 
-For a new full assessment, preview `progress-plan --route unresolved` or use the verified route (`module-a`, `module-b-c`, `module-h` or `certificate`). Substitute the actual facts and deliverables below. Add `--seed --route <route>` to the first save. This fills the catalogue digest, route and missing steps.
+For a new full assessment, add `--seed --route unresolved` to the first save or use a verified route (`module-a`, `module-b-c`, `module-h` or `certificate`). This fills the catalogue digest, route and missing checks. Substitute actual product facts and deliverables.
 
 ```json
 {
@@ -59,22 +61,24 @@ For a new full assessment, preview `progress-plan --route unresolved` or use the
 }
 ```
 
-For a route or catalogue change, compare the plan with `--view coverage` before reseeding the current state or patch. Preserve previous work with reasons for superseded decisions. Justify applicable Article 32 branches and any additional certification, sector, operator or market duties. The automated conformity check covers Module A only. Review Article 14 readiness here and live events privately.
+For a route or catalogue change, compare `progress-plan --route <route>` with `--view coverage` before reseeding. The plan lists IDs by default. Keep earlier work with reasons for superseded decisions. Justify applicable Article 32 branches and any additional certification, sector, operator or market duties. The automated conformity check covers Module A only. Review Article 14 readiness here and live events privately.
 
 ## Work in small updates
 
-Use `progress-read --record <markdown> --observed - --view next` to see the next action. Save meaningful results, approvals and changes to deliverables with `progress-save --record <markdown> --revision <revision> --patch -`. Include only changed fields. A patch accepts `stage`, complete `steps` by ID, named `inputs`, append-only `approvals` and `ownerFacts`, whole `deliverables` by name and `publication`. Never use a partial view as full state.
+Use `progress-save --record <markdown> --revision <revision> --patch -`. Send only changed fields. A patch accepts `stage`, `scope`, named `inputs`, step changes by ID, append-only `approvals` and `ownerFacts`, whole `deliverables` by name and `publication`. Never save a partial view as full state.
 
-- For `waiting-for-fact`, give the source, question and resolution condition in `pendingFact`.
-- For `waiting-for-evidence`, `fix-needed`, `retest-needed` or `declined`, use `resolvedWhen` to say what specific evidence or decision would settle the issue for this scope. Name who can supply it and how to verify it. Narrow the request when part is resolved. Remove pending fields when settled.
-- Separate an approved edit from the verification still required. Keep tests open until run.
+- Supply only changed fields for an existing step, for example `{"steps":[{"id":"release-evidence","owner":"Release manager","inputs":["candidate"]}]}`. Arrays replace previous lists. A status change clears prior completion and waiting fields.
+- For `waiting-for-fact`, give source, question and resolution condition in `pendingFact`. For `waiting-for-evidence`, `fix-needed`, `retest-needed` or `declined`, use `resolvedWhen` for what would settle the specific issue. Name who can supply it and how to verify it. Leave uninvestigated checks open.
+- Save changed inputs first. Read the affected step. If `row.staleWait` remains after reconciling new evidence, close the supported work or narrow the request. To retain a justified wait, patch its condition with `"renewWaits":{"<id>":"<row.evidenceBinding>"}`. Rewording alone cannot renew it.
+- After verifying the evidence, record the reason for completion or exclusion and copy the current `row.binding` into `reviewed`. Keep unrun tests open.
+- For [approval](../operating-rules.md#work-within-approved-destinations-and-actions), set `requiresApproval` and name the exact action and inputs. Record the step ID, binding, approver, UTC time and `decision` of `granted` or `revoked`. Append withdrawals and retain refusals. A changed binding requires fresh approval. Handle signing, filing and publishing separately. Record publication only with its receipt or official reference.
 
 If a save fails, report unsaved work. Reload the latest revision and reconcile others’ edits before retrying. Verify no writer is active before removing an abandoned lock.
 
 ## Verify the handoff
 
-Before a blocking question, pause or handoff, save authorized results and reread the file with current observations and `--view handoff`. Reconcile discrepancies in facts, next action, owner, reason, evidence still needed and deliverables. If the result is `continue`, take the next authorized action and repeat. For an emergency use `--emergency` and preserve the return point without delaying urgent guidance.
+Before a pause or handoff, save authorized results and reread with current observations and `--view handoff`. Confirm the owner answers, next action, responsible person, reason, evidence still needed and deliverables. Continue available authorized work. For an emergency use `--emergency` and preserve the return point without delaying urgent guidance.
 
-[Check coverage](../cra/preparation.md#check-coverage-before-closeout) before declaring an assessment complete. Explain what still holds, where to resume and what would change any outstanding decision.
+[Check coverage](../cra/preparation.md#check-coverage-before-closeout) before declaring an assessment complete. Tell the owner what still holds, what they need to decide now and where to resume.
 
-For a Module A review, bind the SHA-256 revisions of the exact release and conformity JSON files as inputs `release-record` and `conformity-record` on `release-evidence` and `review-package` respectively. Bind the same verified installer digest as `build-artifact` on both steps. Pass `--release <file> --conformity <file>` on handoff to rerun both checks. Resolve mismatches, inspect the underlying product, inventory, scope, release provenance and evidence yourself. A binding detects a change. It cannot evaluate a legal rationale, prove a human approved a decision or authorize distribution. Separate an interrupted or targeted handoff from a complete assessment, manufacturer review and the [production gate](../cra/release-gate.md).
+For a Module A review, bind SHA-256 revisions of the exact release and conformity JSON files as inputs `release-record` and `conformity-record` on `release-evidence` and `review-package` respectively. Bind the same verified installer digest as `build-artifact` on both. Pass `--release <file> --conformity <file>` on handoff to rerun both checks. Resolve mismatches and inspect the underlying product, inventory, scope, provenance and evidence. A binding detects a change. It cannot evaluate a legal rationale, prove human approval or authorize distribution.

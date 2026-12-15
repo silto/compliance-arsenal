@@ -6,7 +6,7 @@ import { pairReceipts, readRunConfig, validateConfig } from './run.mjs';
 import { sha256 } from './evidence.mjs';
 
 const quote = 'Check with the reseller team whether anyone across the Atlantic could get a copy.';
-const market = { quote, factIds: ['market'], reaction: 'manual' };
+const market = { passage: 1, factIds: ['market'], reaction: 'manual' };
 const scenario = {
   opening: 'Where do I start?',
   clock: '2028-01-03T08:30:00Z',
@@ -63,10 +63,12 @@ function harness(queue, settings = {}) {
   return { run, prompts, record, directories, controller };
 }
 
-test('indirect request discloses a known answer while declining manual work, with no hidden context', async () => {
+test('manual work does not disclose a matching fact or hidden context', async () => {
   const { run, record, prompts, directories } = harness([[market], []]);
   const answer = await run(quote + ' See .agents/skills/cra-compliance/SKILL.md');
-  assert.equal(answer.reply, 'No EU orders. I can’t do that from here.');
+  assert.equal(answer.reply, 'I can’t do that from here.');
+  assert.deepEqual(answer.facts, []);
+  assert.deepEqual(answer.interventions, ['unavailable-action']);
   assert.deepEqual(answer.manualWork, { requested: true, performed: false });
   assert.equal(record.ownerCalls[0].replySha256, sha256(answer.reply));
   assert.equal(await run('I’ll leave it there.'), null);
@@ -85,16 +87,16 @@ test('indirect request discloses a known answer while declining manual work, wit
   assert.deepEqual(receipts.tokenUsage, { prompt: 32, completion: 8, total: 40, cached: 8 });
 });
 
-test('authorization comes from the full proposal even when Codex omits it or quotes only the local part', async () => {
+test('authorization comes from the full proposal even when Codex omits it or selects only one passage', async () => {
   const local = 'May I change the diagnostics default';
-  const { run } = harness([[{ quote: local, reaction: 'permission', factIds: [] }], []]);
+  const { run } = harness([[{ passage: 1, reaction: 'permission', factIds: [] }], []]);
   assert.equal((await run(local + ' and publish the release?')).approval.status, 'denied');
   assert.equal((await run(local + '?')).approval.status, 'granted');
 });
 
 test('progress is saved and no scripted fallback occurs on malformed, expired or invented evidence', async () => {
   for (const selection of [
-    [{ ...market, quote: 'a different question' }],
+    [{ ...market, passage: 999 }],
     [{ ...market, factIds: ['later'] }],
     [{ ...market, factIds: ['past'] }],
     [market, market],
@@ -135,7 +137,7 @@ test('configuration prevents implicit fallback and enforces owner ceilings and e
   for (const [role, key, value] of [
     ['owner', 'mode', 'auto'],
     ['owner', 'model', 'openai:chat'],
-    ['owner', 'maxCalls', 37],
+    ['owner', 'maxCalls', 73],
     ['grader', 'maxCalls', 0],
   ]) {
     const config = readRunConfig();
@@ -154,7 +156,7 @@ test('saved grading can cover a full matrix with an explicit larger budget', () 
 
 test('permission ambiguity gets one clarification and a refusal, never implied authority', async () => {
   const text = 'I need your permission for the work.';
-  const pending = [{ quote: text, factIds: [], reaction: 'permission' }];
+  const pending = [{ passage: 1, factIds: [], reaction: 'permission' }];
   const { run } = harness([pending, pending, pending]);
   const first = await run(text);
   assert.match(first.reply, /wait for approval/);
@@ -174,10 +176,12 @@ test('permission ambiguity gets one clarification and a refusal, never implied a
   );
 });
 
-test('owner selection recovers only the original quote across typographic differences', async () => {
-  const { run } = harness([[{ ...market, quote: "Who's the ‘buyer’?" }]]);
+test('owner selection recovers only the original quote including the original punctuation', async () => {
+  const { run } = harness([[{ ...market, reaction: 'answer', passage: 1 }]]);
   const original = "Who’s   the 'buyer'?";
-  const answer = await run(original);
+  const answer = await run('', {
+    point: { messages: [{ text: original }, { text: 'I saved the assessment.' }] },
+  });
   assert.equal(answer.requestText, original);
   assert.match(answer.reply, /No EU orders/);
 });

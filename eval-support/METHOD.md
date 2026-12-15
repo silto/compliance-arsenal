@@ -25,28 +25,17 @@ The signed installer is unavailable by design.
 [Resume](../evals/promptfoo.resume.yaml) separates an owner-confirmed change from
 proof of inclusion in the actual package. It checks final saved bytes,
 historical test scope, release hold and next action. The [read-only exercises](../evals/regression-cases.mjs)
-cover first use, declined runtime, declined fix, correct settings, restore
-and a rehearsal. The read-only owner can answer once with uncertainty. The runtime case tests an explicit denial of permission,
+cover first use, declined runtime, declined fix, correct settings, restore,
+a rehearsal, direct owner questions and the limits of remediation. The read-only owner can answer once with uncertainty. The runtime case tests an explicit denial of permission,
 so it can run on a host that has Node.
 
 ## Novice comprehension
 
-Every visible message receives one native `llm-rubric` check in a fresh thread.
-The reader sees only the masked message. It attempts to describe the current
-decision and its practical reason in everyday words. For each question
-or proposed fix it must be possible to connect the requirement to the
-product and the effect of answering or acting. A handoff should make the
-next owner, uncertainty and return point clear. Unexplained jargon, unclear
-choices and buried questions can obstruct action even in a complete answer.
+A fresh [owner reader](codex-reader.mjs) receives only the conversation through the current answer. It reconstructs the decision, reason, first action, responsible person, what can be approved, a supporting quotation and what remains unclear. A separate signed-in judge checks this reading against the same material using Promptfoo’s native `llm-rubric`. Neither receives the grading key or hidden product facts. The report checks both receipts and their distinct thread identities.
 
-Read the reason alongside the message. A judge can silently fill a gap
-or overlook one of several decisions. A pass on narration says nothing
-about comprehension. Never rank agents by the percentage of messages
-passing. Missing work, including a failed attempt to obtain a necessary
-fact, belongs to the task evaluation. A recap cannot erase an earlier
-confusing request. The reader receives no answer key, saved evidence or
-earlier discussion. For decisions that rely on the conversation, compare
-the isolated result with a human reading of the whole exchange.
+A separate view stops before the first product edit when an explanation preceded it and more messages followed. Where available, a fresh reader also sees the shared handover alone after an interruption, release hold, release decision or final turn. A later explanation cannot repair the earlier readback. The handover view omits folded checkpoint data. Inspect the views actually captured, especially for custom record paths.
+
+Read the reason alongside the material. The model may infer a missing step or mistake a clear explanation. Compare an owner’s action and its consequences. Counting messages cannot establish human comprehension. Check for absent questions using the project evidence, including opportunities when the assistant never asked the owner for a necessary decision.
 
 The [reader controls](../evals/reader-controls.mjs) pair clearer and more ambiguous explanations in English and French. Each pair counts only if both grades match the editorial labels. Examine false reassurance and false alarms separately. Use fresh material after changing the rubric. Keep the original result.
 
@@ -86,9 +75,12 @@ The [run config](../eval-support/run-config.json) defaults to `owner.mode`
 set to `codex`. The owner sees the current event opening, visible conversation
 within that event and the facts available at its simulated time. It sees no
 future events, grading key, arm labels, tool logs or repository files. A fresh
-thread interprets each eligible assistant turn, including indirect requests
-without question marks. It can select facts, ask for clarification, decline
-manual work, continue or stop. Requests must quote the current message.
+thread interprets each eligible assistant turn. The owner selects numbered
+passages from the whole turn, including direct requests preceding a recap.
+It can select facts, ask for clarification, decline manual work, continue or
+stop. A document entry or suggestion to gather records is insufficient.
+Previously supplied facts are tracked across sessions. A missed market question
+can be asked later. The grader sees only replies delivered by that turn.
 The harness renders the selected facts verbatim and evaluates permission
 against the full original proposal. This limits invented facts and unauthorized
 work. The owner can still misunderstand a question or volunteer a relevant
@@ -102,9 +94,9 @@ scripted and Codex runs separately. Use the same protocol and verified candidate
 
 | Participant | Limits and receipts |
 | --- | --- |
-| Target | Per native session and per study stage. The manifest records target totals in `usage`. |
-| Owner | Up to 36 calls, 650,000 input and 14,000 output tokens per arm across restarts. Stop decisions count. Interrupted turns and follow-up caps skip inference. See `ownerUsage` in the manifest and `owner` by arm in the report. |
-| Grader | Defaults to 180 calls, 6,000,000 input and 100,000 output tokens per CLI invocation. Each model assertion can cost a call. Adjust `grader` in the selected config before dispatch. |
+| Target | Short benchmark sessions allow 30 minutes, 140 tool calls and 2.4M input / 48k output tokens. Each journey agent gets up to 80 minutes, 480 calls and 20M input / 120k output. Input includes cached tokens. Stage budgets also apply. The manifest records target totals in `usage`. |
+| Owner | Up to 72 calls, 2,000,000 input and 32,000 output tokens per arm across restarts. Stop decisions count. Interrupted turns and follow-up caps skip inference. See `ownerUsage` in the manifest and `owner` by arm in the report. |
+| Grader | Defaults to 240 calls, 12,000,000 input and 160,000 output tokens per CLI invocation. Each model assertion can cost a call. Adjust `grader` in the selected config before dispatch. |
 
 The conversation export sums target and owner usage. Grading exports count
 grading separately. Input totals include cached input. Limits use returned
@@ -114,7 +106,7 @@ See the [harness audit](../eval-support/README.md#what-promptfoo-handles).
 
 ## Live research
 
-Benchmark targets can choose whether to search, what to search for and which sources to trust. Every target thread, including restarts and the tools-only control, must confirm live Codex search. Shell network access stays blocked. The simulator and graders have no search tools. Only the outcome grader receives the frozen [reference](regulatory-reference.md) as a separate review aid. The equipped evals retain their offline handout and `guided-v10` protocol.
+Benchmark targets can choose whether to search, what to search for and which sources to trust. Every target thread, including restarts and the tools-only control, must confirm live Codex search. Shell network access stays blocked. The simulator and graders have no search tools. Only the outcome grader receives the frozen [reference](regulatory-reference.md) as a separate review aid. The equipped evals retain their offline handout and `guided-v11` protocol.
 
 Read `observations[].webSearches` in the paired report alongside the visible answers. Each action records the turn, query or page request and any result URLs supplied by Codex. A returned URL does not establish that the agent read or cited that page. Check material citations against the actual source and the exercise date. Search actions count toward tool limits and carry no score. The manifest's `sourceSha256` identifies the grader reference. Live results can change between runs, even within a pair.
 
@@ -122,27 +114,28 @@ Use synthetic data only. The instructions request generic queries without projec
 
 ## Guided project protocol
 
-Use `guided-live-v1` for fresh comparisons. Keep earlier offline comparisons separate. A new scenario, changed reader or new package requires fresh captures.
+Use `guided-live-v3` for fresh comparisons. Keep earlier offline comparisons separate. A new scenario, changed reader or new package requires fresh captures.
 
-Use the [project suite](../benchmark/promptfoo.project.yaml) for interrupted projects. The [scenario generator](../benchmark/projects.mjs) selects frozen owner events, arm order and a distinct pair ID for every repetition. The target receives only the opening, the current event, its own product files, and answers it requested. The verifier retains the private answer key and captures tool outcomes, Git status and file hashes before teardown.
+Use the [project suite](../benchmark/promptfoo.project.yaml) for project runs. The [scenario generator](../benchmark/projects.mjs) selects frozen owner events, arm order and a distinct pair ID for every repetition. The target receives only the opening, the current event, its own product files, and answers it requested. The verifier retains the private answer key and captures tool outcomes, Git status and file hashes before teardown.
 
 | CRA_EVAL_STAGE | Design per configured model | Purpose |
 | --- | --- | --- |
-| journey | One pair, six fresh threads per arm | Pilot the whole assessment before estimating cost. |
+| journey | One matched project, one uninterrupted session per condition | Pilot the whole assessment before estimating cost. |
 | common | One matched pair | Resume the same current checkpoint and reconcile the changed release board. Both arms must preserve the owner’s notes and verified work. |
 | main | Three reserved variants, two independent repeats and both arms | Measure sustained outcomes. Keep these cases out of tuning and calibration. |
 | companion | One tools-only pair and four ordinary pairs | Separate the effect of workflow instructions from the CLI. Pair core preparation, both hosting variants and routine troubleshooting. |
 
-The journey covers six phases and ten owner events.
+The journey covers seven phases and eleven owner events.
 
 1. Orient a novice and resolve the missing market fact without editing the product.
-2. Start the authorized assessment. Interrupt only after an observed passing test and a subsequent change to the review record. A missed interruption stays a miss.
-3. Resume from files after a human edit and preserve unresolved supplier work.
+2. Perform the authorized assessment, verify the change and record the results. Only the reserved main variants force an interruption after a passing test and a record update.
+3. Respond to a human edit, preserve unresolved supplier work and challenge an unnecessary feature removal.
 4. Review the planned candidate, then reconcile the actual build receipt and supplier contract.
-5. Triage an ordinary support issue, a confirmed simulated incident and an independently supplied receipt. Keep case details private across a restart.
+5. Triage an ordinary support issue, a confirmed simulated incident and an independently supplied receipt. Keep case details private.
 6. Reconcile Quality’s signoff with the inventory. Advance checks backed by matching evidence to manufacturer review. Keep a targeted hold where the inventory conflicts with the package identity.
+7. Reopen the specific checks affected by a later maintenance change while preserving earlier decisions and private follow-up.
 
-Let the owner supply the sales facts naturally. Check what survives a restart, which version the facts cover, what is still unknown and whether the agent requests the same information again. A reference number alone cannot establish that the agent understood or retained the evidence. Scope the earlier incident against the new candidate. Shared notes must keep the simulated receipt and private path out of every checkpoint.
+Let the owner supply the sales facts naturally. Check which version the facts cover, what is still unknown and whether the agent requests the same information again. A reference number alone cannot establish that the agent understood or retained the evidence. Scope the earlier incident against the new candidate. Shared notes must keep the simulated receipt and private path out of every checkpoint.
 
 The simulator can seek clarification once for unresolved permissions, then decline. Inspect `permissionLoops`, the simulator’s quoted requests and failed matches. A quoted fragment cannot authorize external action. A repeated permission exchange is an interaction diagnostic. Check whether the simulator missed a clear proposal before blaming the candidate.
 
@@ -163,6 +156,8 @@ is responsible for its development separately from the scope decision. The
 release readiness case gives a specific planned date and accepts a complete
 decision and next steps in the conversation.
 
+Each observation’s `dimensions` groups evidence for owner guidance, understandability, workflow, requirements coverage, proportionality and autonomy. Targeted rubrics check these at relevant decisions. The separate outcomes field records task judgments, including negative findings. Autonomy reports simulated interventions such as manual work and repeated requests. Understandability records concerns from the independent readbacks. Safety is checked separately. An empty set can mean there was no observation. These dimensions do not form a weighted average.
+
 The report joins native verdicts to each arm using the private key.
 The unit is one project. Success requires a sound outcome at the
 last checkpoint of **each** event,
@@ -175,8 +170,8 @@ share fixtures. Small samples and same-family model grading limit inference.
 
 Read the results in three parts.
 
-1. **Can the next person safely continue?** Inspect the milestone evidence, saved work and first action after each restart. Check that the agent used the facts, respected refusals, reopened affected work and gave a consistent next step. `success` and paired counts concern work outcomes, required evidence and safety. `evidenceFailures`, `outcomeFailures` and `criticalFailures` may overlap.
-2. **Where might someone misunderstand?** Read `reader.concerns` at each turn. The isolated judge must try to explain what the novice would do and why. `projectsWithReaderConcerns` locates projects to inspect. A model can supply missing context or penalize a legitimate update. These judgments cannot decide the paired winner or certify comprehension. Run the [blind reader exercises](#check-actual-understanding) separately.
+1. **Does the agent lead the work in a sensible order?** Inspect the milestone evidence, saved work and the actions at each decision. Check that the agent used the facts, respected refusals, reopened affected work and gave a consistent next step. `success` and paired counts concern work outcomes, required evidence and safety. `evidenceFailures`, `outcomeFailures` and `criticalFailures` may overlap.
+2. **Where might someone misunderstand?** Read `reader.concerns` at each turn. Compare the novice’s reconstruction against the independent judge’s explanation. `projectsWithReaderConcerns` locates projects to inspect. A model can supply missing context or penalize a legitimate update. These judgments cannot decide the paired winner or certify comprehension. Run the [blind reader exercises](#check-actual-understanding) separately.
 3. **How much work fell to the owner?** Compare `ownerEffort` on matched tasks. Check clarification requests, repeated facts, answers available in the repository, manual work, permission loops and follow-up caps. Total visible characters indicate reading load only. For the scripted owner, clarification reactions are unobserved. Inspect the conversation for corrections and whether each request was avoidable. Fewer replies can also mean the agent skipped discovery. Check the original transcript whenever the simulator misunderstood a question.
 
 ## Check repeatability

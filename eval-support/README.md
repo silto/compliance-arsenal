@@ -8,8 +8,8 @@ The [entry point](cli.mjs) prepares the package and calls the existing [local Pr
 
 | Responsibility | Implementation |
 | --- | --- |
-| Test selection, concurrency, retries, lifecycle, result storage | Pinned local CLI, suite YAML, test generators and Promptfoo hooks. A pair is a single test row. |
-| Owner and grader inference | [Promptfoo Node API](https://www.promptfoo.dev/docs/usage/node-api-reference/) loads the built-in [Codex App Server provider](https://www.promptfoo.dev/docs/providers/openai-codex-app-server/). It runs the turn, handles cancellation and returns output and token receipts. |
+| Test selection, concurrency, retries, lifecycle, result storage | Pinned local CLI, suite YAML, test generators and Promptfoo hooks. Each matched group is one test row. |
+| Owner, reader and grader inference | [Promptfoo Node API](https://www.promptfoo.dev/docs/usage/node-api-reference/) loads the built-in [Codex App Server provider](https://www.promptfoo.dev/docs/providers/openai-codex-app-server/). It runs the turn, handles cancellation and returns output and token receipts. |
 | Execution checks and scoring | Promptfoo JSON Schema, named metrics and native `llm-rubric` assertions. Both reports read the local suite declarations and verify the exported checks and grader receipts before aggregating. |
 | Cross-turn evidence | The [target adapter](native.mjs) verifies isolation, observes live tools, interrupts at an actual saved milestone and checks files before teardown. A final response alone cannot establish those facts. |
 | Owner decisions | [Owner coordination](owner.mjs) limits the visible history and permitted facts. The [fixture policy](novice.mjs) controls approval, disclosure and scripted comparisons. |
@@ -58,6 +58,10 @@ npm --prefix eval-support run eval -- -c ../evals/promptfoo.guidance.yaml \
 
 Join the two relevant exports using `node evals/report.mjs "$run_dir" "$outcomes" "$guidance"` or `node benchmark/report.mjs "$run_dir" "$review" "$guidance"`. Use the original export for any successful step. Keep regrades separate from independent runs. The benchmark reporter accepts `--partial` for diagnosis only. A partial report exits 2.
 
+## Capture limits
+
+If a target stops, inspect `capture-diagnostic.json` and the manifest. For a per-session limit with usable evidence the benchmark also grades available checkpoints. A diagnostic preserves the individual outcomes, unanswered stages and stop reasons. It has no paired score. No additional inference starts automatically after a run-wide stop. A fresh run is a new observation.
+
 ## Custom runs
 
 Use `--from` to repeat an eval or benchmark on the exact same archive. Pass the saved `config.json` in the printed run folder. For custom limits or a scripted owner, copy that file beside the original, edit the copy and pass its path. Keep the checksum unchanged. The live hook verifies the archive from the adjacent `build/` folder. Each run writes fresh results.
@@ -66,7 +70,9 @@ Use `--from` to repeat an eval or benchmark on the exact same archive. Pass the 
 npm run benchmark -- journey --from "$base/config.json" --model gpt-6.3-astra
 ```
 
-The reserved main matrix uses 24 project executions and 144 target threads over two models, excluding owner turns and grading. Estimate usage on a journey first. Review needs at least 240 calls per model, plus follow-ups. Reader grading needs one call per visible message. Estimate all three grader limits before setting them in a private `study.json` beside `config.json`. Freeze all settings except the target model.
+Avoid changing the working tree while collecting results.
+
+The reserved main matrix uses 24 project executions and 168 target threads over two models, excluding owner turns and grading. Estimate usage on a journey first. Review needs at least 384 calls per model, plus follow-ups. Reader grading needs two calls per view, including the handover and the message before an edit. Estimate all three grader limits before setting them in a private `study.json` beside `config.json`. Freeze all settings except the target model.
 
 ```sh
 npm run benchmark -- main --from "$base/study.json" --model gpt-6.2-sol

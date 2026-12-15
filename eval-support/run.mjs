@@ -32,10 +32,10 @@ import {
 } from './review.mjs';
 
 const directory = dirname(fileURLToPath(import.meta.url));
-export const benchmarkProtocol = 'guided-live-v1';
-export const protocol = 'guided-v10';
+export const benchmarkProtocol = 'guided-live-v3';
+export const protocol = 'guided-v11';
 export const targets = ['gpt-6.2-sol', 'gpt-6.3-astra'];
-export const grader = 'gpt-6.2-sol';
+export const grader = 'gpt-6.3-astra';
 const equippedOnly = (stage) => stage === 'core' || stage === 'regression';
 export const usesLiveSearch = (stage) => ['pilot', 'full', ...projectStages].includes(stage);
 const scenarios = [...cases, coreAssessment, ...projects, ...regressionCases];
@@ -66,7 +66,10 @@ export function studyPlan(stage, config) {
   return readSchedule(stage).map((row) => {
     const repetition = (repetitions.get(row.caseId) ?? 0) + 1;
     repetitions.set(row.caseId, repetition);
-    return { ...row, repetition };
+    return {
+      ...row,
+      repetition,
+    };
   });
 }
 
@@ -530,11 +533,11 @@ function summarizeConversation({ arm, status, checkpoints, interactions }) {
 }
 
 export function summarizePair(records) {
-  if (records.length !== 2) throw new Error('Exactly two matched session records are required.');
+  if (records.length !== 2) throw new Error('Expected a matched pair.');
   return {
     fixtureMatched:
       records.every(({ fixtureSha256 }) => fixtureSha256) &&
-      records[0].fixtureSha256 === records[1].fixtureSha256,
+      records.every((r) => r.fixtureSha256 === records[0].fixtureSha256),
     isolated: records.every(isolationVerified),
     arms: records.map(summarizeConversation),
   };
@@ -620,6 +623,7 @@ export async function startConversationRun({ stage, archive, output, config, pla
     writeJson(join(output, 'preflight.json'), preflight);
     const sessionConfig = {
       ...config,
+      ...(liveSearch ? benchmarkLimits(stage, config) : {}),
       owner: equippedOnly(stage) ? { ...config.owner, mode: 'scripted' } : config.owner,
       ...(stage === 'core'
         ? {
@@ -669,7 +673,9 @@ export async function startConversationRun({ stage, archive, output, config, pla
       schedule: selected,
       sessions,
     };
-    const usage = new RunUsage(config[stage]);
+    const allowance = config[stage];
+    manifest.targetAllowance = allowance;
+    const usage = new RunUsage(allowance);
     const jobs = new Map();
     const pending = new Set();
     const stopController = new AbortController();
@@ -814,22 +820,33 @@ async function main() {
   }
 }
 
+// The journey shares one context for all events. Short cases have their own
+// per-session budget. An arm cannot spend the other arm's journey allowance.
+export function benchmarkLimits(stage, config) {
+  if (stage !== 'journey') return config.benchmarkSession;
+  const limits = { ...config.journeySession };
+  for (const key of ['maxInputTokens', 'maxOutputTokens'])
+    limits[key] = Math.min(limits[key], Math.floor(config.journey[key] / 2));
+  return limits;
+}
+
 export function validateConfig(config) {
+  const limits = JSON.parse(readFileSync(join(directory, 'run-config.json'), 'utf8'));
   const integer = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+  const bounded = (session, caps) =>
+    Object.keys(caps).every((key) => integer(session?.[key], 1, caps[key]));
   const sessionValid =
     targets.includes(config.model) &&
     config.reasoningEffort === 'low' &&
     config.maxTurns === 6 &&
-    integer(config.maxToolCalls, 1, 100) &&
-    integer(config.timeoutMs, 1, 900000) &&
-    integer(config.maxInputTokens, 1, 900000) &&
-    integer(config.maxOutputTokens, 1, 25000);
+    bounded(config, limits.journeySession) &&
+    bounded(config.benchmarkSession, limits.benchmarkSession) &&
+    bounded(config.journeySession, limits.journeySession);
   const stageValid = (stage, maxInput, maxOutput) =>
     integer(config[stage]?.maxInputTokens, 1, maxInput) &&
     integer(config[stage]?.maxOutputTokens, 1, maxOutput);
   // The checked-in template also supports offline tests and standalone grading.
   if (config.candidateArchiveSha256 !== undefined) candidatePin(config);
-  const limits = JSON.parse(readFileSync(join(directory, 'run-config.json'), 'utf8'));
   const keys = new Set([
     ...Object.keys(limits),
     'candidateArchiveSha256',
@@ -858,19 +875,14 @@ export function validateConfig(config) {
   }
   if (!['codex', 'scripted'].includes(config.owner.mode) || !targets.includes(config.owner.model))
     throw new Error('Invalid owner mode or model.');
-  const additionalValid = [...projectStages, 'regression'].every(
+  const additionalValid = [...projectStages, 'regression', 'pilot', 'full'].every(
     (stage) =>
       config[stage] === undefined ||
       stageValid(stage, limits[stage].maxInputTokens, limits[stage].maxOutputTokens),
   );
   if (!additionalValid) throw new Error('Invalid project allowance.');
   const coreValid = config.core === undefined || stageValid('core', 1500000, 24000);
-  if (
-    !sessionValid ||
-    !stageValid('pilot', 3000000, 72000) ||
-    !stageValid('full', 9000000, 180000) ||
-    !coreValid
-  ) {
+  if (!sessionValid || !config.pilot || !config.full || !coreValid) {
     throw new Error('Invalid model or usage allowance.');
   }
 }

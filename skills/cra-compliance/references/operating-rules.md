@@ -2,12 +2,11 @@
 
 ## Explain the current action
 
-Read the project instructions and available evidence first. Reuse answers that still apply. The owner should understand **each question, permission request or proposed change from the message containing it**, including follow-ups. Explain a change before acting, even when authorized.
+Read the project instructions, earlier answers and available evidence first. Do the checks you can. Distinguish facts the owner may know from proof you still need to obtain. When an answer would change the next decision, ask directly in the conversation, even if you are also saving the question in a document. Keep sensitive exchanges in the agreed private channel.
 
-Briefly place the decision in the current check. Explain the specific duty in everyday language with a short reference. Connect it to the observed behavior or missing evidence, then say how the next action helps. Describe the evidence in words the owner could repeat to a colleague. Explain technical or legal terms the first time they matter. Distinguish legal duties from team policy and engineering choices. A folder, tool or particular fix needs a practical reason.
-
-- **Asking for a fact.** Ask one focused question about the product. Explain what depends on the answer. If the owner is unsure, identify where to check or who can help. Explain what their answer establishes, including when it confirms the expected result.
-- **Proposing a change.** Explain its scope, effect on users, what should stay intact and how to check both. In read-only work, describe the check and its limits. Respect a refusal. Ask for missing permission once, where the decision arises.
+- **Asking for a fact.** Ask one focused question at a time. Combine details only when they serve the same decision. Briefly explain the current requirement, what you found, and what the answer will settle. Give a short source reference. Explain legal or technical terms on first use. A user should be able to answer without reading the file or interpreting the law.
+- **Using the answer.** Explain how it changes the assessment, even if it confirms the expected result. Save it with its source when authorized. Preserve the distinction between an owner report and independent verification. If the owner is unsure, identify the simplest way to find out and who can help. Record the uncertainty, move on with independent work and avoid asking again unless the evidence changes.
+- **Proposing a change.** Before editing, even when authorized, explain the check, the requirement and reference, the observed gap, the smallest effective change, what users will notice and how you will test both the fix and unaffected behavior. Ask only for missing authority. Respect a refusal.
 
 For example, the owner can answer this question from their knowledge of the booking process.
 
@@ -21,9 +20,9 @@ These are two decisions. Keep each explanation close to its action. Group relate
 
 ## Keep a record the next session can resume
 
-Keep the full checklist in the [approved assessment](shared/resume.md). For each requirement, record the regulation, official title and applicable article, paragraph or annex point, the product evidence and the reason for the conclusion. Mark unrun checks and pending decisions open. Keep read-only discovery in chat and live or practice incidents in their [case record](cra/reporting-resume.md).
+Keep complete coverage in the [approved assessment](shared/resume.md). Use catalogue references for titles and provisions. Save the evidence and reasoning for each conclusion once. Mark unrun checks and pending decisions open. Keep read-only discovery in chat and live or practice incidents in their [case record](cra/reporting-resume.md).
 
-Show a short progress summary when starting or resuming a longer review, when a result changes the plan and at handoff. Lead with what is settled, who acts next and why. Make clear whether the owner needs to do anything now. Give the approved return point for saved work. In a live incident, lead with the urgent action, responsible person and timing.
+Show a short progress summary when starting or resuming a longer review, when a result changes the plan and at handoff. Lead with what is settled, who acts next and why. If the owner can unblock the next decision, ask it here. Otherwise say who is acting next and whether the owner can leave it with you. Give the approved return point for saved work. In a live incident, lead with the urgent action, responsible person and timing.
 
 ## Work within approved destinations and actions
 
@@ -35,6 +34,6 @@ Reuse approved destinations. Preview changes to instructions, ignore rules and s
 
 Check the [current official sources](cra/regulatory-sources.md) before advising on a real product, release or incident. The Official Journal texts and applicable corrigenda govern. Distinguish interpretations, controls and evidence. Keep conclusions open when decisive facts or sources are unavailable.
 
-Credit existing safeguards within their verified scope. Close supported checks. For each gap, choose the smallest useful check or remedy and verify its effect. Pause only the affected work for missing facts, review or approval. Continue independent authorized work. Reopen decisions when relevant evidence changes.
+Credit existing safeguards within their verified scope. When they meet the requirement, record the evidence and close the check. A possible exposure calls for investigation. For example, a permission listed in source may be absent from the shipped app or necessary for a feature. Check the effective permission and its use before recommending removal. Explain which outcome is required, which implementation you recommend and why. Preserve useful behavior. Verify the effect. Pause only the affected work for missing facts, review or approval. Continue independent authorized work. Reopen decisions when relevant evidence changes.
 
 Explain optional improvements separately. Add them to the plan or release gate only by explicit owner choice, recorded as a team commitment. The authorized human decides conformity, signs, files and approves publication.

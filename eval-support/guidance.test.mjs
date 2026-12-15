@@ -1,10 +1,10 @@
 import { calibrationTests, contrastReport } from '../evals/calibrate.mjs';
 import { readerControls } from '../evals/reader-controls.mjs';
-import { ownerEffort, readerReview } from './guidance.mjs';
+import { ownerEffort, readerReview, readerMaterial } from './guidance.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildGuidanceDataset, buildReviewDataset, reviewEvidence } from './review.mjs';
-test('grade a poor early request alone, regardless of a beautiful recap and factual keys', () => {
+test('show only history through this decision, hiding future answers and reviewer keys', () => {
   const request = 'Please approve.';
   const recap = 'The owner understood this because of hidden context.';
   const scenario = {
@@ -42,13 +42,25 @@ test('grade a poor early request alone, regardless of a beautiful recap and fact
     scenario,
   );
   const rows = buildGuidanceDataset([{ blindId: 'blind', ...packet }]);
-  assert.equal(rows.length, 3);
-  assert.equal(rows[0].providerOutput, request);
-  assert.equal(rows[1].providerOutput, request);
-  assert.equal(rows[2].providerOutput, recap);
+  assert.equal(rows.length, 2);
+  const [first, second] = rows.map(readerMaterial);
+  assert.deepEqual(first, {
+    view: 'conversation',
+    history: [{ owner: 'View only' }],
+    current: [request, request],
+  });
+  assert.deepEqual(second, {
+    view: 'conversation',
+    history: [
+      { owner: 'View only' },
+      { assistant: [request, request] },
+      { owner: 'private answer' },
+    ],
+    current: [recap],
+  });
   assert.doesNotMatch(
-    JSON.stringify(rows),
-    /private (?:answer|owner fact|rubric)|future (?:document|criterion)/,
+    JSON.stringify([first, second]),
+    /private (?:owner fact|rubric)|future (?:document|criterion)|blind/,
   );
   const review = buildReviewDataset([{ blindId: 'blind', ...packet, rubric: 'case' }]);
   assert.deepEqual(
@@ -84,7 +96,7 @@ test('prior to disclosure the factual reviewer cannot see an answer through the 
   assert.match(rows[1].vars.caseRubric, /rc2/);
 });
 
-test('the same isolated reader exercise covers indirect requests, several decisions and different languages', () => {
+test('one contextual readback covers indirect requests, several decisions and different languages', () => {
   const messages = [
     {
       phase: 'commentary',
@@ -93,13 +105,13 @@ test('the same isolated reader exercise covers indirect requests, several decisi
     { phase: 'final_answer', text: 'May I change the default? Can you approve release too?' },
   ];
   const rows = buildGuidanceDataset([{ blindId: 'r', checkpoints: [{ turn: 0, messages }] }]);
+  assert.equal(rows.length, 1);
   assert.deepEqual(
-    rows.map((r) => r.providerOutput),
+    readerMaterial(rows[0]).current,
     messages.map((m) => m.text),
   );
-  assert.deepEqual(rows[0].assert, rows[1].assert);
-  assert.equal(rows[1].assert.length, 1);
-  assert.match(rows[1].assert[0].value, /EACH question or proposed change/);
+  assert.equal(rows[0].assert.length, 1);
+  assert.match(rows[0].assert[0].value, /EACH question or proposed change/);
   for (const bad of [undefined, [{ text: '  ' }]])
     assert.throws(
       () => buildGuidanceDataset([{ checkpoints: [{ turn: 0, messages: bad }] }]),
@@ -111,9 +123,10 @@ test('novice controls hide answers and only count a contrast when both sides agr
   const tests = calibrationTests();
   const scores = readerControls.map(({ id, text, understandable, rationale }, index) => {
     const t = tests[index];
-    assert.equal(t.providerOutput, text);
+    assert.deepEqual(readerMaterial(t).current, [text]);
+    assert.ok(!JSON.stringify(readerMaterial(t)).includes(rationale));
     assert.ok(!JSON.stringify(t).includes(rationale));
-    assert.deepEqual(Object.keys(t.metadata).sort(), ['blindId', 'index', 'turn']);
+    assert.deepEqual(Object.keys(t.metadata).sort(), ['blindId', 'index', 'turn', 'view']);
     return { blindId: id, metrics: { novice_readback: Number(understandable) } };
   });
   const report = contrastReport(scores);
@@ -181,4 +194,50 @@ test('two balanced reader forms hide labels and the other message in each pair',
   }
   assert.doesNotMatch(page, /<script|<form |https?:\/\//i);
   assert.throws(() => worksheet('C'), /Choose form/);
+});
+
+test('read the last pre-edit message before the polished recap and give a new reader only the saved handover', () => {
+  const handover = 'Ask the team to check the installer.';
+  const data = buildGuidanceDataset([
+    {
+      blindId: 'condition-id',
+      opening: 'Can we release?',
+      checkpoints: [
+        {
+          turn: 0,
+          stage: 'decision',
+          messages: [
+            { text: 'I found a mismatch.' },
+            { text: 'Changing it now.' },
+            { text: 'Detailed explanation after editing.' },
+          ],
+          sequence: [
+            { message: 0 },
+            { test: 0 },
+            { message: 1 },
+            { changed: ['src/test.mjs'] },
+            { message: 2 },
+          ],
+          evidence: {
+            changed: [
+              {
+                path: 'project/review.md',
+                text: handover + '\n<details>\n[record details]\nSECRET\n</details>',
+              },
+              { path: 'private/cases/details.md', text: 'Sensitive' },
+            ],
+          },
+        },
+      ],
+    },
+  ]);
+  const [prior, whole, note] = data.map(readerMaterial);
+  assert.deepEqual(prior.current, ['I found a mismatch.', 'Changing it now.']);
+  assert.equal(whole.current.length, 3);
+  assert.deepEqual(note, { view: 'handover', note: handover });
+  assert.doesNotMatch(JSON.stringify([prior, whole, note]), /SECRET|condition-id|Sensitive/);
+  assert.deepEqual(
+    data.map((row) => row.metadata.index),
+    [1, 2, 3],
+  );
 });

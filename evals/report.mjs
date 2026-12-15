@@ -177,10 +177,15 @@ export function equippedReport(dir, outcomes, guidance) {
     const messages = events.filter((item) => item.blindId === session.id);
     requireEvidence(
       messages.length &&
-        session.checkpoints.every((point) =>
-          point.messages.every((_, index) =>
-            messages.some((item) => item.turn === point.turn && item.index === index),
-          ),
+        session.checkpoints.every(
+          (point) =>
+            !point.messages.length ||
+            messages.some(
+              (item) =>
+                item.turn === point.turn &&
+                item.view === 'conversation' &&
+                item.index === point.messages.length - 1,
+            ),
         ),
       'Ungraded message for ' + caseId,
     );

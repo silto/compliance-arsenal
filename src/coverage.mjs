@@ -184,9 +184,11 @@ export function preserveWork(prior, state) {
   if (!prior) return;
   if (isPreparation(prior) && !isPreparation(state))
     throw new Error('Keep the preparation scope. Start a separate targeted assessment.');
-  const retained = new Set(state.steps.map(({ id }) => id));
-  for (const { id } of prior.steps) {
+  const retained = new Map(state.steps.map((step) => [step.id, step]));
+  for (const { id, requiresApproval } of prior.steps) {
     if (!retained.has(id)) throw new Error('Cannot silently remove recorded work: ' + id);
+    if (requiresApproval && !retained.get(id).requiresApproval)
+      throw new Error('Keep the approval requirement on the recorded action: ' + id);
   }
   if (!isDeepStrictEqual(prior.approvals, state.approvals.slice(0, prior.approvals.length)))
     throw new Error('Keep the approval history. Record changed scope or a new decision.');
@@ -194,4 +196,43 @@ export function preserveWork(prior, state) {
     if (!state.deliverables.some((next) => next.name === item.name))
       throw new Error('Keep the recorded deliverables in the assessment.');
   }
+}
+
+// A preparation record owns project decisions. Store only differences from
+// the catalogue for seeded rows. Keep custom checks intact and never infer
+// coverage from the route alone: each recorded ID must survive a round trip.
+export function compactCheckpoint(state) {
+  if (!isPreparation(state) || state.assessment.catalogue !== snapshot) return state;
+  const defaults = new Map(planRequirements(state.assessment.route).steps.map((s) => [s.id, s]));
+  const steps = state.steps.map((step) => {
+    const seed = defaults.get(step.id);
+    if (!seed) return step;
+    const overrides = Object.fromEntries(
+      Object.entries(step).filter(([field, value]) => !isDeepStrictEqual(seed[field], value)),
+    );
+    return { seed: step.id, ...overrides };
+  });
+  return { ...state, steps };
+}
+
+export function expandCheckpoint(state) {
+  if (
+    !Array.isArray(state?.steps) ||
+    !state.steps.some((step) => step && Object.hasOwn(step, 'seed'))
+  )
+    return state;
+  if (!state.assessment || !isPreparation(state))
+    throw new Error('Catalogue rows require a preparation checkpoint.');
+  const defaults = new Map(planRequirements(state.assessment.route).steps.map((s) => [s.id, s]));
+  state.steps = state.steps.map((step) => {
+    if (!step || !Object.hasOwn(step, 'seed')) return step;
+    const { seed, ...overrides } = step;
+    const planned = defaults.get(seed);
+    if (!planned || Object.hasOwn(overrides, 'id'))
+      throw new Error(
+        'Cannot reconstruct the recorded catalogue row. Check the original catalogue and route.',
+      );
+    return { ...planned, ...overrides };
+  });
+  return state;
 }

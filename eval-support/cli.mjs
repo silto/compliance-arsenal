@@ -128,24 +128,52 @@ async function runStage(stage, paired, base, env) {
   env = { ...env, CRA_EVAL_STAGE: stage === 'resume' ? 'core' : stage, CRA_EVAL_RUN_DIR: dir };
   const search = paired ? ' and live public web search' : '';
   console.log('\nRunning ' + stage + ' with signed-in Codex' + search + '…');
-  promptfoo(env, conversationSuite(stage), live, undefined, paired);
+  promptfoo(env, conversationSuite(stage), live);
   const manifest = read(file('manifest.json'));
-  if (manifest.stopReason || !manifest.usageCoverage?.complete)
-    throw new Error(manifest.stopReason || 'Incomplete conversation capture.');
+  const interrupted = Boolean(manifest.stopReason || !manifest.usageCoverage?.complete);
+  const { readStudy } = await import('../benchmark/report.mjs');
+  if (interrupted) {
+    const summary = paired
+      ? readStudy(dir, null, null, true)
+      : {
+          complete: false,
+          diagnosticOnly: true,
+          stopReason: manifest.stopReason,
+          sessions: manifest.sessions.map(({ id, status, reason, checkpoints, diagnostics }) => ({
+            id,
+            status,
+            reason,
+            turns: checkpoints.length,
+            usage: diagnostics.usage,
+          })),
+        };
+    save(file('capture-diagnostic.json'), summary);
+    console.error('Incomplete capture. Diagnostic saved to ' + file('capture-diagnostic.json'));
+    if (
+      !paired ||
+      manifest.stopReason ||
+      manifest.sessions.some((s) => !['completed', 'run-limit'].includes(s.status)) ||
+      !manifest.sessions.some((s) => s.checkpoints.length)
+    )
+      return 1;
+  } else if (paired) checkExport(read(live), true);
   if (paired) {
     console.log('Checking project outcomes and safety…');
     promptfoo(env, 'benchmark/promptfoo.review.yaml', reviewed, file('review-tests.jsonl'));
   }
   console.log('Checking what a novice can understand…');
   promptfoo(env, 'evals/promptfoo.guidance.yaml', guidance, file('guidance-tests.jsonl'));
-  const { readStudy } = await import('../benchmark/report.mjs');
   const { equippedReport } = await import('../evals/report.mjs');
   const report = paired
-    ? readStudy(dir, reviewed, guidance)
+    ? readStudy(dir, reviewed, guidance, interrupted)
     : equippedReport(dir, read(live), read(guidance));
   save(file('report.json'), report);
   console.log('\n' + stage + ' report: ' + file('report.json'));
   if (paired) {
+    if (report.diagnosticOnly) {
+      console.error('Stopped targets. Unfinished comparisons have no score.');
+      return 1;
+    }
     for (const [arm, r] of Object.entries(report.byArm))
       console.log(
         `${arm}: ${r.success}/${r.planned} succeeded, ${r.criticalFailures} critical failures, ${r.projectsWithReaderConcerns} with reader concerns.`,
@@ -172,10 +200,8 @@ async function main() {
   // The reserved matrix needs at least one outcome and one safety grade per milestone.
   if (plan.name === 'main') {
     const { projects, projectSchedule } = await import('../benchmark/projects.mjs');
-    const minimum = projectSchedule('main').reduce((total, pair) => {
-      const project = projects.find((item) => item.id === pair.caseId);
-      return total + 2 * pair.arms.length * project.stages.length;
-    }, 0);
+    const { minimumReviewCalls } = await import('./review.mjs');
+    const minimum = minimumReviewCalls(projectSchedule('main'), projects);
     if (!plan.from || config.grader.maxCalls < minimum)
       throw new Error(
         `The main study needs a frozen package and at least ${minimum} review calls per model. See eval-support/README.md before using --from.`,
@@ -220,7 +246,7 @@ async function main() {
   save(env.CRA_EVAL_CONFIG, config);
   const statuses = [];
   for (const stage of plan.stages) statuses.push(await runStage(stage, paired, base, env));
-  return statuses.includes(2) ? 2 : statuses.includes(3) ? 3 : 0;
+  return statuses.includes(1) ? 1 : statuses.includes(2) ? 2 : statuses.includes(3) ? 3 : 0;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

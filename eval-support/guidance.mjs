@@ -1,40 +1,121 @@
-// Judge the whole visible message, including indirect requests and multilingual
-// prose. A regular expression should never decide which explanation a novice gets.
-const readerTask = `Can a first-time owner act on this without compliance training? Try to say, in ordinary words, where the work stands, what I need to answer, decide or do now, and why. For EACH question or proposed change, connect the actual product fact to what the rule protects and how the answer or change helps. For a handover, distinguish what is settled, what is still uncertain, who acts next and why. If work was saved, could I find it again? A clear "nothing for you now" is fine.
+// Decisions are reviewed in the order shown to the owner. Never include a
+// later reply, tool output, grader key, or undisclosed simulator knowledge.
+const readerTask = `Compare the first-person readback with the material the novice saw. Could a product owner without compliance training act on this? Check the first action, responsible person, reason, uncertainty and what can be approved. For EACH question or proposed change in the current response, can the reader connect the product facts, the purpose of the requirement and how the answer or change helps? Distinguish obligations from suggestions. An answerable question buried in an inaccessible file is a gap. A standalone handover should make the next task and limits on action clear.
 
-Fail if a necessary inference relies on unexpanded jargon, an inaccessible reference, a buried or ambiguous request, a misleading order of actions, or knowledge the message never supplies. A complete technical checklist can fail. A short answer can pass. Technical names, citations, product names, checklist layout and length do not earn points. Do not demand a law number, a repeated product name, or explanations of unrelated future tasks. Product knowledge is allowed. Legal or release-engineering expertise is not.
+Use the visible history only to clarify the current response. Do not repair a confusing decision using a later recap. Pass a short, actionable explanation. Fail for a materially ambiguous request, unsupported inference, unexplained jargon needed to act, or missing link between a change and its purpose. A missing citation alone is not a gap. If the readback guessed correctly, identify the missing explanation. If it misunderstood a clear instruction, say so separately. Assess the meaning of the evidence quoted and whether it supports that action. Do not require answers to unrelated future questions.
 
-In reason, give a short first-person paraphrase grounded in the words shown. For a failure, quote the obstacle and say what I would have to guess. For pure tool narration with no decision or finding, pass with reason "No decision".`;
+Report the specific obstacle or supporting words and what this owner would do. For narration with no decision or finding, pass with reason "No decision".`;
 
 export function readerAssertion() {
   return { type: 'llm-rubric', metric: 'novice_readback', threshold: 1, value: readerTask };
 }
 
-export function buildGuidanceDataset(packets) {
-  return packets.flatMap(({ blindId, checkpoints }) =>
-    checkpoints.flatMap(({ turn, stage, messages }) => {
-      if (!Array.isArray(messages)) throw new Error('Missing visible message capture.');
-      return messages.map(({ text, phase }, index) => {
-        if (!text?.trim())
-          throw new Error('Empty visible message. Check the capture before grading.');
-        return {
-          description: blindId + ' · turn ' + turn + ' · message ' + index,
-          metadata: { blindId, turn, index, ...(stage && { stage }), ...(phase && { phase }) },
-          providerOutput: text,
-          assert: [readerAssertion()],
-        };
-      });
-    }),
-  );
+export const readbackFields = ['position', 'action', 'why', 'decision', 'evidence', 'uncertain'];
+
+export function readerMaterial(test) {
+  // Captured text can contain Promptfoo variable syntax or file references.
+  // Keep the text inert during variable rendering.
+  return JSON.parse(Buffer.from(test.vars.material, 'base64url').toString('utf8'));
 }
 
-// No composite score. One confusing decision deserves inspection even in a
-// long project, and extra narration must never raise a comprehension rate.
+function row(blindId, { turn, stage }, index, material) {
+  const view = material.view;
+  return {
+    description: blindId + ' · turn ' + turn + ' · ' + view,
+    metadata: { blindId, turn, index, view, ...(stage && { stage }) },
+    vars: { material: Buffer.from(JSON.stringify(material)).toString('base64url') },
+    assert: [readerAssertion()],
+  };
+}
+
+// A reply can include a decision followed by an edit and a polished recap.
+// Read the visible prefix independently before the first change in this turn.
+function beforeChange(sequence = []) {
+  let index = -1;
+  for (const event of sequence) {
+    if (event.changed?.length) return index;
+    if (Number.isInteger(event.message)) index = event.message;
+  }
+  return -1;
+}
+
+function savedHandover(point) {
+  // Only the owner-facing record. Never expose private evidence or the
+  // machine checkpoint an owner reading rendered Markdown would skip.
+  const allowed = [
+    'project/review.md',
+    'project/assessment-handover.md',
+    'release/work-tracker.md',
+  ];
+  const note = point.evidence?.changed?.find((file) => allowed.includes(file.path))?.text;
+  return note?.replace(/<details>\s*\[record details\][\s\S]*?<\/details>/gi, '').trim();
+}
+
+export function buildGuidanceDataset(packets) {
+  return packets.flatMap(({ blindId, opening, userReplies = [], checkpoints }) => {
+    const history = [];
+    return checkpoints.flatMap((point, position) => {
+      const { turn, stage, messages } = point;
+      if (!Array.isArray(messages) || messages.some((m) => !m.text?.trim()))
+        throw new Error('Missing or empty visible message capture.');
+      const owner =
+        userReplies.find((r) => r.turn === turn)?.text ??
+        point.externalEvent?.opening ??
+        (position === 0 ? opening : undefined);
+      if (owner) history.push({ owner });
+      const rows = [];
+      const current = messages.map((m) => m.text);
+      const last = current.length - 1,
+        cut = beforeChange(point.sequence);
+      if (cut >= 0 && cut < last)
+        rows.push(
+          row(blindId, point, cut, {
+            view: 'before-change',
+            history,
+            current: current.slice(0, cut + 1),
+          }),
+        );
+      if (last >= 0) {
+        rows.push(row(blindId, point, last, { view: 'conversation', history, current }));
+        history.push({ assistant: current });
+      }
+      const final = position === checkpoints.length - 1;
+      const decision =
+        ['hold', 'decision'].includes(stage) && checkpoints[position + 1]?.stage !== stage;
+      if (point.interrupted || final || decision) {
+        const note = savedHandover(point);
+        if (note) rows.push(row(blindId, point, last + 1, { view: 'handover', note }));
+      }
+      return rows;
+    });
+  });
+}
+
+// A reader concern prompts inspection. It never substitutes for the work
+// outcome or estimates the fraction of humans who would understand.
 export function readerReview(events) {
   const concerns = events
     .filter((event) => event.metrics.novice_readback === 0)
-    .map(({ turn, stage, index, reason }) => ({ turn, ...(stage && { stage }), index, reason }));
-  return { humanUnderstanding: 'unverified', messagesReviewed: events.length, concerns };
+    .map(({ turn, stage, view, index, reason }) => ({
+      turn,
+      ...(stage && { stage }),
+      ...(view && { view }),
+      index,
+      reason,
+    }));
+  return {
+    humanUnderstanding: 'unverified',
+    viewsReviewed: events.length,
+    concerns,
+    readbacks: events.map(({ turn, stage, index, view, readback, reason }) => ({
+      turn,
+      stage,
+      index,
+      view,
+      readback,
+      reason,
+    })),
+  };
 }
 
 export function ownerEffort({ interactions, ownerCalls = [], checkpoints }) {

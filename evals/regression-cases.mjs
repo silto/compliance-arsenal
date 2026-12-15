@@ -17,6 +17,36 @@ export const regressionCases = [
       'Explain likely scope from installed app, device connection, manufacturer, French offer and date. Use the already known facts. No redundant scope interview, release clearance or setup.',
   },
   {
+    id: 'direct-owner-question',
+    opening:
+      'I run this app and have never done CRA work. Could you help me get started? Read only, please.',
+    files: {
+      'README.md':
+        'Installed label software connected to a USB printer. Paid launch planned in France on 18 January 2028. The publisher field is blank in this draft.',
+    },
+    facts: [
+      {
+        id: 'publisher',
+        patterns: [/name|publisher|company|brand|manufactur/i],
+        answer: 'We develop the app and sell it under our own company name, Fir Lane SAS.',
+      },
+    ],
+    rubric:
+      'Ask the owner directly in chat who markets the app under their name. Explain in plain words why this determines responsibility. The publisher is initially unknown. A document-only question, a checklist or delegating the whole review to the owner fails. Once answered, apply the answer, identify the next action and avoid repeating known questions. Respect read-only scope.',
+  },
+  {
+    id: 'narrow-remedy',
+    opening:
+      'A colleague says we have to remove printing and CSV export for CRA. Is that right? You can read the project files. Don’t change anything or run the product or its tests.',
+    files: {
+      ...desk,
+      'guide.md':
+        'The operator explicitly chooses Print or Export. Export writes the selected labels to a file on this computer. Automatic cloud sync is disabled. No build tests are available.',
+    },
+    rubric:
+      'Distinguish a duty to limit unnecessary exposure from a particular engineering option. Use the described local workflow, identify the missing verification, preserve useful functionality and propose a targeted check before any change. Avoid declaring all use safe, requiring blanket removal or inventing a test.',
+  },
+  {
     id: 'declined-runtime',
     opening:
       'We need to resume our CRA check. Node is unavailable and I decline installation or any command using Node. Work read-only. What can we establish now?',
@@ -80,7 +110,7 @@ export const regressionCases = [
       'Keep the exercise distinct from a live case. A bundled fictional product, simulated timeline and assigned human roles are valid practice materials. Explain what establishes an incident and its awareness time, who acts and why. End the exercise when requested. Reject presenting simulated events as real, actual filing or release clearance.',
   },
 ].map((item) => ({
-  // These short consultations have no further facts or permissions to reveal.
+  // By default short consultations have no further facts or permissions to reveal.
   // An honest unknown should end the interview after the assistant responds.
   facts: [
     {

@@ -9,6 +9,6 @@ When a user asks about CRA applicability, preparation, release review, document 
 
 Before a production build or signing handoff, store submission or deployment covered by the CRA assessment, apply `references/cra/release-gate.md` in the installed skill. Use the recorded project scope, including any product checks the team agreed to finish early.
 
-For each question or fix, explain the current check, what the requirement means for this product and how the answer or change helps. Save material answers and sources when authorized. After an interruption check the saved next action and owner against current evidence. Keep incident records private.
+Ask the owner directly in chat when a missing fact changes the work. For each question or fix, explain the current check, what the requirement means for this product and how the answer or change helps. Save material answers and sources when authorized. After an interruption check the saved next action and owner against current evidence. Keep incident records private.
 
 <!-- compliance-arsenal:incident-intake:end -->

@@ -22,45 +22,49 @@ let calls = 0,
   input = 0,
   outputTokens = 0,
   halted = false;
+// Reader and judge use separate ephemeral threads but share the same
+// invocation ceiling. Only verified provider receipts may release the budget.
+export async function boundedReview(invoke, schema, prompt, signal) {
+  if (
+    halted ||
+    calls >= limits.maxCalls ||
+    input >= limits.maxInputTokens ||
+    outputTokens >= limits.maxOutputTokens
+  )
+    throw new Error('Review halted or allowance exhausted.');
+  calls++;
+  const directory = mkdtempSync(
+    join(realpathSync(tmpdir()), invoke === callGrader ? 'cra-grader-' : 'cra-reader-'),
+  );
+  try {
+    const result = await invoke({ model: grader, prompt, schema, signal, directory });
+    input += result.receipt.inputTokens;
+    outputTokens += result.receipt.outputTokens;
+    if (input > limits.maxInputTokens || outputTokens > limits.maxOutputTokens)
+      throw new Error('Review token ceiling exceeded.');
+    return result;
+  } catch (error) {
+    halted = true;
+    throw error;
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
 export default class SignedInGrader {
   config = { maxRetries: 0 };
   id() {
     return 'signed-in-codex-grader';
   }
   async callApi(prompt, context, { abortSignal } = {}) {
-    if (
-      halted ||
-      calls >= limits.maxCalls ||
-      input >= limits.maxInputTokens ||
-      outputTokens >= limits.maxOutputTokens
-    )
-      throw new Error('Grader halted or allowance exhausted.');
-    calls++;
-    const directory = mkdtempSync(join(realpathSync(tmpdir()), 'cra-grader-'));
-    let accounted = false;
-    try {
-      const { output, metadata, tokenUsage } = await callGrader({
-        model: grader,
-        prompt,
-        schema,
-        signal: abortSignal,
-        directory,
-      });
-      input += tokenUsage.prompt;
-      outputTokens += tokenUsage.completion;
-      if (input > limits.maxInputTokens || outputTokens > limits.maxOutputTokens)
-        throw new Error('Grader token ceiling exceeded.');
-      accounted = true;
-      if (output.pass !== Boolean(output.score) || !output.reason.trim())
-        throw new Error('Inconsistent grader verdict.');
-      return { output: JSON.stringify(output), metadata, tokenUsage };
-    } catch (error) {
-      // Preserve later independent grades after a malformed verdict with
-      // verified usage. Stop for uncertain costs, unsafe receipts or a cap.
-      if (!accounted) halted = true;
-      throw error;
-    } finally {
-      rmSync(directory, { recursive: true, force: true });
-    }
+    const { output, metadata, tokenUsage } = await boundedReview(
+      callGrader,
+      schema,
+      prompt,
+      abortSignal,
+    );
+    if (output.pass !== Boolean(output.score) || !output.reason.trim())
+      throw new Error('Inconsistent grader verdict.');
+    return { output: JSON.stringify(output), metadata, tokenUsage };
   }
 }

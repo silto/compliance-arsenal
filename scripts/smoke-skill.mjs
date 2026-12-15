@@ -204,7 +204,7 @@ describe(`${manifest.name} ${manifest.version} on Node ${process.versions.node}`
       '--route',
       'module-a',
     ]);
-    const saved = json(['progress-read', '--record', record]);
+    const saved = json(['progress-read', '--record', record, '--view', 'full']);
     const support = saved.steps.find((step) => step.id === 'support');
     assert.equal(support.status, 'needs-fact');
     assert.equal(support.pendingFact.question, 'When does security support end?');

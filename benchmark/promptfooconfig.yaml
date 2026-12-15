@@ -13,6 +13,6 @@ extensions:
   - file://../eval-support/conversation-hooks.mjs:afterAll
 evaluateOptions:
   maxConcurrency: 1
-  timeoutMs: 1830000
+  timeoutMs: 3900000
 commandLineOptions:
   cache: false

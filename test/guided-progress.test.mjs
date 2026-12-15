@@ -133,7 +133,7 @@ test('a same-size substitution plus deletion of every edge cannot silently drop 
   const bytes = readFileSync(file, 'utf8');
   writeFileSync(
     file,
-    bytes.replace(JSON.stringify(original, null, 2), JSON.stringify(changed, null, 2)),
+    bytes.replace(/~~~json\n[^]*?\n~~~/, '~~~json\n' + JSON.stringify(changed) + '\n~~~'),
   );
   const imported = read();
   assert.deepEqual(imported.coverage.missing, [missing]);
@@ -155,7 +155,7 @@ test('unsupported checkpoints cannot be read, patched or replaced', (t) => {
     const incoming = { ...current, version };
     assert.throws(() => save(incoming), /Checkpoint: \/version/);
     assert.equal(readFileSync(file, 'utf8'), saved);
-    const unsupported = saved.replace('"version": 2', '"version": ' + version);
+    const unsupported = saved.replace('"version":2', '"version":' + version);
     const revision = createHash('sha256').update(unsupported).digest('hex');
     writeFileSync(file, unsupported);
     assert.throws(() => read(), /Checkpoint: \/version/);
@@ -429,7 +429,7 @@ test('copying a seeded instruction cannot move local work into an external hold'
   assert.equal(read().next.status, 'recheck');
   task.resolvedWhen = 'Product Security supplies the risk treatment review for the current design.';
   save(assessment);
-  const handoff = read(undefined, { view: 'handoff' });
+  const handoff = read();
   assert.equal(handoff.handoff.outcome, 'waiting');
   assert.equal(
     handoff.handoff.blockers.find(({ id }) => id === task.id).resolvedWhen,
@@ -440,7 +440,7 @@ test('copying a seeded instruction cannot move local work into an external hold'
     assert.deepEqual(compact.next, handoff.next);
     assert.deepEqual(
       compact.blockers,
-      handoff.handoff.blockers.map(({ id, status, owner }) => ({ id, status, owner })),
+      handoff.handoff.blockers.slice(0, 5).map(({ id, status, owner }) => ({ id, status, owner })),
     );
     assert.ok(JSON.stringify(compact).length < JSON.stringify(handoff).length / 2);
   }
@@ -525,7 +525,7 @@ test('new evidence reopens only affected holds until the residual gap is reconci
   assert.equal(changed.steps[0].status, 'complete');
   assert.equal(changed.steps[2].status, 'depends-on');
   const residual = { ...hold, resolvedWhen: 'Quality confirms coverage of the remote service.' };
-  save({ steps: [residual] }, { patch: true });
+  save({ steps: [residual], renewWaits: { proof: changed.next.evidenceBinding } }, { patch: true });
   assert.equal(read(revised).handoff.outcome, 'waiting');
   const received = { ...revised, signoff: { reference: 'quality.md', revision: 'two' } };
   const linked = { ...residual, inputs: ['build', 'signoff'] };
@@ -617,4 +617,132 @@ test('correcting a scoped fact invalidates affected reviews and approvals, not u
   assert.throws(() => save(stale.state), /owner fact history/);
   save({ ownerFacts: [{ ...fact, confidence: 'disputed' }] }, { patch: true });
   assert.deepEqual(read(revised).next.staleFacts, ['legacy-market']);
+});
+
+test('presentation edits preserve decisions and a candidate revision affects only its evidence chain', (t) => {
+  const { read, save } = workspace(t);
+  const assessment = seedProgress(state(), 'module-a');
+  const bound = new Set(['release-evidence', 'review-package']);
+  for (const step of assessment.steps) {
+    step.status = 'waiting-for-evidence';
+    step.resolvedWhen = 'Quality supplies a recorded observation for ' + step.id;
+    if (bound.has(step.id)) step.inputs = ['build'];
+  }
+  save(assessment);
+  const local = assessment.steps[0];
+  const checked = { ...local, status: 'complete', reviewed: read().next.binding };
+  delete checked.resolvedWhen;
+  save({ steps: [checked] }, { patch: true });
+  const first = read();
+  assert(first.steps.length > 100);
+  assert.equal(first.steps[0].status, 'complete');
+  assert.equal(first.handoff.runnable.length, 0);
+  for (const scope of ['Orchard desktop.', 'Orchard desktop, proposed release candidate 2']) {
+    save({ scope, stage: 'Candidate review' }, { patch: true });
+    assert.deepEqual(read().steps, first.steps);
+  }
+  const observed = { ...assessment.inputs, build: { reference: 'build.txt', revision: 'rc2' } };
+  const impacted = () => read(observed, { view: 'impact' }).changed.map((t) => t.id);
+  assert.deepEqual(impacted(), [...bound]);
+  save({ inputs: { build: observed.build } }, { patch: true });
+  assert.deepEqual(impacted(), [...bound]);
+  const waiting = read(observed, { view: 'step', step: 'release-evidence' });
+  assert.equal(waiting.row.staleWait, true);
+  const edited = { ...waiting.recorded, resolvedWhen: waiting.recorded.resolvedWhen + '.' };
+  save({ steps: [edited] }, { patch: true });
+  assert.deepEqual(impacted(), [...bound]);
+  const renewWaits = { [edited.id]: first.steps.find((s) => s.id === edited.id).evidenceBinding };
+  assert.throws(() => save({ renewWaits }, { patch: true }), /current evidence/);
+  assert.throws(
+    () => save({ renewWaits: { support: waiting.row.evidenceBinding } }, { patch: true }),
+    /Only existing/,
+  );
+  save({ renewWaits: { [edited.id]: waiting.row.evidenceBinding } }, { patch: true });
+  assert.deepEqual(impacted(), ['review-package']);
+  assert.equal(read(observed).steps[0].status, 'complete');
+  const wrong = read(observed).state;
+  wrong.assessment.id = 'another-product';
+  assert.throws(() => save(wrong), /different assessment/);
+});
+
+test('one compact checkpoint reconstructs the catalogue and paginates outstanding work', (t) => {
+  const { file, read, save } = workspace(t);
+  const assessment = seedProgress(state(), 'module-a');
+  save(assessment);
+  const document = readFileSync(file, 'utf8');
+  assert(!document.includes('Check the product facts and evidence.'));
+  assert.deepEqual(read().state, assessment);
+  assert(Buffer.byteLength(document) < Buffer.byteLength(JSON.stringify(assessment)) / 3);
+  assert(document.indexOf('<details>') < 2000);
+  const queue = [];
+  let page;
+  do {
+    page = read(assessment.inputs, { view: 'queue', offset: queue.length });
+    assert.equal(page.offset, queue.length);
+    assert(page.rows.length > 0 && page.rows.length <= 8);
+    queue.push(...page.rows.map((row) => row.id));
+  } while (page.more);
+  assert.deepEqual(
+    queue,
+    assessment.steps.map((step) => step.id),
+  );
+  const evidenceId = 'annex-i-part-i-2-h';
+  const recorded = read(assessment.inputs, { view: 'step', step: evidenceId }).recorded;
+  const tailored = {
+    ...recorded,
+    action: 'Exercise offline restore on candidate 2.',
+    inputs: ['build'],
+  };
+  save({ steps: [tailored] }, { patch: true });
+  assert.deepEqual(read(assessment.inputs, { view: 'step', step: evidenceId }).recorded, tailored);
+  assert.equal(read().coverage.missing.length, 0);
+  assert.throws(() => read(assessment.inputs, { view: 'queue', offset: -1 }), /nonnegative/);
+  const tampered = readFileSync(file, 'utf8').replace(
+    '"seed":"scope-route"',
+    '"seed":"scope-route","id":"other"',
+  );
+  writeFileSync(file, tampered);
+  assert.throws(() => read(), /catalogue row/);
+});
+
+test('targeted edits retain evidence, surface the question, and never inherit approval for a different action', (t) => {
+  const { read, save } = workspace(t);
+  const data = state('review-update');
+  data.steps.push({ ...row('edit', ['build']), requiresApproval: true }, row('independent'));
+  save(data);
+  const patch = (steps) => save({ steps }, { patch: true });
+  const binding = read().steps.find((r) => r.id === 'edit').binding;
+  save(
+    {
+      approvals: [
+        { step: 'edit', binding, by: 'Owner', at: '2027-01-02T03:04:00Z', decision: 'granted' },
+      ],
+    },
+    { patch: true },
+  );
+  patch([
+    {
+      id: 'support',
+      status: 'waiting-for-fact',
+      pendingFact: {
+        source: 'Owner',
+        question: 'How long is support?',
+        resolvedWhen: 'Supply the support decision.',
+      },
+    },
+  ]);
+  const summary = read(data.inputs, { view: 'summary' });
+  assert.equal(summary.next.id, 'edit');
+  assert.equal(summary.next.status, 'approved');
+  assert.equal(summary.decision.question, 'How long is support?');
+  patch([{ id: 'edit', action: 'Edit packaged defaults instead.' }]);
+  const changed = read().steps[1];
+  assert.equal(changed.status, 'needs-approval');
+  assert.equal(changed.staleApproval, true);
+  assert.deepEqual(changed.inputs, ['build']);
+  assert.throws(() => patch([{ id: 'edit', requiresApproval: false }]), /approval requirement/);
+  patch([{ id: 'support', status: 'open' }]);
+  assert.equal(read().state.steps[0].pendingFact, undefined);
+  patch([{ id: 'support', status: 'complete', reviewed: read().next.binding }]);
+  assert.throws(() => patch([{ id: 'support', status: 'not-applicable' }]), /reviewed/);
 });

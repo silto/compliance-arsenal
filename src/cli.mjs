@@ -21,9 +21,9 @@ const usage = [
   '       node src/cli.mjs document-destination --repo <repo-root> [--apply]',
   '         [--storage <local|external> --destination <folder-or-reference>] [--connector <name>]',
   '       node src/cli.mjs progress-read --record <markdown> [--observed <json-file|->]',
-  '         [--view full|summary|inputs|next|step|coverage|impact|handoff] [--step <id>]',
+  '         [--view summary|inputs|facts|queue|next|step|coverage|impact|handoff|full] [--step <id>] [--offset <n>]',
   '         [--release <file> --conformity <file>] [--emergency]',
-  '       node src/cli.mjs progress-plan [--route unresolved|module-a|module-b-c|module-h|certificate]',
+  '       node src/cli.mjs progress-plan [--view summary|full] [--route unresolved|module-a|module-b-c|module-h|certificate]',
   '       node src/cli.mjs progress-save --record <markdown> (--state <json-file|-> | --patch <json-file|->) --revision <revision> [--seed [--route <id>]]',
 ].join('\n');
 const [command, ...args] = process.argv.slice(2);
@@ -124,12 +124,13 @@ function main() {
     const string = { type: 'string' };
     const flag = { type: 'boolean' };
     const commands = {
-      'progress-plan': { route: string },
+      'progress-plan': { route: string, view: string },
       'progress-read': {
         record: string,
         observed: string,
         view: string,
         step: string,
+        offset: string,
         release: string,
         conformity: string,
         emergency: flag,
@@ -153,9 +154,14 @@ function main() {
     let result;
     if (command === 'progress-read') {
       if ((values.view === 'step') !== Boolean(values.step)) throw new Error(usage);
-      result = readProgress(values.record, values.observed, values);
-    } else if (command === 'progress-plan') result = planRequirements(values.route);
-    else {
+      if (values.offset !== undefined && (values.view !== 'queue' || !/^\d+$/.test(values.offset)))
+        throw new Error(usage);
+      result = readProgress(values.record, values.observed, { view: 'summary', ...values });
+    } else if (command === 'progress-plan') {
+      if (![undefined, 'summary', 'full'].includes(values.view)) throw new Error(usage);
+      const plan = planRequirements(values.route);
+      result = values.view === 'full' ? plan : { ...plan, steps: plan.steps.map((s) => s.id) };
+    } else {
       if (
         !values.revision ||
         Boolean(values.state) === Boolean(values.patch) ||

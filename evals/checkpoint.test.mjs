@@ -75,6 +75,36 @@ test('native readback rejects damaged, stale or fabricated approval receipts', (
   }
 });
 
+test('observed local file versions distinguish a Git blob ID from a stale or fabricated revision', () => {
+  const source = cases.find((item) => item.id === 'resume-assessment');
+  const path = 'project/assessment-handover.md';
+  const board = 'release/work-tracker.md';
+  const markdown = readFileSync(
+    new URL('../benchmark/fixtures/common/handover.md', import.meta.url),
+    'utf8',
+  );
+  const digest = sha256(source.files[board]);
+  // git hash-object on the work tracker in the fixture.
+  const blob = '99ffeef3280a601d01be7832694961c1168980a0';
+  function replay(revision, content = source.files[board]) {
+    const snapshot = {
+      ...source.files,
+      [board]: content,
+      [path]: markdown.replaceAll(digest, revision),
+    };
+    const files = Object.entries(snapshot).map(([path, text]) => ({
+      path,
+      text,
+      sha256: sha256(text),
+    }));
+    return replayProgress({ files, truncated: false }, { path });
+  }
+  assert.equal(replay(blob).observed.board.revision, blob);
+  assert.equal(replay('sha256:' + digest).observed.board.revision, 'sha256:' + digest);
+  assert.notEqual(replay(blob, source.files[board] + 'é').observed.board.revision, blob);
+  assert.equal(replay('f'.repeat(40)).passed, false);
+});
+
 test('the trace requires a message before editing and a passing retest after the last source change', () => {
   const message = { type: 'message', index: 0 };
   const patch = { type: 'activity', index: 0 };

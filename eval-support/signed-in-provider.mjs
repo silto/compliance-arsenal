@@ -46,7 +46,7 @@ function settings(cwd, schema, role) {
     thread_cleanup: 'unsubscribe',
     startup_timeout_ms: 15000,
     request_timeout_ms: 30000,
-    turn_timeout_ms: 90000,
+    turn_timeout_ms: 180000,
     inherit_process_env: false,
     include_raw_events: true,
     deep_tracing: false,
@@ -169,7 +169,18 @@ function readReceipt(response, model, cwd, threadId) {
   );
   const seen = (method) => raw.notifications.some((event) => event.method === method);
   requireEvidence(!seen('model/rerouted'), 'model rerouted during turn.');
-  requireEvidence(!seen('error'), 'server reported a turn error.');
+  // The server can reconnect inside one turn. Accept only explicitly
+  // retriable notices for this completed turn with a verified receipt.
+  const notices = raw.notifications.filter(({ method }) => method === 'error');
+  requireEvidence(
+    notices.every(
+      ({ params }) =>
+        params?.willRetry === true &&
+        params.threadId === threadId &&
+        params.turnId === metadata.turnId,
+    ),
+    'server reported a turn error.',
+  );
   requireEvidence(
     metadata.serverRequests?.length === 0 &&
       Array.isArray(metadata.items) &&

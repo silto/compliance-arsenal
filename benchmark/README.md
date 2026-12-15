@@ -12,10 +12,11 @@ The terminal compares completed work, critical failures and possible confusion. 
 
 | Optional command | Scope |
 | --- | --- |
-| `npm run benchmark -- journey` | One project with six fresh sessions per agent |
+| `npm run benchmark -- journey` | One project with eleven events in one session per agent |
 | `npm run benchmark -- pilot` | Three pairs of single-session cases |
-| `npm run benchmark -- --model gpt-6.3-astra` | Change the target model only |
 
-The default target is `gpt-6.2-sol`. Use `npm run benchmark -- --help` for all stages. Check [costs and study design](../eval-support/METHOD.md#owner-behavior-and-cost) before larger runs. Use [custom runs](../eval-support/README.md#custom-runs) to reuse an exact build across models.
+Each condition gets the same model, limits and starting evidence. The report links findings about owner guidance, how a novice interpreted decisions, the order of work, missed requirements and disproportionate changes. Check the reasons and transcripts before interpreting any difference. A stopped capture produces a diagnostic without a project score.
+
+The agents, simulated owner, reader and grader default to `gpt-6.3-astra`. The optional `--model` changes the targets only. Use `npm run benchmark -- --help` for all stages. Check [costs and study design](../eval-support/METHOD.md#owner-behavior-and-cost) before larger runs. Use [custom runs](../eval-support/README.md#custom-runs) to reuse an exact build across models.
 
 [Skill evals](../evals/) · [Recover interrupted grading](../eval-support/README.md#recover-interrupted-grading)

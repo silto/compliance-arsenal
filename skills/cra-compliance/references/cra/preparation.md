@@ -6,7 +6,7 @@ Start with the exact product or release and the result the user wants. Reuse an 
 
 For a conformity assessment, explain the proposed route, why it fits and who decides. With Module A, the manufacturer reviews the evidence and takes responsibility for the conformity decision. When an external assessment is required, use the [external assessment handoff](applicability.md#hand-off-an-external-assessment) and explain which work the assessor owns.
 
-For each planned deliverable, explain its purpose and intended reader. State where the agreed copy will live, or propose a location and confirm it before writing. Confirm and record the team's chosen working language for the internal dossier. Agree on the languages for the declaration and customer information based on the intended readers and markets. Reuse an existing choice.
+Introduce each deliverable when it becomes relevant. Explain its purpose and intended reader. State where the agreed copy will live, or propose a location and confirm it before writing. Confirm and record the team's chosen working language for the internal dossier. Agree on the languages for the declaration and customer information based on the intended readers and markets. Reuse an existing choice.
 
 | Deliverable | What it does and who uses it |
 | --- | --- |
@@ -40,6 +40,8 @@ Inspect existing safeguards and [add only necessary work](../operating-rules.md#
 - **Product behavior.** Establish the baseline. Run a focused authorized check, including failure conditions or limits relevant to the risk. Avoid invented thresholds. Explain proposed fixes before editing, [bind required approval](../shared/resume.md#save-the-owner-readable-record) and keep the finding open until retested. Verify the correction and behavior that should stay intact.
 - **Procedures.** Distinguish commitments, adoption and verified operation. Draft missing steps within scope and name who must adopt them.
 - **External checks.** Keep local results separate from pending installation, deployment and operational checks. For each gap, identify the proof needed, who can supply it and how to verify it. Use a dependent step for different prerequisites.
+
+Use the compact queue to work through related risks. Link a check only to inputs that would change its result. A release schedule may identify a new candidate. It cannot verify an unrelated support decision or an operating procedure. Keep stable product facts separate from build receipts. Leave untouched catalogue entries open until you investigate them. Avoid turning every unvisited entry into a request for evidence.
 
 Save each batch against its actual source revision or build. Keep interim deployments separate. Prepare final documents and inventories against the [frozen candidate](release-gate.md#verify-the-frozen-candidate).
 

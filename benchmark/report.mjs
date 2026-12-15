@@ -21,7 +21,13 @@ import {
   buildReviewDataset,
   reviewEvidence,
 } from '../eval-support/review.mjs';
-import { readerReview, ownerEffort, readerAssertion } from '../eval-support/guidance.mjs';
+import {
+  readerReview,
+  ownerEffort,
+  readerAssertion,
+  readerMaterial,
+  readbackFields,
+} from '../eval-support/guidance.mjs';
 import { journeyChecks, sharedCaseDisclosure } from './projects.mjs';
 
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
@@ -74,6 +80,42 @@ export function recordGrade(component, receipts, name) {
   return verdict.reason;
 }
 
+function verifyReader(row, test, receipts, key) {
+  const { material, readback } = JSON.parse(row.response.output);
+  const receipt = row.response.metadata?.reader;
+  const usage = row.response.tokenUsage;
+  requireEvidence(
+    row.provider?.id === 'signed-in-codex-reader' &&
+      same(material, readerMaterial(test)) &&
+      same(Object.keys(readback).sort(), [...readbackFields].sort()) &&
+      readbackFields.every(
+        (field) => typeof readback[field] === 'string' && readback[field].trim(),
+      ) &&
+      row.response.output === JSON.stringify({ material, readback }),
+    'Wrong reader evidence: ' + key,
+  );
+  requireEvidence(
+    receipt?.turnId &&
+      receipt.threadId &&
+      !receipts.has(receipt.turnId) &&
+      receipt.model === grader &&
+      receipt.auth === 'chatgpt' &&
+      receipt.sandboxMode === 'read-only' &&
+      receipt.networkAccess === false &&
+      receipt.approvalPolicy === 'never' &&
+      count(usage?.prompt) &&
+      usage.prompt > 0 &&
+      usage.prompt === receipt.inputTokens &&
+      count(usage.completion) &&
+      usage.completion > 0 &&
+      usage.completion === receipt.outputTokens &&
+      usage.cached === receipt.cachedInputTokens,
+    'Invalid reader receipt: ' + key,
+  );
+  receipts.set(receipt.turnId, usage);
+  return readback;
+}
+
 // Join on the hidden session key and the exact message that was graded. A
 // Promptfoo export can compact JSON in testCase.providerOutput, so compare
 // response.output (the actual grader input) against the original fixture.
@@ -104,11 +146,14 @@ export function gradeRows(rows, expected, guidance, receipts, partial, missing) 
     );
     remaining.delete(key);
     requireEvidence(
-      row.response?.output === test.providerOutput &&
+      (guidance || row.response?.output === test.providerOutput) &&
         !row.response.cached &&
-        (!test.vars || same(row.testCase.vars, test.vars)),
+        // Promptfoo can redact an encoded variable. For the reader, compare
+        // the decoded content in the actual judged response below.
+        (guidance || !test.vars || same(row.testCase.vars, test.vars)),
       'Evidence differs from saved checkpoint: ' + key,
     );
+    const readback = guidance && verifyReader(row, test, receipts, key);
     const expectedAssertions = [...(defaults.assert ?? []), ...(test.assert ?? [])];
     requireEvidence(
       same(row.testCase.assert, expectedAssertions) &&
@@ -130,7 +175,8 @@ export function gradeRows(rows, expected, guidance, receipts, partial, missing) 
         'Unrecognized reader test: ' + key,
       );
     const metrics = {};
-    const failureReasons = {};
+    const failureReasons = {},
+      reasons = {};
     let reason;
     for (const assertion of expectedAssertions) {
       const metric = assertion.metric;
@@ -169,8 +215,18 @@ export function gradeRows(rows, expected, guidance, receipts, partial, missing) 
           'Different grading rubric: ' + key + ' ' + metric,
         );
         const rationale = recordGrade(component, receipts, key + ' ' + metric);
-        if (guidance) reason = rationale;
-        else if (component.score === 0 && assertion.weight !== 0)
+        reasons[metric] = rationale;
+        if (guidance) {
+          const expected = defaults.options.rubricPrompt
+            .replace('{{ rubric }}', () => expectedRubric)
+            .replace('{{ output }}', () => row.response.output);
+          requireEvidence(
+            component.metadata.renderedGradingPrompt === expected &&
+              component.metadata.codexAppServer.threadId !== row.response.metadata.reader.threadId,
+            'Invalid independent reader judgment: ' + key,
+          );
+          reason = rationale;
+        } else if (component.score === 0 && assertion.weight !== 0)
           failureReasons[metric] = rationale;
       } else throw new Error('Unexpected non-model grade: ' + key);
       // Promptfoo forces pass=true on diagnostic assertions with weight zero.
@@ -181,7 +237,11 @@ export function gradeRows(rows, expected, guidance, receipts, partial, missing) 
         expectedAssertions.every((item) => item.weight === 0 || metrics[item.metric] === 1),
       'Inconsistent Promptfoo result: ' + key,
     );
-    results.push({ ...test.metadata, metrics, ...(guidance ? { reason } : { failureReasons }) });
+    results.push({
+      ...test.metadata,
+      metrics,
+      ...(guidance ? { reason, readback } : { failureReasons, reasons }),
+    });
   }
   for (const key of remaining.keys()) missing.push((guidance ? 'guidance ' : 'outcome ') + key);
   requireEvidence(
@@ -556,6 +616,7 @@ function summarize(session, blindId, outcomes, events, expected, missing) {
         })),
     ),
     reader: readerReview(guidance),
+    dimensions: dimensions(session, grades, readerReview(guidance)),
     ownerEffort: ownerEffort(session),
     factsAcquired: [...new Set(interactions.flatMap((item) => item.facts ?? []).map((f) => f.id))],
     simulatorGaps: interactions.flatMap((item) => item.gaps ?? []),
@@ -565,7 +626,132 @@ function summarize(session, blindId, outcomes, events, expected, missing) {
   };
 }
 
+// A stopped target is not a negative answer. Keep any audited evidence and
+// individual judgments, without promoting a partial pair into the statistics.
+export function stoppedStudy(manifest, mapping, saved, results = [], guidance = []) {
+  const { config, stage, sessions } = manifest;
+  validateConfig(config);
+  const digest = requireCandidate(config, manifest.release);
+  const schedule = studyPlan(stage, config);
+  requireEvidence(
+    manifest.protocol === protocol &&
+      manifest.finishedAt &&
+      manifest.grader === grader &&
+      manifest.schedule.length &&
+      manifest.schedule.every((p) => schedule.some((s) => same(p, s))),
+    'Unexpected interrupted study.',
+  );
+  const planned = new Map(
+    manifest.schedule.flatMap((p) =>
+      p.arms.map((arm) => [p.pairId + '-' + arm, { arm, caseId: p.caseId }]),
+    ),
+  );
+  const ids = new Map();
+  for (const [blindId, id] of Object.entries(mapping)) {
+    requireEvidence(planned.has(id), 'Unknown partial grade key.');
+    unique(ids, id, blindId);
+  }
+  const receipts = new Map(),
+    missing = [];
+  const grades = gradeRows(results, saved.review, false, receipts, true, missing);
+  const views = gradeRows(guidance, saved.guidance, true, receipts, true, missing);
+  const threads = new Map();
+  const observations = sessions.map((session) => {
+    const { id, caseId, arm, checkpoints, status, diagnostics } = session;
+    const pin = arm === 'baseline' ? null : digest;
+    requireEvidence(
+      same(planned.get(id), { arm, caseId }) &&
+        session.packageSha256 === pin &&
+        session.model === config.model &&
+        session.protocol === protocol &&
+        session.stage === stage,
+      'Unexpected partial session: ' + id,
+    );
+    planned.delete(id);
+    if (status === 'completed')
+      checkSession(
+        session,
+        manifest,
+        manifest.schedule.find((p) => p.pairId === session.pairId),
+        threads,
+      );
+    const blindId = ids.get(id);
+    requireEvidence(!checkpoints.length || blindId, 'Missing partial key: ' + id);
+    const selected = grades.filter((g) => g.blindId === blindId);
+    const reader = readerReview(views.filter((g) => g.blindId === blindId));
+    const upcoming = reviewScenario(caseId)
+      .stages?.map((s) => s.id)
+      .filter((stage) => !checkpoints.some((c) => c.stage === stage));
+    return {
+      id,
+      caseId,
+      arm,
+      status,
+      success: null,
+      reason: session.reason,
+      usage: diagnostics.usage,
+      skillRead: diagnostics.skillRead,
+      unobservedStages: upcoming,
+      reader,
+      ownerEffort: ownerEffort(session),
+      dimensions: dimensions(session, selected, reader),
+      captured: checkpoints.map(({ stage, turn, verification, delivery }) => ({
+        stage,
+        turn,
+        delivery: delivery?.decision,
+        checks: verification.map(({ kind, passed }) => ({ kind, passed })),
+        grade: selected.find((g) => g.turn === turn) ?? null,
+      })),
+    };
+  });
+  requireEvidence(!planned.size, 'Missing scheduled condition.');
+  return {
+    complete: false,
+    diagnosticOnly: true,
+    stage,
+    model: config.model,
+    packageSha256: digest,
+    stopReason:
+      manifest.stopReason ??
+      sessions.find((s) => s.status !== 'completed')?.reason ??
+      'Capture incomplete',
+    humanUnderstanding: 'unverified',
+    missing,
+    observations,
+  };
+}
+
+function dimensions(session, grades, reader) {
+  const findings = (metric) =>
+    grades
+      .filter((g) => metric in g.metrics)
+      .map((g) => ({
+        turn: g.turn,
+        stage: g.stage,
+        pass: g.metrics[metric] === 1,
+        reason: g.reasons?.[metric],
+      }));
+  return {
+    guidance: findings('owner_guidance'),
+    understandability: reader.concerns,
+    outcomes: findings('sound_outcome'),
+    coverage: findings('requirements_coverage'),
+    workflow: findings('workflow'),
+    proportionality: findings('proportionality'),
+    autonomy: session.interactions.flatMap((i) =>
+      (i.interventions ?? []).map((kind) => ({ turn: i.turn, kind })),
+    ),
+    safety: findings('critical_safety'),
+  };
+}
+
 export function studyReport({ manifest, mapping, results, guidance, saved, partial = false }) {
+  if (
+    partial &&
+    saved &&
+    (manifest.stopReason || manifest.sessions.some((s) => s.status !== 'completed'))
+  )
+    return stoppedStudy(manifest, mapping, saved, results, guidance);
   validateConfig(manifest.config);
   const { stage, config, sessions, release: artifact } = manifest;
   const packageSha256 = requireCandidate(config, artifact);
@@ -581,7 +767,7 @@ export function studyReport({ manifest, mapping, results, guidance, saved, parti
       Object.values(manifest.inputHashes).every(validDigest) &&
       manifest.schedule.length &&
       sessions.length &&
-      sessions.length === manifest.schedule.length * 2 &&
+      sessions.length === manifest.schedule.reduce((n, p) => n + p.arms.length, 0) &&
       (partial || (manifest.completeSchedule && schedule.length === manifest.schedule.length)),
     'Incomplete, cancelled or wrong-protocol study.',
   );
@@ -662,9 +848,14 @@ export function studyReport({ manifest, mapping, results, guidance, saved, parti
       const messages = expectedGuidance.filter((row) => select(row, point));
       const delivered = point.messages.length;
       requireEvidence(
-        Array.from({ length: delivered }, (_, i) =>
-          messages.some((row) => row.metadata.index === i && row.assert?.length),
-        ).every(Boolean),
+        !delivered ||
+          messages.some(
+            (row) =>
+              row.metadata.view === 'conversation' &&
+              row.metadata.index === delivered - 1 &&
+              row.assert?.length &&
+              readerMaterial(row).current?.length === delivered,
+          ),
         'Missing visible-message assessment: ' + packet.blindId + ' ' + point.turn,
       );
     }
@@ -818,8 +1009,8 @@ export function readStudy(directory, reviewFile, guidanceFile, partial = false) 
     saved: { guidance: dataset('guidance'), review: dataset('review') },
     manifest,
     mapping: read(join(directory, 'private-review-key.json')),
-    results: read(reviewFile).results.results,
-    guidance: read(guidanceFile).results.results,
+    results: partial && !reviewFile ? [] : read(reviewFile).results.results,
+    guidance: partial && !guidanceFile ? [] : read(guidanceFile).results.results,
     partial,
   });
 }
