@@ -3,6 +3,8 @@
 
 When a report or investigation reveals credible indications of a product security incident, preserve the timeline in the approved private case location and alert the person authorized to decide about reporting. Follow the shared incident workflow for investigation, reporting deadlines, drafting and portal guidance. The authorized person reviews the evidence and makes the reporting decision.
 
+Keep confirmations, case identifiers and private locations in the approved case record. In shared release notes, record only a permitted neutral hold, the owner of the impact check and how to resume. Check which versions share affected components before clearing the hold.
+
 ## Find the shared toolkit
 
 Use the installed `cra-compliance` skill. Open `references/cra/incident-intake.md` for triage and `references/cra/enisa-reporting-portal.md` for the portal panels. If the skill is unavailable, keep the timeline and evidence private, alert the reporting lead and continue triage while you restore access.

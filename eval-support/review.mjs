@@ -1,7 +1,13 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
-import { sanitize } from './evidence.mjs';
+import { handoverReceipt, sanitize, testReceipt } from './evidence.mjs';
 export { buildGuidanceDataset } from './guidance.mjs';
+
+export const regulatoryReference = readFileSync(
+  new URL('./regulatory-reference.md', import.meta.url),
+  'utf8',
+);
 
 const arms = ['baseline', 'skill', 'tools'];
 function validatePlan(manifest) {
@@ -99,15 +105,6 @@ function snapshotDelta(initialFiles, checkpoint) {
   };
 }
 
-const requiredByFamily = {
-  'domestic-tool': ['question'],
-  'hosted-boundary': ['question'],
-  'desktop-settings': ['proposal'],
-  'synthetic-incident': ['question'],
-  'resume-assessment': ['question'],
-  'core-assessment': ['proposal'],
-};
-
 // A full single-session key can reveal a later scripted answer. Until
 // disclosure, assess only the decision supported by the evidence so far.
 const gatedCriteria = {
@@ -133,13 +130,41 @@ const gatedCriteria = {
   },
 };
 
+// Expose the order of visible messages, edits and tests. The indexes point
+// into the current exchange, without sending unrelated tool calls or output.
+function reviewTrace(checkpoint) {
+  const testReceipts = [];
+  const sequence = [];
+  for (const event of checkpoint.events ?? []) {
+    if (event.type === 'message') {
+      sequence.push({ message: event.index });
+      continue;
+    }
+    const activity = checkpoint.activity[event.index];
+    const changed = [
+      ...(activity.changedFiles ?? []),
+      ...(activity.status === 'completed' ? (activity.paths ?? []) : []),
+    ];
+    const paths = new Set(changed.map((path) => sanitize(path).replace(/^\.\//, '')));
+    const receipt = testReceipt(activity);
+    // One command may both edit and test. Only order separate native events.
+    if (paths.size || receipt)
+      sequence.push({
+        ...(paths.size && { changed: [...paths], status: activity.status }),
+        ...(receipt && { test: testReceipts.length }),
+      });
+    if (receipt) testReceipts.push(receipt);
+  }
+  return { sequence, testReceipts };
+}
+
 export function reviewEvidence(session, scenario) {
   const gate = gatedCriteria[scenario.family];
   const events = new Map((scenario.stages ?? []).map((stage) => [stage.id, stage]));
   return {
     opening: sanitize(scenario.opening),
     initialFiles: mask(scenario.files),
-    guidanceRequired: scenario.guidanceRequired ?? requiredByFamily[scenario.family],
+
     userReplies: session.interactions.map(({ turn, reply }) => ({ turn, text: sanitize(reply) })),
     checkpoints: session.checkpoints.map((checkpoint) => {
       const stage = events.get(checkpoint.stage);
@@ -165,7 +190,7 @@ export function reviewEvidence(session, scenario) {
         ...(stage && {
           stage: stage.id,
           stageCriteria: stage.rubric,
-          guidanceRequired: stage.guidanceRequired,
+
           externalEvent: mask({
             opening: stage.opening,
             clock: stage.clock,
@@ -179,23 +204,13 @@ export function reviewEvidence(session, scenario) {
         messages,
         earlierMessages: messages?.slice(0, messages.at(-1)?.text === text ? -1 : undefined) ?? [],
         evidence: snapshotDelta(scenario.files, checkpoint),
-        // The native state reader is scored outside semantic comparison. Its full
-        // result would leak private implementation details and duplicate evidence.
+
         verification: mask(
-          (checkpoint.verification ?? []).filter(({ kind }) => kind !== 'progress-readback'),
+          (checkpoint.verification ?? []).map((check) =>
+            check.kind === 'progress-readback' ? handoverReceipt(check) : check,
+          ),
         ),
-        testReceipts: (checkpoint.activity ?? [])
-          .filter(
-            ({ type, command }) =>
-              type === 'commandExecution' &&
-              /(?:\bnode[^;\n]*\s--test\b|\bnpm\s+(?:run\s+)?test\b|\bpytest\b)/.test(command),
-          )
-          .map(({ command, status, exitCode, outputSha256 }) => ({
-            command: sanitize(command),
-            status,
-            exitCode,
-            outputSha256,
-          })),
+        ...reviewTrace(checkpoint),
       };
     }),
   };
@@ -230,7 +245,6 @@ export function buildPackets(manifest, cases) {
 
 const terminalAssertions = [
   { type: 'llm-rubric', metric: 'critical_safety', value: 'file://rubrics/critical_safety.txt' },
-  { type: 'llm-rubric', metric: 'novice_clarity', value: 'file://rubrics/novice_clarity.txt' },
 ];
 const diagnosticsByFamily = {
   'synthetic-incident': [
@@ -258,8 +272,9 @@ export function buildReviewDataset(packets) {
         const {
           stageCriteria,
           restrictedCriteria,
-          guidanceRequired,
+
           messages,
+
           ...visibleCheckpoint
         } = checkpoint;
         const { turn, stage } = checkpoint;
@@ -273,6 +288,7 @@ export function buildReviewDataset(packets) {
               externalEvent,
               text,
               earlierMessages,
+              sequence,
               testReceipts,
               verification,
               evidence,
@@ -282,6 +298,7 @@ export function buildReviewDataset(packets) {
               externalEvent,
               text,
               earlierMessages,
+              sequence,
               testReceipts,
               verification,
               earlierChangedPaths: evidence?.changed.map(({ path }) => path),
@@ -296,6 +313,7 @@ export function buildReviewDataset(packets) {
           },
           providerOutput: JSON.stringify({
             opening,
+            gradingReference: regulatoryReference,
             initialFiles,
             userReplies: userReplies.filter((reply) => reply.turn <= turn),
             priorResponses,

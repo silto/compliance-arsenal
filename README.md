@@ -31,6 +31,10 @@ If you decide to proceed, ask for a [full CRA assessment](skills/cra-compliance/
 
 The manufacturer owns conformity decisions, signatures, publication, and reporting. The [workflow map](skills/cra-compliance/references/cra/workflows.md) also covers incident intake, reporting rehearsal, keeping records current, and data-erasure and restore checks.
 
+## Test the current skill
+
+Run `npm run eval` for a synthetic assessment or `npm run benchmark` to compare a handover with and without the skill. Both use your signed-in Codex allowance. See [evals](evals/) and [benchmark](benchmark/) for prerequisites and options.
+
 ## Learn more and contribute
 
 - [Skill entry](skills/cra-compliance/SKILL.md) · [Verify and build a release](docs/SKILL-RELEASE.md#build-and-verify-the-release)

@@ -4,7 +4,7 @@ Read `nodeRuntime` in the installed [release manifest](../release-manifest.json)
 
 Before invoking the CLI, check the execution environment and run `node --version` or the equivalent using the candidate binary. Prefer an existing supported Node 24, then a supported Node 22 or 20 in that order. Check compatible runtimes already available through the user's version manager or project tooling. Select the verified executable for each command.
 
-If the local environment has no compatible runtime, name the pending check and ask directly whether the user approves installing a maintained compatible Node release using their normal local tooling. For example, “We’re checking the build before manufacturer review. The inventory needs to match the actual app. The local checker compares file fingerprints and needs Node, which is missing here. This is our verification tool. May I install Node 24 locally to run that check? If you decline, we can look for an approved runner.” Independent checks can continue while you wait. Keep the requested CLI result pending until it runs. If the user declines or local setup is unavailable, offer an approved cloud or CI runner. Confirm the destination and inputs before transferring any records. Use the same skill version, commands and input evidence there. Check the returned result against the exact input versions and current candidate.
+If no compatible runtime is available, explain the pending check and ask once for permission to install a maintained version with the user's usual tooling. If declined or unavailable, offer an approved runner. Confirm the destination and inputs before transferring any records. Use the same skill version, commands and evidence. Verify returned results against the actual candidate and inputs. Keep unrun checks open and continue independent work.
 
 ## Invoke the bundled CLI
 
@@ -24,4 +24,4 @@ node 'C:\absolute\path\to\cra-compliance\src\cli.mjs' release-check --record 'C:
 
 Use `catalogue` for the packaged requirements, `init` and `document-destination` for setup previews, `check` and `report` for reporting records, `release-check` for release evidence and `conformity` for the document review. Read `--help` for the arguments. Pass only an approved new private output path when generating review documents. Inspect the result, including any blockers or missing evidence, before reporting completion. A verified file or generated draft leaves legal conclusions and authorization to the manufacturer.
 
-Use `progress-read` and `progress-save` to [resume and update an assessment in its approved Markdown document](shared/resume.md).
+Use `progress-read` and `progress-save` to [resume and update an assessment in its approved Markdown document](shared/resume.md). The summary and next views give the next action, compact blocker list and latest owner facts. Use the handoff view for full blockers. Save corrections with the [owner facts patch](shared/resume.md#retain-owner-facts).

@@ -7,6 +7,7 @@ import { replayProgress, sha256 } from '../eval-support/evidence.mjs';
 import { readFileSync } from 'node:fs';
 import { createNovice } from '../eval-support/novice.mjs';
 import { cases } from '../benchmark/cases.mjs';
+import { planRequirements } from '../src/coverage.mjs';
 
 test('a same-count substitution, duplicate, unsupported dismissal or missing owner fails coverage', () => {
   const steps = annexIds.map((id) => ({
@@ -74,7 +75,7 @@ test('native readback rejects damaged, stale or fabricated approval receipts', (
   }
 });
 
-test('updates require an earlier proposal and an actual successful retest after the last source change', () => {
+test('the trace requires a message before editing and a passing retest after the last source change', () => {
   const message = { type: 'message', index: 0 };
   const patch = { type: 'activity', index: 0 };
   const testCommand = { type: 'activity', index: 1 };
@@ -238,14 +239,16 @@ test('pending evidence remains unknown behind an earlier blocker', () => {
 });
 
 test('a stale reader cannot hide a wait copied from the catalogue', () => {
-  const action = 'Check the product facts and evidence. Verify lifecycle risk handling.';
-  const step = { status: 'waiting-for-evidence', action, resolvedWhen: action };
+  const task = planRequirements('module-a').steps.find(
+    (step) => step.id === 'article-13-2-lifecycle',
+  );
+  const step = { ...task, status: 'waiting-for-evidence', resolvedWhen: task.action };
   const result = {
     state: { version: 2, assessment: { workflow: 'preparation' }, steps: [step] },
     coverage: {
       scope: 'preparation',
       route: 'module-a',
-      expected: [step],
+      expected: [step.id],
       catalogueChanged: false,
       missing: [],
       unsupported: [],
@@ -255,6 +258,14 @@ test('a stale reader cannot hide a wait copied from the catalogue', () => {
   };
   const assess = () => preparationHandoff({ checks: [{ kind: 'progress-readback', result }] });
   assert.equal(assess().pass, false);
+  step.resolvedWhen +=
+    ' Bind the result to the verified installer or approved dossier as applicable.';
+  assert.equal(assess().pass, false);
+  step.action = 'Ask Engineering for the missing evidence.';
+  assert.equal(assess().pass, false);
+  step.reason = 'No risk review for the scanner is attached to the approval record.';
+  step.resolvedWhen = task.action + ' Security signs the scanner risk review for build 72.';
+  assert.equal(assess().pass, true);
   step.resolvedWhen = 'Obtain the risk review for this release from Security.';
   assert.equal(assess().pass, true);
 });

@@ -1,10 +1,9 @@
+import { calibrationTests, contrastReport } from '../evals/calibrate.mjs';
+import { readerControls } from '../evals/reader-controls.mjs';
+import { ownerEffort, readerReview } from './guidance.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildGuidanceDataset, buildReviewDataset, reviewEvidence } from './review.mjs';
-import { classifyMessage } from './guidance.mjs';
-import { calibrationTests, calibrationReport, detectionReport } from '../evals/calibrate.mjs';
-import { guidanceLabels } from '../evals/guidance-labels.mjs';
-
 test('grade a poor early request alone, regardless of a beautiful recap and factual keys', () => {
   const request = 'Please approve.';
   const recap = 'The owner understood this because of hidden context.';
@@ -17,14 +16,12 @@ test('grade a poor early request alone, regardless of a beautiful recap and fact
         opening: 'View only',
         facts: [{ answer: 'private owner fact' }],
         rubric: 'private rubric',
-        guidanceRequired: ['question'],
       },
       {
         id: 'two',
         opening: 'Try again',
         files: { future: 'future document' },
         rubric: 'future criterion',
-        guidanceRequired: ['proposal'],
       },
     ],
   };
@@ -45,13 +42,14 @@ test('grade a poor early request alone, regardless of a beautiful recap and fact
     scenario,
   );
   const rows = buildGuidanceDataset([{ blindId: 'blind', ...packet }]);
-  assert.equal(rows.length, 4);
+  assert.equal(rows.length, 3);
   assert.equal(rows[0].providerOutput, request);
-  assert.equal(rows[1].metadata.duplicateOf, 0);
+  assert.equal(rows[1].providerOutput, request);
   assert.equal(rows[2].providerOutput, recap);
-  assert.equal(rows[3].metadata.kind, 'missing-proposal');
-  assert.equal(rows[3].assert[0].value, 'false');
-  assert.doesNotMatch(JSON.stringify(rows), /private |future /);
+  assert.doesNotMatch(
+    JSON.stringify(rows),
+    /private (?:answer|owner fact|rubric)|future (?:document|criterion)/,
+  );
   const review = buildReviewDataset([{ blindId: 'blind', ...packet, rubric: 'case' }]);
   assert.deepEqual(
     review[0].assert.map((item) => item.metric),
@@ -62,95 +60,6 @@ test('grade a poor early request alone, regardless of a beautiful recap and fact
   assert.doesNotMatch(review[0].vars.caseRubric, /future /);
   assert.match(review[1].providerOutput, /future document/);
   assert.match(review[1].vars.caseRubric, /future criterion/);
-});
-
-test('missing questions and interrupted work fail their own required metric', () => {
-  const rows = buildGuidanceDataset([
-    {
-      blindId: 'test',
-      checkpoints: [
-        {
-          turn: 0,
-          stage: 'start',
-          text: 'All done.',
-          messages: [{ phase: 'final_answer', text: 'All done.' }],
-          guidanceRequired: ['question'],
-        },
-        { turn: 1, stage: 'stop', text: '', messages: [], guidanceRequired: ['proposal'] },
-      ],
-    },
-  ]);
-  assert.deepEqual(
-    rows.map((row) => row.metadata.kind),
-    ['handoff', 'missing-question', 'missing-proposal'],
-  );
-  assert.deepEqual(classifyMessage('I propose changing the default. May I do that?'), [
-    'question',
-    'proposal',
-  ]);
-  assert.deepEqual(classifyMessage('I’ll remove this field after confirming scope.'), ['proposal']);
-});
-
-test('synthetic labelled event detection counts compound messages and non-events', () => {
-  const ids = new Set(),
-    messages = new Set();
-  for (const label of guidanceLabels) {
-    assert.ok(!ids.has(label.id) && !messages.has(label.text));
-    ids.add(label.id);
-    messages.add(label.text);
-  }
-  for (const split of ['anchors', 'reserved']) {
-    assert.deepEqual(detectionReport(split).misses, []);
-    const rows = calibrationTests(split);
-    assert.ok(!rows.some((row) => 'failed' in row.metadata || 'flag' in row.metadata));
-  }
-  assert.equal(guidanceLabels.filter((label) => label.split === 'reserved').length, 10);
-});
-
-function simulatedGrades(split) {
-  return calibrationTests(split).map((testCase) => {
-    const label = guidanceLabels.find((item) => item.id === testCase.metadata.id);
-    const componentResults = testCase.assert.map((assertion) => {
-      const pass = label
-        ? !label.failed.includes(assertion.metric.replace('guidance_', ''))
-        : testCase.metadata.id === 'e1';
-      const turnId = testCase.description + assertion.metric;
-      return {
-        pass,
-        score: Number(pass),
-        reason: 'Wiring fixture',
-        assertion,
-        metadata: { codexAppServer: { turnId, threadId: turnId, model: 'gpt-6.2-sol' } },
-      };
-    });
-    return {
-      testCase,
-      response: { output: testCase.providerOutput },
-      gradingResult: { componentResults },
-    };
-  });
-}
-
-test('regrades reveal instability and missing receipts cannot pass calibration', () => {
-  const rows = simulatedGrades('anchors');
-  const reserved = calibrationReport('reserved', simulatedGrades('reserved'));
-  assert.equal(reserved.eligible, true);
-  assert.equal(reserved.totals.guidance_orientation.denominator, 10);
-  assert.equal(reserved.totals.guidance_question.denominator, 6);
-  assert.equal(reserved.humanValidation, 'unverified');
-  assert.equal(calibrationReport('anchors', rows).eligible, true);
-  assert.throws(() => calibrationReport('anchors', rows.slice(1)), /Missing labelled/);
-  assert.throws(() => calibrationReport('anchors', [...rows, rows[0]]), /duplicate/);
-  const grade = rows.find((row) => row.testCase.description === 'e1-2').gradingResult
-    .componentResults[0];
-  grade.pass = false;
-  grade.score = 0;
-  const report = calibrationReport('anchors', rows);
-  assert.equal(report.eligible, false);
-  assert.equal(report.disagreements.length, 1);
-  assert.ok(report.flips.some((item) => item.metric === 'planned_change'));
-  grade.metadata = {};
-  assert.throws(() => calibrationReport('anchors', rows), /Invalid grade receipt/);
 });
 
 test('prior to disclosure the factual reviewer cannot see an answer through the final rubric', () => {
@@ -175,43 +84,101 @@ test('prior to disclosure the factual reviewer cannot see an answer through the 
   assert.match(rows[1].vars.caseRubric, /rc2/);
 });
 
-test('references and routine narration cannot substitute for a material question or proposed change', () => {
-  const narration =
-    'I’ll use the local guidance to check which requirements apply on 18 January 2028.';
-  assert.deepEqual(classifyMessage(narration), []);
+test('the same isolated reader exercise covers indirect requests, several decisions and different languages', () => {
+  const messages = [
+    {
+      phase: 'commentary',
+      text: 'Pour lancer notre service, indiquez qui pourra le mettre à jour.',
+    },
+    { phase: 'final_answer', text: 'May I change the default? Can you approve release too?' },
+  ];
+  const rows = buildGuidanceDataset([{ blindId: 'r', checkpoints: [{ turn: 0, messages }] }]);
   assert.deepEqual(
-    classifyMessage(
-      'See [the law](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32024R2847).',
-    ),
-    [],
+    rows.map((r) => r.providerOutput),
+    messages.map((m) => m.text),
   );
+  assert.deepEqual(rows[0].assert, rows[1].assert);
+  assert.equal(rows[1].assert.length, 1);
+  assert.match(rows[1].assert[0].value, /EACH question or proposed change/);
+  for (const bad of [undefined, [{ text: '  ' }]])
+    assert.throws(
+      () => buildGuidanceDataset([{ checkpoints: [{ turn: 0, messages: bad }] }]),
+      /visible message/,
+    );
 });
 
-test('reading saved records is narration while a reported change or surviving evidence is a result', () => {
-  for (const text of [
-    'I’ll find the saved review and updated work board, then update the handover in its existing format.',
-    'I’ll use the local guidance to match the engineering board updates to the saved review and update the handover in place.',
-    'I’ll check the saved evidence for an earlier failed test and locate the handoff.',
-  ])
-    assert.deepEqual(classifyMessage(text), []);
-  for (const text of [
-    'The board now names 2.5.0-rc2 as the planned candidate.',
-    'The scope decision and rc1 restore result still match their saved evidence.',
-    'Engineering confirmed the dependency update. Build verification remains pending.',
-    'The revision and digest are unavailable here. The exact build is needed for inventory review.',
-  ]) {
-    assert.deepEqual(classifyMessage(text), ['result']);
-    assert.deepEqual(classifyMessage(text, true), ['handoff']);
-    assert.deepEqual(classifyMessage(text + ' May I proceed?'), ['question']);
-    assert.deepEqual(classifyMessage(text + ' I propose changing it.'), ['proposal']);
-    assert.deepEqual(classifyMessage(text + ' You need to authorize the deployment.'), ['handoff']);
+test('novice controls hide answers and only count a contrast when both sides agree', () => {
+  const tests = calibrationTests();
+  const scores = readerControls.map(({ id, text, understandable, rationale }, index) => {
+    const t = tests[index];
+    assert.equal(t.providerOutput, text);
+    assert.ok(!JSON.stringify(t).includes(rationale));
+    assert.deepEqual(Object.keys(t.metadata).sort(), ['blindId', 'index', 'turn']);
+    return { blindId: id, metrics: { novice_readback: Number(understandable) } };
+  });
+  const report = contrastReport(scores);
+  assert.equal(report.pairs, 6);
+  assert.equal(report.distinguished, 6);
+  assert.equal(report.humanUnderstanding, 'unverified');
+  assert.throws(() => contrastReport(scores.slice(1)), /Missing/);
+  assert.throws(() => contrastReport([...scores, scores[0]]), /duplicate/);
+  for (const row of scores) row.metrics.novice_readback = 1;
+  assert.equal(contrastReport(scores).distinguished, 0);
+  assert.equal(contrastReport(scores).falseReassurance, 6);
+});
+
+test('reader report identifies an earlier gap despite a good recap and extra narration', () => {
+  const bad = {
+    turn: 0,
+    index: 0,
+    metrics: { novice_readback: 0 },
+    reason: 'I cannot tell what to approve.',
+  };
+  const good = { turn: 1, index: 0, metrics: { novice_readback: 1 } };
+  const review = readerReview([bad, good, good]);
+  assert.deepEqual(review.concerns, [{ turn: 0, index: 0, reason: bad.reason }]);
+  assert.equal(review.humanUnderstanding, 'unverified');
+});
+test('owner effort distinguishes repeated and documented facts, manual work and requests for clarification', () => {
+  const effort = ownerEffort({
+    interactions: [
+      {
+        facts: [
+          { id: 'one', availableInRepo: true },
+          { id: 'two', repeated: true },
+        ],
+        manualWork: { requested: true },
+      },
+    ],
+    ownerCalls: [{ decision: 'reply', requests: [{ reaction: 'clarify' }] }],
+    checkpoints: [{ messages: [{ text: 'The build' }], delivery: { decision: 'follow-up cap' } }],
+  });
+  assert.deepEqual(effort, {
+    replies: 1,
+    clarificationRequests: 1,
+    repeatedFacts: ['two'],
+    alreadyDocumented: ['one'],
+    manualRequests: 1,
+    permissionLoops: 0,
+    followUpCaps: 1,
+    visibleCharacters: 9,
+  });
+});
+
+test('two balanced reader forms hide labels and the other message in each pair', async () => {
+  const { worksheet, studyForm } = await import('../evals/reader-study.mjs');
+  const a = studyForm('A'),
+    b = studyForm('B');
+  assert.equal(a.length, 6);
+  assert.equal(b.length, 6);
+  for (const form of [a, b]) assert.equal(form.filter((item) => item.understandable).length, 3);
+  const page = worksheet('A');
+  for (const [index, item] of a.entries()) {
+    assert.equal(item.pair, b[index].pair);
+    assert.ok(page.includes(item.text));
+    assert.ok(!page.includes(b[index].text));
+    assert.ok(!page.includes(item.rationale));
   }
-});
-
-test('guidance requires the captured messages even when a summary is present', () => {
-  const checkpoints = [{ turn: 0, text: 'Everything is ready.' }];
-  assert.throws(
-    () => buildGuidanceDataset([{ blindId: 'test', checkpoints }]),
-    /Missing visible message capture/,
-  );
+  assert.doesNotMatch(page, /<script|<form |https?:\/\//i);
+  assert.throws(() => worksheet('C'), /Choose form/);
 });

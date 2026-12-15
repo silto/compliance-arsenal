@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Regrade equipped outcomes from a finished capture
+sharing: false
+prompts:
+  - Review a captured outcome
+providers:
+  - echo
+# Bind one run's frozen assertions and provider outputs with --tests.
+tests: file://runs/outcome-tests.jsonl
+evaluateOptions:
+  maxConcurrency: 1
+commandLineOptions:
+  cache: false

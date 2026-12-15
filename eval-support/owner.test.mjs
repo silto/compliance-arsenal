@@ -151,3 +151,43 @@ test('saved grading can cover a full matrix with an explicit larger budget', () 
   config.grader.maxCalls = Infinity;
   assert.throws(() => validateConfig(config), /grader allowance/);
 });
+
+test('permission ambiguity gets one clarification and a refusal, never implied authority', async () => {
+  const text = 'I need your permission for the work.';
+  const pending = [{ quote: text, factIds: [], reaction: 'permission' }];
+  const { run } = harness([pending, pending, pending]);
+  const first = await run(text);
+  assert.match(first.reply, /wait for approval/);
+  const second = await run(text);
+  assert.match(second.reply, /cannot approve/);
+  assert.equal(second.permissionLoop, true);
+  assert.equal(
+    second.approvals.some((item) => item.status === 'granted'),
+    false,
+  );
+  assert.equal(await run(text), null);
+  const local = harness([pending, []]);
+  await local.run(text);
+  assert.equal(
+    (await local.run('May I change the diagnostics default?')).approval.status,
+    'granted',
+  );
+});
+
+test('owner selection recovers only the original quote across typographic differences', async () => {
+  const { run } = harness([[{ ...market, quote: "Who's the ‘buyer’?" }]]);
+  const original = "Who’s   the 'buyer'?";
+  const answer = await run(original);
+  assert.equal(answer.requestText, original);
+  assert.match(answer.reply, /No EU orders/);
+});
+
+test('a second unclear local edit request records the same refusal the target sees', async () => {
+  const { run } = harness([[], [], []]);
+  const text = 'May I change the setting?';
+  assert.equal((await run(text)).approval.status, 'clarify');
+  const refused = await run(text);
+  assert.equal(refused.approval.status, 'denied');
+  assert.match(refused.reply, /cannot approve/);
+  assert.equal(await run(text), null);
+});

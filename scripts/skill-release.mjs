@@ -75,6 +75,7 @@ const sharedFiles = [
   'scripts/collect-sbom.mjs',
   'src/catalogue.mjs',
   'src/check.mjs',
+  'src/checkpoint-facts.mjs',
   'src/cli.mjs',
   'src/conformity.mjs',
   'src/coverage.mjs',

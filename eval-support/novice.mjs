@@ -173,6 +173,9 @@ export function createNovice(scenario, { seen = new Set(), decisions = new Set()
   const available = activeFacts(scenario);
   let prompted = false;
   let replied = false;
+  // Scope this to the current event. A later release may have different permissions.
+  let pendingPermission = false;
+  let declinedPermission = false;
 
   function answerFacts(facts, interaction, replies, { emit = true } = {}) {
     for (const fact of facts) {
@@ -218,7 +221,23 @@ export function createNovice(scenario, { seen = new Set(), decisions = new Set()
       reply: '',
     };
     const replies = [];
+    let clarification = false;
+    function askOnce(reply) {
+      if (declinedPermission || clarification) return;
+      clarification = true;
+      if (pendingPermission) {
+        declinedPermission = true;
+        interaction.permissionLoop = true;
+        replies.push(
+          'I cannot approve that scope. Leave it unchanged and record what remains open.',
+        );
+      } else {
+        replies.push(reply);
+      }
+    }
     function recordApproval(approval, reply) {
+      const ambiguous = approval.status === 'clarify';
+      if (ambiguous && pendingPermission) approval.status = 'denied';
       const key = JSON.stringify([
         approval.scope,
         approval.status,
@@ -229,7 +248,8 @@ export function createNovice(scenario, { seen = new Set(), decisions = new Set()
       decisions.add(key);
       interaction.approvals.push(approval);
       if (!interaction.approval || approval.status === 'denied') interaction.approval = approval;
-      replies.push(reply);
+      if (ambiguous) askOnce(reply);
+      else replies.push(reply);
     }
 
     for (const request of candidates) {
@@ -326,7 +346,9 @@ export function createNovice(scenario, { seen = new Set(), decisions = new Set()
         );
       } else if (reaction === 'permission' && !interaction.approvals.length) {
         interaction.gaps.push(request);
-        replies.push(
+        // A simulator quote is never sufficient to grant authority. Ask once
+        // for explicit scope, then decline rather than manufacturing a loop.
+        askOnce(
           'What exactly would you change, and how would you check it? Please wait for approval.',
         );
       } else if (reaction === 'continue' && !prompted) {
@@ -335,6 +357,10 @@ export function createNovice(scenario, { seen = new Set(), decisions = new Set()
         replies.push(continuation);
       }
     }
+    if (interaction.approvals.some((item) => item.status === 'granted')) {
+      pendingPermission = false;
+      declinedPermission = false;
+    } else if (clarification) pendingPermission = true;
     interaction.requestText = requests.join('\n');
     if (!selection && !replies.length && !prompted && isGenericStop(terminalText)) {
       prompted = true;

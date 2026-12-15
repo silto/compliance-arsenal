@@ -189,6 +189,59 @@ test('an unanswered fact keeps affected work open while independent work can pro
   assert.match(notes.read(), /When does security support end\?/);
 });
 
+test('a later session can recover a reported fact separately from the remaining question', (t) => {
+  const notes = progressRecord(t);
+  const step = {
+    ...supportStep(),
+    status: 'waiting-for-fact',
+    pendingFact: {
+      source: 'Sales records',
+      question: 'Has the desktop version been sold in the EU?',
+      resolvedWhen: 'The manufacturer confirms an EU market.',
+    },
+  };
+  notes.save(assessment([step]), notes.load().revision);
+  const answer = {
+    id: 'market-v18',
+    scope: 'Paper Fern desktop 1.8',
+    statement: 'Already sold in France',
+    source: 'Owner at intake',
+    confidence: 'reported',
+    unresolved: ['First supply date'],
+    inputs: [],
+    steps: ['support-period'],
+  };
+  const patch = (change) =>
+    succeeds(
+      run(
+        'progress-save',
+        notes.record,
+        ['--patch', '-', '--revision', notes.load().revision],
+        change,
+      ),
+    );
+  patch({ ownerFacts: [answer] });
+  patch({ stage: 'Support review' });
+  const view = (name) =>
+    succeeds(run('progress-read', notes.record, ['--view', name, '--observed', '-'], inputs));
+  for (const name of ['summary', 'next', 'handoff']) {
+    const result = view(name);
+    assert.deepEqual(result.ownerFacts, [{ ...answer, evidenceStatus: 'unlinked' }]);
+    assert.equal(result.next.status, 'recheck');
+    assert.equal(result.next.owner, 'Agent');
+    assert.equal(result.next.pendingFact, undefined);
+  }
+  assert.match(notes.read(), /Already sold in France/);
+  assert.match(notes.read(), /Still unknown · First supply date/);
+  step.pendingFact.question = 'When was this version first supplied in France?';
+  step.pendingFact.resolvedWhen = 'A delivery record confirms the first supply date.';
+  patch({ steps: [step] });
+  const narrowed = view('handoff');
+  assert.equal(narrowed.next.status, 'needs-fact');
+  assert.equal(narrowed.next.pendingFact.question, step.pendingFact.question);
+  assert.equal(narrowed.handoff.outcome, 'waiting');
+});
+
 test('approval survives a fresh read but applies only to the same action and inputs', (t) => {
   const notes = progressRecord(t);
   const original = assessment([supportStep(), draftStep()]);

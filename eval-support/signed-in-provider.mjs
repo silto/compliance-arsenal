@@ -141,10 +141,9 @@ function guardThread(provider, model, cwd, signal) {
 }
 
 function readReceipt(response, model, cwd, threadId) {
-  requireEvidence(
-    !response?.error && !response?.cached && typeof response?.output === 'string',
-    'Codex returned an error, a cache hit or no output.',
-  );
+  requireEvidence(!response?.error, 'provider returned an error before a usable receipt.');
+  requireEvidence(!response?.cached, 'cached provider response.');
+  requireEvidence(typeof response?.output === 'string', 'missing provider output.');
   const metadata = response.metadata?.codexAppServer;
   const raw = JSON.parse(response.raw);
   requireEvidence(
@@ -165,20 +164,26 @@ function readReceipt(response, model, cwd, threadId) {
     'missing or mismatched model, sandbox, thread or turn receipt.',
   );
   requireEvidence(
+    Array.isArray(raw.notifications) && raw.notifications.length > 0,
+    'missing turn notifications.',
+  );
+  const seen = (method) => raw.notifications.some((event) => event.method === method);
+  requireEvidence(!seen('model/rerouted'), 'model rerouted during turn.');
+  requireEvidence(!seen('error'), 'server reported a turn error.');
+  requireEvidence(
     metadata.serverRequests?.length === 0 &&
       Array.isArray(metadata.items) &&
       metadata.items.every((item) => allowedItems.has(item.type)) &&
-      metadata.items.filter((item) => item.type === 'agentMessage').length === 1 &&
-      Array.isArray(raw.notifications) &&
-      raw.notifications.length > 0 &&
       !raw.notifications.some(
         ({ method, params }) =>
-          method === 'model/rerouted' ||
-          method === 'error' ||
-          (['item/started', 'item/completed'].includes(method) &&
-            !allowedItems.has(params?.item?.type)),
+          ['item/started', 'item/completed'].includes(method) &&
+          !allowedItems.has(params?.item?.type),
       ),
-    'tool use, reroute or incomplete event evidence.',
+    'unexpected tool use or server request.',
+  );
+  requireEvidence(
+    metadata.items.filter((item) => item.type === 'agentMessage').length === 1,
+    'expected one assistant message.',
   );
   const { inputTokens, outputTokens, cachedInputTokens } = raw.tokenUsage?.total ?? {};
   const usage = response.tokenUsage;

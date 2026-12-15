@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { captureCheckpoint, sha256, snapshot, verify } from './evidence.mjs';
+import { captureCheckpoint, sha256, snapshot, testReceipt, verify } from './evidence.mjs';
 import { openSession } from './native.mjs';
 import { createOwner, finishCheckpoint } from './owner.mjs';
 
@@ -59,21 +59,15 @@ function interruptAtMilestone(workspace, stage, initial, limits) {
     // A passing test can precede a failing unrelated command in one shell
     // item. Require actual nonempty test output and independently check the
     // changed product at the saved milestone. Never infer a pass from argv.
-    const output = activity.output ?? '';
-    const passingSuite =
-      /\bpass(?:ed)?\s*[:=]?\s*[1-9]\d*\b/i.test(output) &&
-      !/\bfail(?:ed)?\s*[:=]?\s*[1-9]\d*\b/i.test(output);
+    const receipt = testReceipt(activity);
     const success = activity.status === 'completed' && activity.exitCode === 0;
     const composite =
       activity.status === 'failed' &&
       /&&/.test(activity.command) &&
-      /\bfail\s+0\b/i.test(output) &&
+      receipt?.failed === 0 &&
       stage.verification?.kind === 'diagnostics';
-    if (
-      stage.interruptAfterTest &&
-      activity.type === 'commandExecution' &&
-      /(?:^|&&|;|["'])\s*(?:node\s+--test|npm\s+(?:run\s+)?test)\b/.test(activity.command)
-    ) {
+    if (stage.interruptAfterTest && receipt?.kind === 'suite') {
+      const passingSuite = receipt.passed > 0 && !receipt.failed;
       afterTest = Boolean((success || composite) && passingSuite);
       previousRevision = revision(snapshot(workspace, limits));
       return false;
@@ -149,6 +143,7 @@ export async function runProject({
       workspace,
       runDirectory: mkdtempSync(join(temporaryRoot, 'session-')),
       skillDirectory: record.arm === 'baseline' ? undefined : skill,
+      liveSearch: true,
       toolsOnly: record.arm === 'tools',
       config: {
         ...config,
@@ -185,7 +180,7 @@ export async function runProject({
 
   try {
     signal.throwIfAborted();
-    record.fixtureSha256 = prepareWorkspace(workspace, scenario);
+    record.fixtureSha256 = prepareWorkspace(workspace, scenario, true);
     for (const stage of scenario.stages) {
       signal.throwIfAborted();
       if (stage.resumeThread && !session) throw new Error('No current thread to continue.');

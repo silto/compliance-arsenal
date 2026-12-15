@@ -37,6 +37,7 @@ export default class SignedInGrader {
       throw new Error('Grader halted or allowance exhausted.');
     calls++;
     const directory = mkdtempSync(join(realpathSync(tmpdir()), 'cra-grader-'));
+    let accounted = false;
     try {
       const { output, metadata, tokenUsage } = await callGrader({
         model: grader,
@@ -49,11 +50,14 @@ export default class SignedInGrader {
       outputTokens += tokenUsage.completion;
       if (input > limits.maxInputTokens || outputTokens > limits.maxOutputTokens)
         throw new Error('Grader token ceiling exceeded.');
+      accounted = true;
       if (output.pass !== Boolean(output.score) || !output.reason.trim())
         throw new Error('Inconsistent grader verdict.');
       return { output: JSON.stringify(output), metadata, tokenUsage };
     } catch (error) {
-      halted = true;
+      // Preserve later independent grades after a malformed verdict with
+      // verified usage. Stop for uncertain costs, unsafe receipts or a cap.
+      if (!accounted) halted = true;
       throw error;
     } finally {
       rmSync(directory, { recursive: true, force: true });

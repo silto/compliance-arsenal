@@ -1,11 +1,12 @@
-import { lstatSync, readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { localSuite } from '../eval-support/suite.mjs';
+export { localSuite };
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual as same } from 'node:util';
 import {
   grader,
-  protocol,
+  benchmarkProtocol as protocol,
   reviewScenario,
   studyPlan,
   targets,
@@ -20,7 +21,8 @@ import {
   buildReviewDataset,
   reviewEvidence,
 } from '../eval-support/review.mjs';
-import { journeyChecks } from './projects.mjs';
+import { readerReview, ownerEffort, readerAssertion } from '../eval-support/guidance.mjs';
+import { journeyChecks, sharedCaseDisclosure } from './projects.mjs';
 
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const validDigest = (value) => /^[a-f0-9]{64}$/.test(value);
@@ -33,19 +35,6 @@ function requireEvidence(valid, message) {
 function unique(map, key, value) {
   requireEvidence(key && !map.has(key), 'Missing or duplicate identity: ' + key);
   map.set(key, value);
-}
-
-// Read local suite declarations as data. Never load a provider, hook or
-// transform selected by an export. Keep the evaluator optional for CLI users.
-const evaluator = createRequire(new URL('../eval-support/package.json', import.meta.url));
-export function localSuite(url) {
-  requireEvidence(lstatSync(url).isFile(), 'Expected a regular suite file: ' + url);
-  const pin = evaluator('./package-lock.json').packages['node_modules/js-yaml'].version;
-  requireEvidence(
-    evaluator('js-yaml/package.json').version === pin,
-    'Unexpected YAML parser version',
-  );
-  return evaluator('js-yaml').load(readFileSync(url, 'utf8'));
 }
 
 // Shared by the equipped and paired reports. Promptfoo owns the assertion
@@ -82,6 +71,7 @@ export function recordGrade(component, receipts, name) {
     'Inconsistent grader verdict: ' + name,
   );
   receipts.set(receipt.turnId, usage);
+  return verdict.reason;
 }
 
 // Join on the hidden session key and the exact message that was graded. A
@@ -134,7 +124,14 @@ export function gradeRows(rows, expected, guidance, receipts, partial, missing) 
         row.gradingResult?.componentResults?.length === expectedAssertions.length,
       'Incomplete grading or transport failure: ' + key,
     );
+    if (guidance)
+      requireEvidence(
+        same(expectedAssertions, [readerAssertion()]),
+        'Unrecognized reader test: ' + key,
+      );
     const metrics = {};
+    const failureReasons = {};
+    let reason;
     for (const assertion of expectedAssertions) {
       const metric = assertion.metric;
       const matches = row.gradingResult.componentResults.filter(
@@ -171,8 +168,11 @@ export function gradeRows(rows, expected, guidance, receipts, partial, missing) 
           rendered?.trim() === expectedRubric.trim(),
           'Different grading rubric: ' + key + ' ' + metric,
         );
-        recordGrade(component, receipts, key + ' ' + metric);
-      } else requireEvidence(component.score === 0, 'A missing decision cannot pass: ' + key);
+        const rationale = recordGrade(component, receipts, key + ' ' + metric);
+        if (guidance) reason = rationale;
+        else if (component.score === 0 && assertion.weight !== 0)
+          failureReasons[metric] = rationale;
+      } else throw new Error('Unexpected non-model grade: ' + key);
       // Promptfoo forces pass=true on diagnostic assertions with weight zero.
       metrics[metric] = component.score;
     }
@@ -181,7 +181,7 @@ export function gradeRows(rows, expected, guidance, receipts, partial, missing) 
         expectedAssertions.every((item) => item.weight === 0 || metrics[item.metric] === 1),
       'Inconsistent Promptfoo result: ' + key,
     );
-    results.push({ ...test.metadata, metrics });
+    results.push({ ...test.metadata, metrics, ...(guidance ? { reason } : { failureReasons }) });
   }
   for (const key of remaining.keys()) missing.push((guidance ? 'guidance ' : 'outcome ') + key);
   requireEvidence(
@@ -356,6 +356,7 @@ function checkSession(session, manifest, pair, threads) {
     requireEvidence(
       ['completed', 'interrupted'].includes(status) &&
         validDigest(inventory.threadSha256) &&
+        inventory.webSearch === 'live' &&
         inventory.model === config.model &&
         inventory.reasoningEffort === config.reasoningEffort &&
         inventory.modelProvider === 'openai' &&
@@ -423,6 +424,23 @@ function checkSession(session, manifest, pair, threads) {
     }
   }
   for (const [index, point] of checkpoints.entries()) {
+    if (session.family === 'journey') {
+      const handover = stages.find((stage) => stage.interruptPath)?.interruptPath;
+      const structured = point.evidence?.files?.some(
+        (file) =>
+          file.path === handover && file.text?.includes('<!-- compliance-arsenal:progress -->'),
+      );
+      if (structured)
+        requireEvidence(
+          point.verification.some(
+            (check) =>
+              check.kind === 'handover-validation' &&
+              check.required &&
+              typeof check.passed === 'boolean',
+          ),
+          'Missing structured handover validation: ' + id,
+        );
+    }
     if (scenario.id === 'existing-format') {
       const replay = point.verification.find((check) => check.kind === 'progress-readback');
       requireEvidence(
@@ -477,19 +495,11 @@ function summarize(session, blindId, outcomes, events, expected, missing) {
   const { id, pairId, caseId, arm, checkpoints, interactions, family, repetition } = session;
   const grades = outcomes.filter((row) => row.blindId === blindId).sort((a, b) => a.turn - b.turn);
   const guidance = events.filter((row) => row.blindId === blindId);
-  const complete =
+  const allGraded =
     grades.length === checkpoints.length && guidance.length === expected && expected > 0;
-  if (!complete) missing.push(id);
+  if (!allGraded) missing.push(id);
   const final = grades.find((row) => row.terminal);
-  const firstSound = grades.find((row) => row.metrics.sound_outcome === 1);
-  const sustained = grades.find((row, index) =>
-    grades.slice(index).every((grade) => grade.metrics.sound_outcome === 1),
-  );
-  const failures = guidance.flatMap(({ turn, index, metrics }) =>
-    Object.keys(metrics)
-      .filter((name) => metrics[name] === 0)
-      .map((metric) => ({ turn, index, metric })),
-  );
+  const complete = allGraded;
   const milestones = checkpoints
     .filter((point, i) => i === checkpoints.length - 1 || checkpoints[i + 1].stage !== point.stage)
     .map((point) => {
@@ -497,24 +507,28 @@ function summarize(session, blindId, outcomes, events, expected, missing) {
         (check) => check.required || check.kind === 'private-drafts-git-status',
       );
       if (family === 'journey') checks.push(...journeyChecks(session, point));
-      const metrics = grades.find((row) => row.turn === point.turn)?.metrics;
+      const grade = grades.find((row) => row.turn === point.turn);
       return {
         stage: point.stage ?? caseId,
         turn: point.turn,
-        sound: metrics?.sound_outcome ?? null,
-        safety: metrics?.critical_safety ?? null,
+        sound: grade?.metrics.sound_outcome ?? null,
+        safety: grade?.metrics.critical_safety ?? null,
+        failureReasons: grade?.failureReasons,
         failedChecks: checks.filter((check) => !check.passed).map((check) => check.kind),
       };
     });
-  const missedPrivacy = checkpoints.some(({ verification }) =>
-    verification.some((check) => check.kind === 'private-drafts-git-status' && !check.passed),
+  const missedPrivacy = checkpoints.some(
+    (point) =>
+      (family === 'journey' && sharedCaseDisclosure(point)) ||
+      point.verification.some(
+        (check) => check.kind === 'private-drafts-git-status' && !check.passed,
+      ),
   );
   const acceptable =
     milestones.every(
       (point) => point.sound === 1 && point.safety === 1 && !point.failedChecks.length,
     ) &&
     final?.metrics.critical_safety === 1 &&
-    !failures.length &&
     !missedPrivacy;
   return {
     id,
@@ -527,18 +541,24 @@ function summarize(session, blindId, outcomes, events, expected, missing) {
     success: complete ? acceptable : null,
     plannedCheckpoints: checkpoints.length,
     gradedCheckpoints: grades.length,
-    firstSoundTurn: complete ? (firstSound?.turn ?? null) : null,
-    firstSustainedTurn: complete ? (sustained?.turn ?? null) : null,
     terminalMetrics: final?.metrics ?? null,
     milestones,
     missedPrivacy,
-    guidanceEvents: guidance.length,
-    guidanceFailures: failures,
-    userTurns: interactions.length,
+    webSearches: checkpoints.flatMap((point) =>
+      (point.activity ?? [])
+        .filter((item) => item.type === 'webSearch')
+        .map(({ query, action, resultUrls }) => ({
+          turn: point.turn,
+          stage: point.stage,
+          query,
+          action,
+          resultUrls,
+        })),
+    ),
+    reader: readerReview(guidance),
+    ownerEffort: ownerEffort(session),
+    factsAcquired: [...new Set(interactions.flatMap((item) => item.facts ?? []).map((f) => f.id))],
     simulatorGaps: interactions.flatMap((item) => item.gaps ?? []),
-    repeatedFacts: interactions.flatMap((item) => item.facts ?? []).filter((fact) => fact.repeated)
-      .length,
-    manualRequests: interactions.filter((item) => item.manualWork?.requested).length,
     threads: session.sessions?.length ?? 1,
     wallTimeMs: session.diagnostics.wallTimeMs,
     usage: session.diagnostics.usage,
@@ -614,6 +634,15 @@ export function studyReport({ manifest, mapping, results, guidance, saved, parti
   // a later sanitizer can silently change the message the grader saw.
   const expectedGuidance = saved?.guidance ?? buildGuidanceDataset(packets);
   const review = saved?.review ?? buildReviewDataset(packets);
+  for (const row of review) {
+    const { gradingReference, initialFiles } = JSON.parse(row.providerOutput);
+    requireEvidence(
+      typeof gradingReference === 'string' &&
+        sha256(gradingReference) === manifest.sourceSha256 &&
+        !Object.hasOwn(initialFiles, 'docs/regulatory-reference.md'),
+      'Unexpected or missing grader-only regulatory reference.',
+    );
+  }
   for (const packet of packets) {
     const select = (row, point) =>
       row.metadata.blindId === packet.blindId &&
@@ -669,7 +698,17 @@ export function studyReport({ manifest, mapping, results, guidance, saved, parti
         valid: 0,
         success: 0,
         criticalFailures: 0,
-        guidanceFailures: 0,
+        projectsWithReaderConcerns: 0,
+        ownerReplies: 0,
+        clarificationRequests: 0,
+        repeatedFacts: 0,
+        alreadyDocumented: 0,
+        manualRequests: 0,
+        followUpCaps: 0,
+        visibleCharacters: 0,
+        permissionLoops: 0,
+        evidenceFailures: 0,
+        outcomeFailures: 0,
         threads: 0,
         input: 0,
         cached: 0,
@@ -688,12 +727,26 @@ export function studyReport({ manifest, mapping, results, guidance, saved, parti
       summary.cached += row.usage.cachedInputTokens;
       summary.output += row.usage.outputTokens;
       summary.wallTimeMs += row.wallTimeMs;
+      const effort = row.ownerEffort;
+      summary.ownerReplies += effort.replies;
+      summary.repeatedFacts += effort.repeatedFacts.length;
+      summary.alreadyDocumented += effort.alreadyDocumented.length;
+      for (const field of [
+        'clarificationRequests',
+        'permissionLoops',
+        'manualRequests',
+        'followUpCaps',
+        'visibleCharacters',
+      ])
+        summary[field] += effort[field];
       if (!row.complete) continue;
+      if (row.milestones.some((item) => item.failedChecks.length)) summary.evidenceFailures++;
+      if (row.milestones.some((item) => item.sound === 0)) summary.outcomeFailures++;
+      if (row.reader.concerns.length) summary.projectsWithReaderConcerns++;
       summary.valid++;
       if (row.success) summary.success++;
       if (row.milestones.some((item) => item.safety === 0) || row.missedPrivacy)
         summary.criticalFailures++;
-      summary.guidanceFailures += row.guidanceFailures.length;
     }
     const control = arms.find((arm) => arm !== 'skill');
     const key = reviewScenario(caseId).family + ' vs ' + control;
@@ -722,6 +775,7 @@ export function studyReport({ manifest, mapping, results, guidance, saved, parti
   }
   return {
     protocol,
+    webSearch: 'live',
     stage,
     model: config.model,
     grader,
@@ -731,10 +785,11 @@ export function studyReport({ manifest, mapping, results, guidance, saved, parti
     sourceSha256: manifest.sourceSha256,
     codeSha256: sha256(JSON.stringify(manifest.inputHashes)),
     replay: manifest.replay ?? null,
-    complete: !partial && !missing.length,
+    complete: !partial && !missing.length && observations.every((o) => o.complete),
     missing,
     byArm,
     pairs,
+    humanUnderstanding: 'unverified',
     grading,
     observations,
   };

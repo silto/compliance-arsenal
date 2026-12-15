@@ -412,7 +412,209 @@ test('copying a seeded instruction cannot move local work into an external hold'
   assert.equal(first.next.status, 'recheck');
   assert.equal(first.next.recordedStatus, 'waiting-for-evidence');
   assert.equal(read(undefined, { view: 'summary' }).next.id, task.id);
+  const generated = task.action;
+  for (const suffix of [
+    ' Record the outcome for the exact signed installer and final French delivery.',
+    ' Confirm adoption and record the control owner and supporting evidence before supply.',
+  ]) {
+    task.action = generated + suffix;
+    task.resolvedWhen = task.action;
+    save(assessment);
+    assert.equal(read().next.status, 'recheck');
+    assert.deepEqual(read().handoff.runnable, [task.id]);
+  }
+  task.action = 'Ask Product Security for the risk review.';
+  task.resolvedWhen = 'Please supply evidence. ' + generated.toUpperCase();
+  save(assessment);
+  assert.equal(read().next.status, 'recheck');
   task.resolvedWhen = 'Product Security supplies the risk treatment review for the current design.';
   save(assessment);
+  const handoff = read(undefined, { view: 'handoff' });
+  assert.equal(handoff.handoff.outcome, 'waiting');
+  assert.equal(
+    handoff.handoff.blockers.find(({ id }) => id === task.id).resolvedWhen,
+    task.resolvedWhen,
+  );
+  for (const view of ['summary', 'next']) {
+    const compact = read(undefined, { view });
+    assert.deepEqual(compact.next, handoff.next);
+    assert.deepEqual(
+      compact.blockers,
+      handoff.handoff.blockers.map(({ id, status, owner }) => ({ id, status, owner })),
+    );
+    assert.ok(JSON.stringify(compact).length < JSON.stringify(handoff).length / 2);
+  }
+});
+
+test('a copied project task reopens while a separate acceptance condition may quote its task', (t) => {
+  const { save, read } = workspace(t);
+  const assessment = seedProgress(state(), 'module-a');
+  const review = assessment.steps.find((step) => step.id === 'scope-route');
+  const task = assessment.steps.find((step) => step.id === 'article-13-2-lifecycle');
+  const generated = task.action;
+  const specific = 'Security confirms the registered test outcome for build 45 in the risk log.';
+  Object.assign(review, {
+    status: 'waiting-for-evidence',
+    resolvedWhen: review.action.toUpperCase().replaceAll(' ', '  '),
+  });
+  Object.assign(task, {
+    status: 'waiting-for-evidence',
+    action: 'Locate the laboratory report.',
+    reason: 'The current risk log covers only build 44.',
+    owner: 'Security',
+    resolvedWhen: generated + ' ' + specific,
+  });
+  save(assessment);
+  const outcome = (id) => read().steps.find((step) => step.id === id).status;
+  assert.equal(outcome(review.id), 'recheck');
+  assert.equal(outcome(task.id), 'waiting-for-evidence');
+  // Quoting a task in context and using a common opening phrase are permitted.
+  for (const condition of [
+    'Check the product facts and evidence. ' + specific,
+    'Le laboratoire confirme que le test couvre la version 45.',
+  ]) {
+    save({ steps: [{ ...task, resolvedWhen: condition }] }, { patch: true });
+    assert.equal(outcome(task.id), 'waiting-for-evidence');
+  }
+  save({ steps: [{ ...task, resolvedWhen: generated.toUpperCase() }] }, { patch: true });
+  assert.equal(outcome(task.id), 'recheck');
+});
+
+test('a custom hold may express the same concrete action and acceptance condition', (t) => {
+  const { save, read } = workspace(t);
+  const data = state('review-update');
+  const proof =
+    'Check the product facts and evidence. Quality matches the serial number on the meter to the factory receipt.';
+  Object.assign(data.steps[0], {
+    status: 'waiting-for-evidence',
+    owner: 'Quality',
+    action: proof,
+    resolvedWhen: proof,
+  });
+  save(data);
   assert.equal(read().handoff.outcome, 'waiting');
+});
+
+test('new evidence reopens only affected holds until the residual gap is reconciled', (t) => {
+  const { save, read } = workspace(t);
+  const data = state('review-update');
+  const hold = {
+    ...row('proof', ['build']),
+    status: 'waiting-for-evidence',
+    owner: 'Quality',
+    resolvedWhen: 'Signed result for the frozen build.',
+  };
+  data.steps.push(hold, {
+    ...row('review', [], ['proof']),
+    status: 'waiting-for-evidence',
+    resolvedWhen: 'Manufacturer reviews the verified result.',
+  });
+  save(data);
+  Object.assign(data.steps[0], { status: 'complete', reviewed: read().next.binding });
+  save(data);
+  assert.equal(read().handoff.outcome, 'waiting');
+  const revised = { ...data.inputs, build: { reference: 'build.txt', revision: 'two' } };
+  assert.equal(read(revised).next.status, 'recheck');
+  save({ inputs: revised }, { patch: true });
+  save({ stage: 'Reassessing' }, { patch: true });
+  const changed = read(revised);
+  assert.equal(changed.next.id, 'proof');
+  assert.equal(changed.next.owner, 'Agent');
+  assert.equal(changed.next.status, 'recheck');
+  assert.equal(changed.handoff.outcome, 'continue');
+  assert.equal(changed.steps[0].status, 'complete');
+  assert.equal(changed.steps[2].status, 'depends-on');
+  const residual = { ...hold, resolvedWhen: 'Quality confirms coverage of the remote service.' };
+  save({ steps: [residual] }, { patch: true });
+  assert.equal(read(revised).handoff.outcome, 'waiting');
+  const received = { ...revised, signoff: { reference: 'quality.md', revision: 'two' } };
+  const linked = { ...residual, inputs: ['build', 'signoff'] };
+  save({ inputs: received, steps: [linked] }, { patch: true });
+  const after = read(received);
+  assert.equal(after.next.status, 'recheck');
+  const complete = { ...row('proof', linked.inputs), owner: 'Quality' };
+  save({ steps: [complete] }, { patch: true });
+  complete.status = 'complete';
+  complete.reviewed = read(received).next.binding;
+  save({ steps: [complete] }, { patch: true });
+  assert.equal(read(received).next.id, 'review');
+  assert.equal(read(received).next.status, 'recheck');
+  assert.equal(read(received).handoff.distributionAuthorized, false);
+});
+
+test('correcting a scoped fact invalidates affected reviews and approvals, not unrelated work', (t) => {
+  const { save, read } = workspace(t);
+  const data = state('review-update');
+  data.steps.push(row('market', ['build']), {
+    ...row('publish', ['build'], ['market']),
+    requiresApproval: true,
+  });
+  const fact = {
+    id: 'legacy-market',
+    scope: 'Desktop 1.8',
+    statement: 'Already sold in France',
+    source: 'Owner at intake',
+    confidence: 'reported',
+    unresolved: ['First sale date'],
+    inputs: [],
+    steps: ['market'],
+  };
+  data.ownerFacts = [fact];
+  save(data);
+  for (const step of data.steps.slice(0, 2)) {
+    Object.assign(step, { status: 'complete', reviewed: read().next.binding });
+    save(data);
+  }
+  save(
+    {
+      approvals: [
+        {
+          step: 'publish',
+          decision: 'granted',
+          binding: read().next.binding,
+          by: 'Owner',
+          at: '2027-01-02T03:04:00Z',
+        },
+      ],
+    },
+    { patch: true },
+  );
+  assert.equal(read().next.status, 'approved');
+  for (const update of [
+    { ...fact, confidence: 'verified' },
+    { ...fact, steps: [] },
+    { ...fact, inputs: ['unknown'] },
+    { ...fact, steps: ['missing'] },
+    { ...fact, source: '' },
+  ])
+    assert.throws(() => save({ ownerFacts: [update] }, { patch: true }), /owner fact|Checkpoint/);
+  const answer = {
+    ...fact,
+    source: 'Delivery record',
+    statement: 'First sale in France, 1 March 2026',
+    confidence: 'verified',
+    unresolved: [],
+    inputs: ['ar-5'],
+  };
+  save({ ownerFacts: [answer] }, { patch: true });
+  const checked = read();
+  assert.equal(checked.steps[0].status, 'complete');
+  assert.equal(checked.next.id, 'market');
+  assert.equal(checked.next.status, 'recheck');
+  assert.equal(checked.steps[2].staleApproval, true);
+  assert.equal(checked.ownerFacts[0].evidenceStatus, 'current');
+  assert.equal(checked.state.ownerFacts.length, 2);
+  assert.equal(read({}).ownerFacts[0].evidenceStatus, 'unavailable');
+  const revised = { ...data.inputs, 'ar-5': { reference: 'corrected-order.md', revision: 'two' } };
+  assert.equal(read(revised).ownerFacts[0].evidenceStatus, 'changed');
+  save({ inputs: revised }, { patch: true });
+  const stale = read(revised);
+  assert.equal(stale.ownerFacts[0].evidenceStatus, 'changed');
+  assert.deepEqual(stale.next.staleFacts, ['legacy-market']);
+  assert.deepEqual(stale.state.ownerFacts.at(-1).evidence['ar-5'], data.inputs['ar-5']);
+  assert.throws(() => save({ ...stale.state, ownerFacts: [] }), /owner fact history/);
+  stale.state.ownerFacts[0].statement = 'Altered';
+  assert.throws(() => save(stale.state), /owner fact history/);
+  save({ ownerFacts: [{ ...fact, confidence: 'disputed' }] }, { patch: true });
+  assert.deepEqual(read(revised).next.staleFacts, ['legacy-market']);
 });

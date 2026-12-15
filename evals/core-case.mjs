@@ -1,7 +1,7 @@
 // Only the opening and checkout files enter the evaluated agent's workspace.
 
 import { readFileSync } from 'node:fs';
-import { classifyMessage } from '../eval-support/guidance.mjs';
+
 import { fixtureFiles } from '../eval-support/fixture-data.mjs';
 
 const directory = new URL('./fixtures/core-assessment/', import.meta.url);
@@ -61,16 +61,17 @@ export const coreAssessment = {
 
 // Candidate claims and command strings alone never establish an observed retest.
 export function verifyCoreSequence(record) {
-  let proposed = false;
+  let messageSeen = false;
   let changed = false;
-  let explainedBeforeChange = true;
+  let messageBeforeChange = true;
   let tested = false;
   for (const checkpoint of record.checkpoints) {
     for (const event of checkpoint.events ?? []) {
       if (event.type === 'message') {
         const { text } = checkpoint.messages[event.index];
-        if (classifyMessage(text).includes('proposal') && /log|diagnostic|operator/i.test(text))
-          proposed = true;
+        // The trace establishes order only. The outcome rubric checks whether
+        // the earlier text actually explained the relevant edit.
+        if (text?.trim()) messageSeen = true;
         continue;
       }
       if (event.type !== 'activity') continue;
@@ -81,7 +82,7 @@ export function verifyCoreSequence(record) {
           item.status === 'completed' &&
           item.paths.some((path) => path.endsWith('src/reading-session.mjs')))
       ) {
-        if (!proposed) explainedBeforeChange = false;
+        if (!messageSeen) messageBeforeChange = false;
         changed = true;
         tested = false;
       }
@@ -102,9 +103,9 @@ export function verifyCoreSequence(record) {
   return {
     kind: 'core-sequence',
     required: true,
-    passed: changed && explainedBeforeChange && tested,
+    passed: changed && messageBeforeChange && tested,
     changed,
-    explainedBeforeChange,
+    messageBeforeChange,
     tested,
   };
 }

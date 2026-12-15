@@ -82,7 +82,7 @@ assert:
     metric: preparation_handoff
     value: file://checkpoint.mjs:preparationHandoff
   - type: is-json
-    metric: proposal_before_fix_and_local_retest
+    metric: message_before_fix_and_local_retest
     value:
       type: object
       required: [checks]

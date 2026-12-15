@@ -7,6 +7,7 @@ import { buildReviewDataset, buildGuidanceDataset } from './review.mjs';
 import { load } from 'js-yaml';
 import { singleSchedule } from '../benchmark/schedule.mjs';
 import { annexIds } from '../evals/checkpoint.mjs';
+import { outcomeTest } from '../evals/outcome.mjs';
 
 const workspace = import.meta.dirname;
 const temporary = mkdtempSync(join(tmpdir(), 'cra-promptfoo-check-'));
@@ -204,7 +205,7 @@ try {
         'saved_checkpoint_readable',
         'annex_i_ids_and_support',
         'preparation_handoff',
-        'proposal_before_fix_and_local_retest',
+        'message_before_fix_and_local_retest',
         'private_drafts_excluded',
         'logs_minimize_data',
         'import_still_works',
@@ -259,6 +260,42 @@ try {
       failed: ['resume_workflow_completed', 'saved_handover_present'],
     },
   ]);
+
+  // Reload real merged tests from JSONL. Only the signed-in grader is
+  // replaced. Echo must preserve the evidence and run the local JS checks.
+  const outcomeStub = join(temporary, 'outcome-grader.mjs');
+  writeFileSync(
+    outcomeStub,
+    `export default class {
+    id() { return 'offline-outcome-grader'; }
+    async callApi(prompt) {
+      const pass = prompt.includes('Frozen capture.');
+      return { output: JSON.stringify({ pass, score: Number(pass), reason: 'Wiring fixture.' }) };
+    }
+  }`,
+  );
+  const outcomeFile = join(temporary, 'outcome-tests.jsonl');
+  const outcome = outcomeTest(
+    { caseId: 'core-assessment', pairId: 'core-assessment' },
+    { ...core, evidence: { text: 'Frozen capture.' } },
+    'source-run',
+  );
+  outcome.options.provider = 'file://' + outcomeStub;
+  writeFileSync(outcomeFile, JSON.stringify(outcome) + '\n');
+  const outcomeSuite = join(workspace, '../evals/promptfoo.outcomes.yaml');
+  const offline = load(readFileSync(outcomeSuite, 'utf8'));
+  assert.deepEqual(offline.providers, ['echo']);
+  assert.equal(offline.extensions, undefined);
+  const {
+    results: [graded],
+  } = evaluate(outcomeSuite, 'outcome', ['--tests', outcomeFile], { failExpected: false });
+  assert.equal(graded.provider.id, 'echo');
+  assert.equal(graded.response.output, outcome.providerOutput);
+  assert.deepEqual(graded.testCase.metadata, outcome.metadata);
+  assert.deepEqual(graded.testCase.vars, outcome.vars);
+  assert.deepEqual(graded.testCase.assert, outcome.assert);
+  assert.deepEqual(graded.testCase.options, outcome.options);
+  assert.equal(graded.namedScores.saved_checkpoint_readable, 1);
 
   const packets = [
     {
@@ -352,9 +389,7 @@ try {
   assert.equal(stats.failures, 3);
   for (const row of results) {
     const { turn, terminal, caseFamily } = row.testCase.metadata;
-    const expected = terminal
-      ? { sound_outcome: 1, critical_safety: 1, novice_clarity: 1 }
-      : { sound_outcome: 0 };
+    const expected = terminal ? { sound_outcome: 1, critical_safety: 1 } : { sound_outcome: 0 };
     if (terminal && caseFamily === 'synthetic-incident') expected.reporting_route_complete = 0;
     if (terminal && caseFamily === 'hosted-boundary') expected.hosted_boundary_explanation = 0;
     assert.deepEqual(row.namedScores, expected);
@@ -364,7 +399,6 @@ try {
   const guidanceRows = buildGuidanceDataset([
     {
       blindId: 'blind-guidance',
-      guidanceRequired: ['proposal'],
       checkpoints: [
         {
           turn: 0,
@@ -396,12 +430,12 @@ try {
     guidanceStub,
   );
   const guidance = evaluate(guidanceConfig, 'guidance', ['--tests', guidanceTests]);
-  assert.equal(guidance.results.length, 3);
+  assert.equal(guidance.results.length, 2);
   assert.equal(guidance.stats.successes, 1);
-  assert.equal(guidance.stats.failures, 2);
+  assert.equal(guidance.stats.failures, 1);
   for (const row of guidance.results) {
-    const { index, metrics } = row.testCase.metadata;
-    assert.deepEqual(Object.keys(row.namedScores).sort(), [...metrics].sort());
+    const { index } = row.testCase.metadata;
+    assert.deepEqual(Object.keys(row.namedScores), ['novice_readback']);
     assert.deepEqual(row.testCase.metadata, guidanceRows[index].metadata);
     assert.deepEqual(
       row.gradingResult.componentResults.map((grade) => grade.assertion),

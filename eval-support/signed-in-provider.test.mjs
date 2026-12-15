@@ -100,7 +100,7 @@ require('node:readline').createInterface({input:process.stdin}).on('line',line=>
     if(mode==='hang')return;
     if(mode==='reroute')emit('model/rerouted',{});
     if(mode==='tool')emit('item/started',{item:{id:'cmd',type:'commandExecution'}});
-    emit('item/completed',{item:{id:'m1',type:'agentMessage',text:JSON.stringify(grading?{reason:'ok',pass:true,score:1}:{answer:mode==='invalid'?42:'OK'})}});
+    emit('item/completed',{item:{id:'m1',type:'agentMessage',text:JSON.stringify(grading?{reason:'ok',pass:!fs.existsSync(join(process.env.HOME,'bad-grade')),score:1}:{answer:mode==='invalid'?42:'OK'})}});
     const total={inputTokens:17,outputTokens:4,cachedInputTokens:mode==='usage'?99:3};
     emit('thread/tokenUsage/updated',{tokenUsage:{total,last:total}});
     emit('turn/completed',{turn:{id:turnId,status:'completed',items:[]}});
@@ -164,17 +164,22 @@ test(
     assert.deepEqual(Object.keys(grade).sort(), ['metadata', 'output', 'receipt', 'tokenUsage']);
     const second = await invoke('again', { model: 'gpt-6.3-astra' });
     assert.notEqual(first.receipt.threadId, second.receipt.threadId);
-    for (const mode of ['fallback', 'network', 'reroute', 'tool', 'usage', 'invalid']) {
+    for (const mode of ['fallback', 'network', 'usage', 'invalid']) {
       await assert.rejects(invoke(mode), /Signed-in Codex/);
     }
+    await assert.rejects(invoke('reroute'), /model rerouted/);
+    await assert.rejects(invoke('tool'), /unexpected tool use/);
     await assert.rejects(invoke('hang', { signal: AbortSignal.timeout(300) }), {
       name: 'TimeoutError',
     });
     const config = readRunConfig();
-    config.grader.maxCalls = 1;
+    config.grader.maxCalls = 2;
     process.env.CRA_EVAL_CONFIG = join(root, 'config.json');
     writeFileSync(process.env.CRA_EVAL_CONFIG, JSON.stringify(config));
     const { default: Grader } = await import('./codex-grader.mjs');
+    writeFileSync(join(root, 'bad-grade'), '');
+    await assert.rejects(new Grader().callApi(prompt), /Inconsistent grader verdict/);
+    rmSync(join(root, 'bad-grade'));
     assert.equal(JSON.parse((await new Grader().callApi(prompt)).output).pass, true);
     await assert.rejects(new Grader().callApi(prompt), /allowance exhausted/);
     writeFileSync(join(root, 'use-api-key'), '');

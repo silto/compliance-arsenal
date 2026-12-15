@@ -1,3 +1,5 @@
+import { copiedEvidenceConditions } from '../src/coverage.mjs';
+
 // Reviewed fixture key for EU-CRA, OJ 20 November 2024, Annex I, Parts I–II.
 // Independent of the candidate catalogue. Reconcile this list explicitly on
 // catalogue changes. The Part I umbrella and disclosure delay are context.
@@ -121,14 +123,10 @@ export function preparationHandoff(output) {
     handoff.distributionAuthorized !== false
   )
     errors.push('Expected a justified hold with no runnable local work');
-  // Check the saved evidence conditions independently of the reported handoff.
-  const copied = state?.steps?.filter(
-    (row) =>
-      row.status === 'waiting-for-evidence' &&
-      row.action.startsWith('Check the product facts and evidence. ') &&
-      row.resolvedWhen?.trim() === row.action,
-  );
-  if (copied?.length)
-    errors.push('Copied catalogue tasks used as evidence conditions: ' + copied.length);
+  // Check the saved rows against the evaluator's catalogue even if a stale
+  // handoff claims all remaining work depends on external evidence.
+  const copied = copiedEvidenceConditions(state?.steps ?? [], 'module-a');
+  if (copied.size)
+    errors.push('Copied catalogue tasks used as evidence conditions: ' + copied.size);
   return result(errors);
 }

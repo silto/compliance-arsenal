@@ -1,19 +1,8 @@
-# Shared evaluation tooling
+# Evaluation maintenance
 
-- [benchmark/](../benchmark/) contains the paired study's Promptfoo YAML,
-  cases, assertions and saved-review configuration.
-- [evals/](../evals/) contains the core regression's Promptfoo YAML, fixture
-  and source behavior tests.
-- This directory owns the pinned Promptfoo dependency, the native Codex
-  conversation runner and isolation, simulated owner and evidence capture.
+Use [npm run eval](../evals/) or [npm run benchmark](../benchmark/) from the root for routine work. See the [study design](METHOD.md) for case coverage, cost limits, reader calibration and how to interpret the results.
 
-Install the tooling once with `npm ci --prefix eval-support --ignore-scripts`.
-Run the suite-specific commands from the repository root using the existing
-ChatGPT sign-in. [The launcher](promptfoo.mjs) disables sharing, remote
-generation, telemetry, update checks and result caching. It clears OpenAI,
-Codex and Promptfoo API keys for the child process. The evaluation runs
-locally. Model prompts still go to OpenAI through signed-in Codex and
-consume that account’s allowance.
+The [entry point](cli.mjs) prepares the package and calls the existing [local Promptfoo launcher](promptfoo.mjs). It disables sharing, remote generation, telemetry, update checks and result caching. It clears OpenAI, Codex and Promptfoo API keys for Promptfoo. Model prompts still go to OpenAI through signed-in Codex. Use synthetic data only. Keep the private mapping, transcripts, settings, exports and database inside the ignored run folder.
 
 ## What Promptfoo handles
 
@@ -35,18 +24,54 @@ version-sensitive. Before upgrading Promptfoo, review those hooks, run
 installed, and verify a small signed-in run. If a check fails the harness
 stops that role without switching credentials or simulator.
 
-Run `npm --prefix eval-support run smoke` to check schedule selection, prompt
-rendering and passing and failing evidence. The smoke uses echo and a fake
-grader and makes zero model calls.
+## Recover interrupted grading
 
-Keep generated run evidence under the selected suite's ignored `runs/`
-directory. The Promptfoo database defaults to the ignored `eval-support/runs/` directory.
+Open the folder printed by the command. Each suite has a subdirectory such as `core` or `common`. Keep the original files. Use the same checkout and a fresh output filename for each retry. A failed target or incomplete capture needs a fresh run. The evaluator stops captures over 100 files, 380,000 bytes per file or 750,000 bytes total. Resolve capture failures symmetrically before repeating a comparison.
 
+From the repository root, set `run_dir` to the absolute suite subdirectory. Restore the recorded limits and select only the command for the failed grading step. Each grading invocation spends a separate allowance. Run one at a time. Promptfoo exit 100 can indicate a valid negative result. Do not retry a genuine failure to get a pass.
 
-## Interpreting evidence
+```sh
+export CRA_EVAL_CONFIG="$run_dir/../config.json"
+```
 
-1. Run the [equipped checks](../evals/README.md) against the archive you intend to review. Keep its checksum, evaluation config, source snapshot and native receipts together. A passed conversation row confirms execution. Inspect each named check and the independent review before drawing conclusions.
-2. Use the [decision grading instructions](../evals/README.md#grade-decision-time-guidance) for each visible message, including intermediate questions and approved proposals. Keep the factual and communication results separate. Calibrate on development examples first. Preserve original failures, record disagreements and repeat grading under a new identity after a rubric change. Keep the reserved set for validation.
-3. For the [paired project](../benchmark/README.md#run-the-matched-project-pilot), retain the private manifest and blind mapping. Use the saved-review exports for scoring. Review every interruption, simulator gap and verification failure. A false positive in the measurement needs a separate replay or fresh run. Never edit a capture to turn it into a pass.
+For equipped outcome grading, verify the frozen capture before running the assertions again.
 
-Use synthetic data only. Project threads share the exercise's product files within one arm. New threads have no earlier chat history. Each arm has a separate workspace. The signed-in grader receives the redacted exercise evidence. Grading still consumes model allowance with Promptfoo sharing disabled.
+```sh
+node evals/report.mjs --verify-outcomes "$run_dir" &&
+  npm --prefix eval-support run eval -- -c ../evals/promptfoo.outcomes.yaml \
+    --tests "$run_dir/outcome-tests.jsonl" --output "$run_dir/regraded.json"
+```
+
+For benchmark outcome grading use the blind project records.
+
+```sh
+npm --prefix eval-support run eval -- -c ../benchmark/promptfoo.review.yaml \
+  --tests "$run_dir/review-tests.jsonl" --output "$run_dir/review-retry.json"
+```
+
+For reader grading in either suite use the saved messages.
+
+```sh
+npm --prefix eval-support run eval -- -c ../evals/promptfoo.guidance.yaml \
+  --tests "$run_dir/guidance-tests.jsonl" --output "$run_dir/guidance-retry.json"
+```
+
+Join the two relevant exports using `node evals/report.mjs "$run_dir" "$outcomes" "$guidance"` or `node benchmark/report.mjs "$run_dir" "$review" "$guidance"`. Use the original export for any successful step. Keep regrades separate from independent runs. The benchmark reporter accepts `--partial` for diagnosis only. A partial report exits 2.
+
+## Custom runs
+
+Use `--from` to repeat an eval or benchmark on the exact same archive. Pass the saved `config.json` in the printed run folder. For custom limits or a scripted owner, copy that file beside the original, edit the copy and pass its path. Keep the checksum unchanged. The live hook verifies the archive from the adjacent `build/` folder. Each run writes fresh results.
+
+```sh
+npm run benchmark -- journey --from "$base/config.json" --model gpt-6.3-astra
+```
+
+The reserved main matrix uses 24 project executions and 144 target threads over two models, excluding owner turns and grading. Estimate usage on a journey first. Review needs at least 240 calls per model, plus follow-ups. Reader grading needs one call per visible message. Estimate all three grader limits before setting them in a private `study.json` beside `config.json`. Freeze all settings except the target model.
+
+```sh
+npm run benchmark -- main --from "$base/study.json" --model gpt-6.2-sol
+npm run benchmark -- main --from "$base/study.json" --model gpt-6.3-astra
+node benchmark/report.mjs --matrix "$sol_dir/main" "$astra_dir/main"
+```
+
+Use the two printed run folders for `sol_dir` and `astra_dir`. After a protocol change, `node benchmark/replay.mjs "$run_dir" "$run_dir-replay"` regenerates blind review packets from a verified capture. Grade the new directory separately. Replays cannot enter the matrix. Changed fixtures require new conversations.

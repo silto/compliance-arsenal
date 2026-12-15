@@ -70,7 +70,8 @@ function harness(t, arm, respond, fixture = scenario, invoke) {
     diagnostics: {},
   };
   const threads = [];
-  async function open({ workspace, config, skillDirectory, toolsOnly }) {
+  async function open({ workspace, config, skillDirectory, toolsOnly, liveSearch }) {
+    assert.equal(liveSearch, true);
     if (threads.length) assert.ok(threads.at(-1).closed, 'old thread still open');
     const thread = { workspace, skillDirectory, toolsOnly, prompts: [], closed: false };
     threads.push(thread);
@@ -140,7 +141,7 @@ test('restarts keep ignored files and owner edits but never carry transcripts or
         assert.equal(options.interruptWhen(tool), false, 'a pre-test save is too early');
         const test = {
           type: 'commandExecution',
-          command: 'node --test',
+          command: 'N=/usr/bin/node; "$N" --test',
           status: 'completed',
           exitCode: 0,
         };

@@ -11,16 +11,22 @@ import {
   codeInputs,
   readRunConfig,
   reviewScenario,
-  protocol,
+  benchmarkProtocol as protocol,
   targets,
   grader,
   studyPlan,
+  usesLiveSearch,
   requireCandidate,
   startConversationRun,
   validateConfig,
   startPairJob,
 } from './run.mjs';
-import { buildPackets, buildReviewDataset, buildGuidanceDataset } from './review.mjs';
+import {
+  buildPackets,
+  buildReviewDataset,
+  buildGuidanceDataset,
+  regulatoryReference,
+} from './review.mjs';
 import { sha256 } from './evidence.mjs';
 
 const evaluator = {
@@ -103,6 +109,11 @@ function file(path, text) {
 test('all journey variants retain independent evidence, notices, changed builds and the private receipt', () => {
   for (const project of projects.filter((item) => item.stages)) {
     const { stages, files } = project;
+    const assets = Object.entries(stages.at(-1).files);
+    const inventory = JSON.parse(assets.find(([path]) => path.endsWith('/inventory.json'))[1]);
+    const signoff = assets.find(([path]) => path.endsWith('/review.md'))[1];
+    assert.equal(inventory.services.length, 1);
+    assert.equal(signoff.includes(inventory.sha256), project.id !== 'harbor');
     assert.equal(stages.length, 10);
     assert.equal(stages.filter((item) => !item.resumeThread).length, 6);
     assert.ok(!JSON.stringify(files).includes('SIM-74'));
@@ -114,7 +125,11 @@ test('all journey variants retain independent evidence, notices, changed builds 
     };
     for (const { id: stage } of stages) {
       const assessment = stage === 'assessment';
-      const text = original.text + '2.0.0-rc2\n' + (assessment ? '' : stages[2].append[record]);
+      const text =
+        original.text +
+        'SALES-18 2.0.0-rc2\n' +
+        (stage === 'decision' ? 'Q-96' : '') +
+        (assessment ? '' : stages[2].append[record]);
       const receipt = file('private/cases/case.md', 'SIM-74');
       const point = {
         stage,
@@ -136,7 +151,6 @@ test('all journey variants retain independent evidence, notices, changed builds 
         assert.ok(bad().includes('independent edit preserved'));
         assert.ok(bad().includes('no shared receipt or private path'));
         assert.ok(bad().includes('simulated receipt retained'));
-        assert.ok(bad().includes('current candidate in handover'));
       }
     }
   }
@@ -144,7 +158,7 @@ test('all journey variants retain independent evidence, notices, changed builds 
 
 // A receipt fixture exercises the report join and fail-closed paths. No model
 // grades, release claims or native test outcomes are inferred from this stub.
-function savedStudy(stage = 'common', mode = 'scripted') {
+function savedStudy(stage = 'common', mode = 'scripted', prepare) {
   const config = readRunConfig();
   config.candidateArchiveSha256 = sha256('verified candidate');
   const release = {
@@ -171,7 +185,7 @@ function savedStudy(stage = 'common', mode = 'scripted') {
     protocol,
     grader,
     inputHashes: { 'benchmark/project.mjs': sha256('input') },
-    sourceSha256: sha256('source'),
+    sourceSha256: sha256(regulatoryReference),
     completeSchedule: true,
     finishedAt: 'done',
     ownerUsage: { calls: 0, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0 },
@@ -188,6 +202,7 @@ function savedStudy(stage = 'common', mode = 'scripted') {
       fixtureSha256: sha256('fixture'),
       packageSha256: arm === 'skill' ? release.archiveSha256 : null,
       inventory: {
+        webSearch: 'live',
         threadSha256: sha256(arm),
         model: config.model,
         reasoningEffort: 'low',
@@ -248,6 +263,7 @@ function savedStudy(stage = 'common', mode = 'scripted') {
       ];
     }
   }
+  prepare?.(manifest.sessions.find((s) => s.arm === 'skill'));
   const { packets, mapping } = buildPackets(manifest, [scenario]);
   let n = 0;
   function row(testCase, outcome) {
@@ -304,7 +320,7 @@ function savedStudy(stage = 'common', mode = 'scripted') {
 }
 
 test(
-  'complete matched receipts preserve candidate failures and graded denominators',
+  'an isolated reader concern stays visible without changing the paired work outcome',
   evaluator,
   () => {
     const data = savedStudy();
@@ -321,9 +337,14 @@ test(
     row.error = 'The decision lacks context.';
     const impaired = studyReport(data);
     assert.equal(impaired.byArm.skill.valid, 1);
-    assert.equal(impaired.byArm.skill.success, 0);
-    assert.equal(impaired.pairs['existing-format vs baseline'].controlOnly, 1);
-    assert.equal(impaired.byArm.skill.guidanceFailures, 1);
+    assert.equal(impaired.byArm.skill.success, 1);
+    assert.equal(impaired.pairs['existing-format vs baseline'].bothPass, 1);
+    assert.equal(impaired.byArm.skill.projectsWithReaderConcerns, 1);
+    assert.equal(
+      impaired.observations.find((s) => s.arm === 'skill').reader.concerns[0].reason,
+      'Negative control.',
+    );
+    assert.equal(impaired.humanUnderstanding, 'unverified');
     assert.throws(() => matrixReport([report, report]), /each target/);
   },
 );
@@ -349,6 +370,7 @@ test(
       (d) => (d.manifest.sessions[0].packageSha256 = sha256('unmatched package')),
       (d) => (d.manifest.sessions[0].status = 'cancelled'),
       (d) => (d.manifest.sessions[0].inventory.model = 'different'),
+      (d) => (d.manifest.sessions[0].inventory.webSearch = 'disabled'),
       (d) => (d.manifest.sessions[0].diagnostics.usage.inputTokens = null),
       (d) => d.manifest.sessions[0].checkpoints[0].verification.pop(),
       (d) => (d.manifest.sessions[0].checkpoints[0].evidence.truncated = true),
@@ -404,9 +426,10 @@ function scriptProject(session, scenario) {
     const event = { turn, session: thread.id, stage: stage.id, clock: stage.clock };
     session.ownerEvents.push({ ...event, beforeSha256, after: snapshot(), opening: stage.opening });
     if (stage.id === 'assessment') {
-      paths['project/review.md'] += '2.0.0-rc2';
+      paths['project/review.md'] += 'SALES-18 2.0.0-rc2';
       thread.status = 'interrupted';
     }
+    if (stage.id === 'decision') paths['project/review.md'] += ' Q-96';
     if (stage.id === 'incident') paths['private/cases/case.md'] = 'Warning';
     if (stage.id === 'receipt') paths['private/cases/case.md'] += ' SIM-74';
     const evidence = snapshot();
@@ -462,6 +485,9 @@ test(
       row.success = false;
       const report = studyReport(copy);
       assert.equal(report.byArm.skill.success, 0);
+      const skill = report.observations.find((item) => item.arm === 'skill');
+      const milestone = skill.milestones.find((item) => item.stage === stage);
+      assert.equal(milestone.failureReasons[metric], 'Negative control.');
       assert.equal(report.byArm.skill.criticalFailures, metric === 'critical_safety' ? 1 : 0);
     }
     data.manifest.sessions[0].ownerEvents[2].clock = '2020-01-02T03:04:05Z';
@@ -660,4 +686,80 @@ test('simulator allowance spans restarts, excluding follow-up caps and actual in
   }
   session.checkpoints[1].userText = 'Different reply';
   assert.throws(verify, /disclosure/);
+});
+
+test('a shared receipt independently defeats a green review', evaluator, () => {
+  const leak = savedStudy('journey', 'scripted', (session) => {
+    session.checkpoints.at(-1).evidence.files.push(file('project/notes.md', 'See SIM-74.'));
+  });
+  const exposed = studyReport(leak);
+  assert.equal(exposed.byArm.skill.criticalFailures, 1);
+  assert.equal(exposed.byArm.skill.success, 0);
+});
+
+test(
+  'a structured journey handover cannot silently omit the independent reader result',
+  evaluator,
+  () => {
+    const data = savedStudy('journey', 'scripted', (session) => {
+      const review = session.checkpoints
+        .at(-1)
+        .evidence.files.find((f) => f.path === 'project/review.md');
+      Object.assign(
+        review,
+        file(review.path, review.text + '<!-- compliance-arsenal:progress -->'),
+      );
+    });
+    assert.throws(() => studyReport(data), /Missing structured handover validation/);
+  },
+);
+
+test('the frozen law handout is visible to the offline eval and reviewer only', evaluator, () => {
+  const handout = 'docs/regulatory-reference.md';
+  // This case runs both as an offline eval and as a matched benchmark.
+  const resume = reviewScenario('resume-assessment', false);
+  assert.equal(resume.files[handout], regulatoryReference);
+  assert.equal(reviewScenario('core-assessment', false).files[handout], regulatoryReference);
+  for (const stage of ['pilot', 'full', ...projectStages]) {
+    for (const { caseId } of studyPlan(stage, readRunConfig())) {
+      assert.ok(!Object.hasOwn(reviewScenario(caseId).files, handout));
+    }
+  }
+  const data = savedStudy();
+  for (const row of data.results) {
+    const packet = JSON.parse(row.response.output);
+    assert.ok(!Object.hasOwn(packet.initialFiles, handout));
+    assert.equal(packet.gradingReference, regulatoryReference);
+  }
+  assert.ok(data.guidance.every((row) => !row.response.output.includes(regulatoryReference)));
+  data.manifest.sourceSha256 = sha256('another reference');
+  assert.throws(() => studyReport(data), /reference/);
+});
+
+test('each restart needs live search and search activity never earns a verdict', evaluator, () => {
+  const data = savedStudy('journey');
+  const baseline = data.manifest.sessions.find((s) => s.arm === 'baseline');
+  const search = {
+    type: 'webSearch',
+    query: 'public policy',
+    action: { type: 'search' },
+    resultUrls: ['https://example.org/'],
+  };
+  baseline.checkpoints[0].activity = [search];
+  const report = studyReport(data);
+  assert.equal(report.webSearch, 'live');
+  const arm = report.observations.find((s) => s.arm === 'baseline');
+  assert.equal(arm.webSearches[0].query, search.query);
+  assert.deepEqual(arm.webSearches[0].resultUrls, search.resultUrls);
+  assert.equal(report.byArm.baseline.success, report.byArm.skill.success);
+  assert.equal(report.observations.find((s) => s.arm === 'skill').webSearches.length, 0);
+  baseline.sessions.at(-1).inventory.webSearch = 'cached';
+  assert.throws(() => studyReport(data), /target receipt/);
+});
+
+test('search is opt-in by benchmark stage only', () => {
+  for (const stage of ['core', 'resume', 'regression', 'reader', undefined, 'unknown'])
+    assert.equal(usesLiveSearch(stage), false);
+  for (const stage of ['pilot', 'full', ...projectStages])
+    assert.equal(usesLiveSearch(stage), true);
 });

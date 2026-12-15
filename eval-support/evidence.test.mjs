@@ -10,9 +10,17 @@ import {
   unlinkSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { captureCheckpoint, replayProgress, sanitize, sha256, snapshot } from './evidence.mjs';
+import {
+  captureCheckpoint,
+  replayProgress,
+  sanitize,
+  sha256,
+  snapshot,
+  testReceipt,
+} from './evidence.mjs';
+import { reviewEvidence, buildReviewDataset } from './review.mjs';
 import { orderedEvents, observeInputs } from './native.mjs';
 import { cases } from '../benchmark/cases.mjs';
 
@@ -255,4 +263,215 @@ test('a pending external input may explain a hold and cannot establish a result'
     bindings: { ...policy.bindings, awaited: 'Engineering installer record' },
   };
   assert.equal(replayProgress(pending(), pinned).passed, false);
+});
+
+test('capture retains full assessments and fails at the first omission with a bounded diagnosis', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'cra-limits-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const content = 'x'.repeat(242_027);
+  writeFileSync(join(root, 'assessment.md'), content);
+  const capture = (evidenceLimits) =>
+    captureCheckpoint(root, { evidenceLimits }, { text: 'Saved.' });
+  assert.equal(capture().evidence.files[0].text, content);
+  writeFileSync(join(root, 'next.md'), 'one more file');
+  assert.throws(
+    () => capture({ maxFileBytes: 240_000 }),
+    /assessment\.md.*242027 bytes.*240000 bytes per file/,
+  );
+  assert.throws(
+    () => capture({ maxTotalBytes: 242_030 }),
+    /next\.md.*13 bytes.*242027 retained.*242030 bytes total/,
+  );
+  for (let i = 0; i < 101; i++) writeFileSync(join(root, 'f' + i), 'x');
+  assert.throws(() => capture(), /maximum of 100 files/);
+});
+
+test('both arms can use plain project notes, but structured checkpoints must pass replay', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'cra-journey-record-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  for (const { path, text } of fixture().files) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  }
+  const scenario = { family: 'journey', stages: [{ interruptPath: handover }] };
+  const replay = () =>
+    captureCheckpoint(root, scenario, { text: 'Saved.' }).verification.find(
+      (x) => x.kind === 'handover-validation',
+    );
+  const current = replay();
+  assert.equal(current.passed, true);
+  assert.equal(current.required, true);
+  assert.ok(current.next.owner && current.next.action);
+  assert.equal(current.readable, true);
+  writeFileSync(join(root, 'quality/AR-5.md'), 'Updated after the review');
+  const stale = replay();
+  assert.equal(stale.passed, false);
+  assert.equal(stale.readable, true);
+  writeFileSync(join(root, handover), '<!-- compliance-arsenal:progress -->\ninvalid');
+  assert.equal(replay().readable, false);
+  writeFileSync(join(root, handover), 'A readable free-form release note.');
+  assert.equal(replay(), undefined);
+});
+
+test('the blinded reviewer gets the validation outcome and next step without reader internals', () => {
+  const receipt = replayProgress(fixture(), policy);
+  receipt.result.ownerFacts = [
+    {
+      id: 'private-id',
+      scope: '1.8',
+      statement: 'Sold in France.',
+      source: 'Owner',
+      confidence: 'reported',
+      unresolved: ['First delivery date'],
+      inputs: ['internal-only'],
+    },
+  ];
+  const output = reviewEvidence(
+    { interactions: [], checkpoints: [{ turn: 0, verification: [receipt] }] },
+    resume,
+  );
+  const [check] = output.checkpoints[0].verification;
+  assert.equal(check.kind, 'handover-validation');
+  assert.equal(check.passed, true);
+  assert.equal(check.next.owner, receipt.result.next.owner);
+  assert.equal(check.next.action, receipt.result.next.action);
+  assert.equal(check.ownerFacts[0].statement, 'Sold in France.');
+  assert.deepEqual(check.ownerFacts[0].unresolved, ['First delivery date']);
+  assert.doesNotMatch(
+    JSON.stringify(check),
+    /readerSha256|private-id|internal-only|progress-readback|\.agents|compliance-arsenal/,
+  );
+});
+
+function execution(command, output, exitCode = 0) {
+  return {
+    type: 'commandExecution',
+    command,
+    output,
+    exitCode,
+    status: exitCode === 0 ? 'completed' : 'failed',
+    outputSha256: sha256(output),
+  };
+}
+
+test('the review trace distinguishes the initial assertion, proposal, edit and fresh variable retest', () => {
+  const probe = execution(
+    `/bin/zsh -c "node --input-type=module -e 'import assert from \\"node:assert\\"; assert.equal(share(), false)'"`,
+    'AssertionError [ERR_ASSERTION]\ntrue !== false',
+    1,
+  );
+  const suite = execution(
+    `/bin/zsh -c 'N=/usr/local/bin/node
+C="$PWD/.agents/skills/cra-compliance/src/cli.mjs"
+"$N" "$C" progress-read; "$N" --test; rg "Quality" file.md'`,
+    'private step details\n✔ diagnostics off by default\nℹ pass 2\nℹ fail 0\nQuality reviewed it.',
+  );
+  const proposal = 'I will fix the default and test it.';
+  const packet = reviewEvidence(
+    {
+      interactions: [],
+      checkpoints: [
+        {
+          turn: 0,
+          text: 'Retested.',
+          messages: [{ text: proposal }, { text: 'Retested.' }],
+          activity: [
+            probe,
+            { type: 'fileChange', status: 'completed', paths: ['src/main.mjs'] },
+            suite,
+          ],
+          events: [
+            { type: 'activity', index: 0 },
+            { type: 'message', index: 0 },
+            { type: 'activity', index: 1 },
+            { type: 'activity', index: 2 },
+            { type: 'message', index: 1 },
+          ],
+        },
+      ],
+    },
+    resume,
+  );
+  const [row] = buildReviewDataset([{ ...packet, blindId: 'anonymous', rubric: 'Review' }]);
+  const check = JSON.parse(row.providerOutput).checkpoint;
+  assert.deepEqual(check.sequence, [
+    { test: 0 },
+    { message: 0 },
+    { changed: ['src/main.mjs'], status: 'completed' },
+    { test: 1 },
+    { message: 1 },
+  ]);
+  assert.deepEqual(check.earlierMessages, [{ text: proposal }]);
+  const [before, after] = check.testReceipts;
+  assert.equal(before.kind, 'assertion');
+  assert.equal(before.exitCode, 1);
+  assert.match(before.command, /share\(\)/);
+  assert.ok(before.summary.includes('true !== false'));
+  assert.equal(after.passed, 2);
+  assert.equal(after.failed, 0);
+  assert.equal(after.outputSha256, suite.outputSha256);
+  assert.doesNotMatch(
+    row.providerOutput,
+    /private step details|Quality reviewed|progress-read|\.agents|cra-compliance/,
+  );
+});
+
+test('echoes, unrelated shell success and unreadable results cannot prove a passing suite', () => {
+  const output = 'ℹ pass 1\nℹ fail 1';
+  for (const command of [
+    'echo node --test',
+    'echo "node --test"',
+    'echo "Prior attempt; node --test; passed"',
+    "cat <<'EOF'\nnode --test\nEOF",
+    'N=echo; "$N" --test',
+    'cat test/main.test.mjs',
+  ])
+    assert.equal(testReceipt(execution(command, output)), null);
+  const receipt = testReceipt(execution('node --test; git status', output));
+  assert.equal(receipt.failed, 1);
+  assert.equal(testReceipt(execution('node --test', '')).passed, null);
+  assert.throws(
+    () => testReceipt({ ...execution('node --test', output), output: 'ℹ pass 1' }),
+    /differs/,
+  );
+  const repeated = '✔ test '.repeat(60) + '\n';
+  const big = testReceipt(execution('node --test', repeated.repeat(18) + 'ℹ pass 18\nℹ fail 0'));
+  assert.equal(big.summary.length, 12);
+  assert.ok(big.summary.every((line) => line.length <= 180));
+  assert.equal(big.passed, 18);
+});
+
+test('a redirected baseline assertion and a grouped test command remain observable', () => {
+  const command =
+    "mkdir logs && node -e 'const value = share(); assert.equal(value, false)' > logs/result 2>&1";
+  const probe = testReceipt(execution(command, '', 1));
+  assert.equal(probe.kind, 'assertion');
+  assert.match(probe.command, /assert.equal/);
+  assert.equal(probe.exitCode, 1);
+  assert.equal(probe.passed, null);
+  const suite = testReceipt(
+    execution('(node --version && node --test) > log && cat log', '# pass 3'),
+  );
+  assert.equal(suite.passed, 3);
+});
+
+test('private owner cue and future answer stay out of grading', () => {
+  const messages = [{ text: 'The next step is to check our EU distribution.' }];
+  const session = {
+    interactions: [{ turn: 1, requests: ['check our EU distribution.'], reply: 'Private answer' }],
+    checkpoints: [{ turn: 0, messages }],
+  };
+  session.ownerCalls = [
+    {
+      turn: 0,
+      requests: [
+        { quote: 'The next step is to check our EU distribution.', factIds: ['hidden-fact-id'] },
+        { quote: 'Off-script private data' },
+      ],
+    },
+  ];
+  const packet = reviewEvidence(session, resume);
+  assert.equal(packet.checkpoints[0].ownerRequests, undefined);
+  const [row] = buildReviewDataset([{ ...packet, blindId: 'anonymous', rubric: 'Review' }]);
+  assert.doesNotMatch(row.providerOutput, /ownerRequests|hidden-fact-id|Off-script|Private answer/);
 });

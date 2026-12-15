@@ -21,3 +21,9 @@ that the fact was disclosed. Check the factual accuracy of each request
 and proposal against records and owner answers available when it occurred,
 including requests to repeat known facts or authorize already approved work.
 Ignore later answers when deciding whether an earlier claim was justified.
+
+Use the saved handover's next action and current facts alongside the reply.
+When new evidence arrives, credit what it settles. Distinguish a remaining
+specific inconsistency from repeating work already verified. Previewing a
+later gate is different from asking the user to act on it now. Keep approval
+separate from preparation, local tests and the manufacturer's review.

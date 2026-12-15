@@ -142,7 +142,17 @@ export function progressView(result, { view = 'full', step } = {}) {
   if (view === 'full') return result;
   const { revision, state, next, steps, coverage, handoff } = result;
   if (!state) return { revision, state: null, next: null };
-  const base = { revision, version: state.version, assessment: state.assessment, next };
+  const base = {
+    revision,
+    version: state.version,
+    assessment: state.assessment,
+    next,
+    ownerFacts: result.ownerFacts,
+  };
+  // Keep the first action and owner answers in reach. Use the handoff or
+  // step view for full evidence requests instead of repeating every one.
+  const blockerIndex = () =>
+    handoff.blockers.map(({ id, status, owner }) => ({ id, status, owner }));
   switch (view) {
     case 'inputs':
       return { revision, inputs: state.inputs };
@@ -155,7 +165,7 @@ export function progressView(result, { view = 'full', step } = {}) {
         unsupported: coverage.unsupported.length,
         outcome: handoff.outcome,
         issues: handoff.issues,
-        blockers: handoff.blockers,
+        blockers: blockerIndex(),
       };
     case 'step': {
       const row = steps.find((item) => item.id === step);
@@ -171,7 +181,7 @@ export function progressView(result, { view = 'full', step } = {}) {
       return {
         ...base,
         runnable: handoff.runnable,
-        blockers: handoff.blockers,
+        blockers: blockerIndex(),
         issues: handoff.issues,
       };
     case 'coverage':
@@ -188,14 +198,25 @@ export function progressView(result, { view = 'full', step } = {}) {
               row.status === 'depends-on' ||
               row.staleApproval,
           )
-          .map(({ id, status, changedInputs, unavailableInputs, staleApproval, blockedBy }) => ({
-            id,
-            status,
-            changedInputs,
-            unavailableInputs,
-            staleApproval,
-            blockedBy,
-          })),
+          .map(
+            ({
+              id,
+              status,
+              changedInputs,
+              unavailableInputs,
+              staleApproval,
+              staleFacts,
+              blockedBy,
+            }) => ({
+              id,
+              status,
+              changedInputs,
+              unavailableInputs,
+              staleApproval,
+              staleFacts,
+              blockedBy,
+            }),
+          ),
         deliverables: handoff.deliverables,
         catalogueChanged: coverage.catalogueChanged,
       };

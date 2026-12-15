@@ -8,6 +8,8 @@
     "node": "20.x || 22.x || 24.x"
   },
   "scripts": {
+    "eval": "node eval-support/cli.mjs eval",
+    "benchmark": "node eval-support/cli.mjs benchmark",
     "format": "prettier --write \"{scripts,src,test}/**/*.{js,mjs,cjs}\" \"{benchmark,evals,eval-support}/*.mjs\"",
     "format:check": "prettier --check \"{scripts,src,test}/**/*.{js,mjs,cjs}\" \"{benchmark,evals,eval-support}/*.mjs\"",
     "skill:build": "node scripts/skill-release.mjs build",

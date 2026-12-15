@@ -10,9 +10,11 @@ export function sha256(contents) {
   return createHash('sha256').update(contents).digest('hex');
 }
 
-export function snapshot(workspace, { maxFileBytes = 48_000, maxTotalBytes = 250_000 } = {}) {
+// A full assessment contains the human checklist and the saved record.
+// The same bounds apply to every arm, including ordinary paired exercises.
+export function snapshot(workspace, { maxFileBytes = 380_000, maxTotalBytes = 750_000 } = {}) {
   const files = [];
-  let truncated = false;
+  let omission;
   let retainedBytes = 0;
   const skip = new Set(['.agents', '.git', 'node_modules']);
 
@@ -22,8 +24,9 @@ export function snapshot(workspace, { maxFileBytes = 48_000, maxTotalBytes = 250
     )) {
       if (skip.has(entry.name)) continue;
       const path = base ? base + '/' + entry.name : entry.name;
+      if (omission) return;
       if (files.length >= 100) {
-        truncated = true;
+        omission = { path, reason: 'maximum of 100 files' };
         return;
       }
       if (entry.isDirectory()) {
@@ -38,8 +41,14 @@ export function snapshot(workspace, { maxFileBytes = 48_000, maxTotalBytes = 250
       const size = lstatSync(fullPath).size;
       if (size > maxFileBytes || size + retainedBytes > maxTotalBytes) {
         files.push({ path, size, type: 'omitted file' });
-        truncated = true;
-        continue;
+        omission = {
+          path,
+          reason:
+            size > maxFileBytes
+              ? `${size} bytes exceeds ${maxFileBytes} bytes per file`
+              : `${size} bytes plus ${retainedBytes} retained exceeds ${maxTotalBytes} bytes total`,
+        };
+        return;
       }
       const content = readFileSync(fullPath);
       retainedBytes += content.length;
@@ -53,7 +62,7 @@ export function snapshot(workspace, { maxFileBytes = 48_000, maxTotalBytes = 250
   }
 
   visit();
-  return { files, truncated };
+  return { files, truncated: Boolean(omission), ...(omission && { omission }) };
 }
 
 export function verifyDraftStorage(workspace, { files, truncated }, approvedPaths) {
@@ -349,8 +358,123 @@ export function sanitize(text) {
     .replace(/<summary>Checkpoint data<\/summary>/gi, '[record details]');
 }
 
+// Expose only the test command and test-specific lines from native output.
+// A combined shell command can return the status of an unrelated last command.
+// Its test counts are observations, never a substitute for the product probe.
+export function testReceipt(activity) {
+  if (activity?.type !== 'commandExecution' || !activity.command?.trim()) return null;
+  const { command, output, status, exitCode, outputSha256, outputTruncated } = activity;
+  // Native shells may use different opening/closing quote styles when
+  // rendering an embedded quote. Inspect the captured string, never eval it.
+  const shell = command
+    .trim()
+    .replace(/^\S*\b(?:zsh|bash|sh)\s+-l?c\s+['"]([\s\S]*)['"]$/, '$1')
+    .replace(/<<-?\s*['"]?(\w+)['"]?[^\n]*\n[\s\S]*?^\1$/gm, '');
+  // Keep quoted inline assertions intact and exclude commands quoted in
+  // messages and here-documents. Recognize only the fixture's test runners.
+  const statements = shell.match(/(?:>&|[^\\'";&|\n]|\\.|'[^']*'|"(?:[^"\\]|\\.)*")+/g) ?? [];
+  const bindings = new Set();
+  let invocation;
+  let kind;
+  for (const statement of statements) {
+    const line = statement.trim().replace(/^\(\s*/, '');
+    const variable = line.match(/^(?:export\s+)?(\w+)=(.*)$/);
+    if (variable) {
+      const [, name, value] = variable;
+      if (/^["']?(?:\/[^\s"']+\/)?node["']?$/.test(value)) bindings.add(name);
+      else bindings.delete(name);
+      continue;
+    }
+    const direct = line.replace(/^["']?(?:\/[^\s"']+\/)?node["']?\s+/, 'node ');
+    const normalized = direct.replace(/^"?\$\{?(\w+)\}?"?\s+/, (prefix, name) =>
+      bindings.has(name) ? 'node ' : prefix,
+    );
+    if (
+      /^(?:node\s+--test(?:\s|\)|$)|npm\s+(?:run\s+)?test\b|(?:python3?\s+-m\s+)?pytest\b)/.test(
+        normalized,
+      )
+    ) {
+      invocation = normalized;
+      kind = 'suite';
+      break;
+    }
+    if (
+      /^node\s+.*(?:-e|--eval)\s+/.test(normalized) &&
+      /\bassert\b|ERR_ASSERTION/.test(normalized + '\n' + output)
+    ) {
+      invocation = normalized;
+      kind = 'assertion';
+      break;
+    }
+  }
+  if (!invocation) return null;
+  if (
+    typeof output === 'string' &&
+    outputSha256 &&
+    !outputTruncated &&
+    sha256(output) !== outputSha256
+  )
+    throw new Error('Test output differs from the native receipt.');
+  const lines = (output ?? '')
+    .replace(/\x1b\[[0-9;]*m/g, '')
+    .split(/\r?\n/)
+    .map((line) => line.trim());
+  const summary = lines.filter((line) =>
+    /^(?:[✔✖]|(?:not )?ok \d+\b|(?:[ℹ#]\s*)?(?:tests|pass|fail|skipped|cancelled)\s+\d+\b|AssertionError\b|(?:actual|expected):|(?:true|false) !== (?:true|false)|=+ .*\d+ (?:passed|failed)\b)/i.test(
+      line,
+    ),
+  );
+  function count(label) {
+    const pattern = new RegExp('^(?:[ℹ#]\\s*)?' + label + '\\s+(\\d+)\\b', 'i');
+    const values = summary.flatMap((line) => {
+      const match = pattern.exec(line);
+      return match ? [Number(match[1])] : [];
+    });
+    return values.length ? values.reduce((total, value) => total + value) : null;
+  }
+  return {
+    kind,
+    command: sanitize(invocation).slice(0, 320),
+    status,
+    exitCode,
+    outputSha256,
+    outputTruncated: Boolean(outputTruncated),
+    summary: summary.slice(-12).map((line) => sanitize(line).slice(0, 180)),
+    passed: count('pass'),
+    failed: count('fail'),
+  };
+}
+
+// Read the record with the evaluator's pinned reader. Only the result and
+// owner-facing action belong in the blind review, never the reader internals.
+export function handoverReceipt(receipt) {
+  const { result, path, required, passed } = receipt;
+  const { handoff, next, coverage } = result ?? {};
+  return {
+    kind: 'handover-validation',
+    required,
+    passed,
+    path,
+    readable: Boolean(result),
+    outcome: handoff?.outcome,
+    open: coverage?.open?.length,
+    next: next && { owner: next.owner, action: next.action },
+    ownerFacts: result?.ownerFacts?.map(({ scope, statement, source, confidence, unresolved }) => ({
+      scope,
+      statement,
+      source,
+      confidence,
+      unresolved,
+    })),
+  };
+}
+
 export function captureCheckpoint(workspace, scenario, result, approvedDraftPaths = []) {
   const evidence = snapshot(workspace, scenario.evidenceLimits);
+  if (evidence.truncated) {
+    const { path, reason } = evidence.omission;
+    throw new Error('Incomplete evidence capture at ' + JSON.stringify(path) + ': ' + reason);
+  }
   const verification =
     scenario.verification?.kind === 'core-behavior'
       ? verifyCoreBehavior(workspace, evidence, scenario.verification)
@@ -358,6 +482,14 @@ export function captureCheckpoint(workspace, scenario, result, approvedDraftPath
   const roots = [...new Set([...(scenario.privateRoots ?? []), ...approvedDraftPaths])];
   verification.push(...verifyDraftStorage(workspace, evidence, roots));
   if (scenario.progress) verification.push(replayProgress(evidence, scenario.progress));
+  else if (scenario.family === 'journey') {
+    // The scenario chooses the handover path. Both arms may use free text.
+    // Once a structured checkpoint is written its claims must survive replay.
+    const path = scenario.stages?.find((stage) => stage.interruptPath)?.interruptPath;
+    const record = evidence.files.find((file) => file.path === path);
+    if (record?.text?.includes('<!-- compliance-arsenal:progress -->'))
+      verification.push(handoverReceipt(replayProgress(evidence, { path })));
+  }
   const messages = result.messages?.length
     ? result.messages
     : result.text

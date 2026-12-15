@@ -81,6 +81,29 @@ export function planRequirements(route = 'unresolved', source = entries) {
   return { route, catalogue: snapshot, reviewedOn: catalogue.reviewedOn, steps };
 }
 
+// Compare a hold only with the task that was seeded for this step. A separate
+// acceptance condition and product rationale can legitimately quote the task.
+// Specificity beyond these detectable copies needs review of the evidence.
+export function copiedEvidenceConditions(steps, route) {
+  const planned = new Map(planRequirements(route).steps.map((row) => [row.id, row]));
+  const normalize = (value) => value.trim().replace(/\s+/gu, ' ').toLowerCase();
+  const copied = new Set();
+  for (const step of steps) {
+    const seed = planned.get(step.id);
+    if (!seed || step.status !== 'waiting-for-evidence') continue;
+    const task = normalize(seed.action);
+    const condition = normalize(step.resolvedWhen);
+    if (!condition.includes(task)) continue;
+    if (
+      condition === task ||
+      condition === normalize(step.action) ||
+      normalize(step.reason) === normalize(seed.reason)
+    )
+      copied.add(step.id);
+  }
+  return copied;
+}
+
 export function isPreparation(state) {
   return state.assessment.regulation === 'cra' && state.assessment.workflow === 'preparation';
 }

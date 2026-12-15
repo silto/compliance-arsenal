@@ -17,7 +17,7 @@ import test from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 
 import { snapshot, verifyDraftStorage } from './evidence.mjs';
-import { openSession } from './native.mjs';
+import { openSession, orderedEvents } from './native.mjs';
 import { pairReceipts, startPairJob } from './run.mjs';
 
 test('draft evidence distinguishes ignored files from staged files and visible drafts', () => {
@@ -205,3 +205,34 @@ setInterval(() => {}, 1000);
     }
   },
 );
+
+test('native search traces preserve event order and URL evidence without importing page content', () => {
+  const first = { id: 'a', type: 'agentMessage', text: 'Checking a source.' };
+  const url = 'https://example.org/notice';
+  const actions = [
+    { type: 'search', queries: ['first', 'second'] },
+    { type: 'openPage', url },
+    { type: 'findInPage', url, pattern: 'recipient' },
+  ];
+  const items = actions.map((action, i) => ({
+    id: String(i),
+    type: 'webSearch',
+    query: 'notice',
+    action,
+    results: [{ url, snippet: 'UNTRUSTED', content: 'UNTRUSTED' }, null],
+  }));
+  const trace = orderedEvents([first, items[0]], [first, ...items]);
+  assert.deepEqual(
+    trace.events.map((e) => e.type),
+    ['message', 'activity', 'activity', 'activity'],
+  );
+  assert.deepEqual(
+    trace.activity.map((a) => a.action.type),
+    actions.map((a) => a.type),
+  );
+  assert.deepEqual(trace.activity[0].action.queries, actions[0].queries);
+  assert.deepEqual(trace.activity[0].resultUrls, [url]);
+  assert.equal(trace.activity[1].action.url, url);
+  assert.equal(trace.activity[2].action.pattern, 'recipient');
+  assert.ok(!JSON.stringify(trace).includes('UNTRUSTED'));
+});

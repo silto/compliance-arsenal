@@ -17,6 +17,8 @@ const cli = spawnSync(
       CODEX_API_KEY: '',
       PROMPTFOO_API_KEY: '',
       PROMPTFOO_CONFIG_DIR: process.env.PROMPTFOO_CONFIG_DIR || join(workspace, 'runs'),
+      // One signed-in allowance is shared across tests and their assertions.
+      PROMPTFOO_ASSERTIONS_MAX_CONCURRENCY: '1',
       PROMPTFOO_DISABLE_TELEMETRY: '1',
       PROMPTFOO_DISABLE_UPDATE: '1',
       PROMPTFOO_DISABLE_SHARING: 'true',

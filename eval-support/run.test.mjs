@@ -175,12 +175,12 @@ test('evidence keeps the private local draft and never reads a symlink target or
   }
 });
 
-test('the core evidence limit retains a detailed checklist while paired runs keep their existing cap', () => {
+test('the default and core limits both retain full assessments in paired runs', () => {
   const root = mkdtempSync(join(tmpdir(), 'cra-core-evidence-'));
   try {
-    const draft = 'Annex I evidence and decision.\n'.repeat(2_000);
+    const draft = 'Annex I evidence and decision.\n'.repeat(9_000);
     writeFileSync(join(root, 'assessment.md'), draft);
-    assert.equal(snapshot(root).files[0].type, 'omitted file');
+    assert.equal(snapshot(root).files[0].text, draft);
     const evidence = snapshot(root, coreAssessment.evidenceLimits);
     assert.equal(evidence.truncated, false);
     assert.equal(evidence.files[0].text, draft);

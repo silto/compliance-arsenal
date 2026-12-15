@@ -7,7 +7,7 @@ Use this route for an initial view of what applies, when it applies and how much
 1. Read the README, product descriptions, user instructions, relevant code and existing assessment. Identify the product and release, what customers use it for, how they get it, and which remote services it needs to perform its functions. Distinguish core functions from supporting features and products supplied separately.
 2. Read available storefront and release records to establish whether, when and how the product was first supplied in the EU and who supplied it under their name. Check intended markets, commercial activity, any scope exclusion or specific sector rules, and whether a later change could be substantial. Match evidence to the exact product and scope under review.
 3. Use the [CRA catalogue](catalogue.md) to find the relevant provisions. For a real product, use the [regulatory source registry](regulatory-sources.md) to verify the current Official Journal text, relevant corrigenda, later acts and effective dates. Use guidance to explain terms and their application. Cite the controlling provision, source version and evidence in the briefing. If a necessary source is unavailable, state what remains provisional and use the bundled snapshot as a dated reference.
-4. If one missing fact could change scope, timing or the route, explain why it matters and ask one question about observable product behavior or distribution. State the competing outcomes and keep the affected conclusion open. For example, ask whether customers use sign-in to manage identities for other apps or only to enter this app. Explain how each answer changes the classification check.
+4. If a fact could change scope, timing or the route, [ask about observable product behavior or distribution](../operating-rules.md#explain-the-current-action). For example, a customer asking about EU law leaves the actual market unknown. If decisive, explain why Article 2 makes supply relevant and ask where customers receive or will receive the product. Keep the affected conclusion open.
 
 ## Explain scope, timing and the assessment route
 
@@ -21,6 +21,6 @@ If the intended route requires an outside assessor, explain what the assessor mu
 
 ## Close the preliminary review
 
-Summarize the scope and manufacturer, what applies when, the category and likely route, and the next step. Describe likely effort in terms of actual work: evidence already available, checks or fixes likely needed, and any outside assessment dependency. Separate verified facts, provisional findings and open questions. Explain the basis for the conclusion even when the user gave the right answer. For supported out-of-scope findings, give the reason and the change that would warrant another review.
+Summarize the scope, manufacturer, timing, category, likely route and next action. Estimate the work from evidence available, checks or fixes needed and outside dependencies. Distinguish verified facts from provisional findings. For an out-of-scope finding, give the reason and what would warrant another review.
 
-If the user chooses the full assessment, carry forward confirmed facts and evidence instead of asking for them again. Open [preparation](preparation.md) for the deliverables briefing and use the approved product destination before creating permanent records.
+If the owner proceeds, carry confirmed facts into [preparation](preparation.md) and agree on a destination before creating permanent records.

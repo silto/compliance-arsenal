@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { singleSchedule } from '../benchmark/schedule.mjs';
 import { cases } from '../benchmark/cases.mjs';
 import { projects, projectStages, projectSchedule } from '../benchmark/projects.mjs';
+import { outcomeTest } from '../evals/outcome.mjs';
 import { regressionCases, verifyRegression } from '../evals/regression-cases.mjs';
 import { coreAssessment, verifyCoreSequence } from '../evals/core-case.mjs';
 import { sha256, snapshot, captureCheckpoint, readerSha256 } from './evidence.mjs';
@@ -27,14 +28,16 @@ import {
   buildReviewDataset,
   buildGuidanceDataset,
   reviewEvidence,
+  regulatoryReference as bundledSource,
 } from './review.mjs';
 
 const directory = dirname(fileURLToPath(import.meta.url));
-const bundledSource = readFileSync(join(directory, 'regulatory-reference.md'), 'utf8');
-export const protocol = 'guided-v8';
+export const benchmarkProtocol = 'guided-live-v1';
+export const protocol = 'guided-v10';
 export const targets = ['gpt-6.2-sol', 'gpt-6.3-astra'];
 export const grader = 'gpt-6.2-sol';
 const equippedOnly = (stage) => stage === 'core' || stage === 'regression';
+export const usesLiveSearch = (stage) => ['pilot', 'full', ...projectStages].includes(stage);
 const scenarios = [...cases, coreAssessment, ...projects, ...regressionCases];
 const caseById = new Map(scenarios.map((scenario) => [scenario.id, scenario]));
 export function readSchedule(stage) {
@@ -82,11 +85,14 @@ function fixturePath(workspace, path) {
   return finalPath;
 }
 
-function prepareWorkspace(workspace, scenario) {
-  for (const [file, contents] of Object.entries({
-    ...scenario.files,
-    'docs/regulatory-reference.md': bundledSource,
-  })) {
+function workspaceFiles(scenario, liveSearch) {
+  return liveSearch
+    ? scenario.files
+    : { ...scenario.files, 'docs/regulatory-reference.md': bundledSource };
+}
+
+function prepareWorkspace(workspace, scenario, liveSearch) {
+  for (const [file, contents] of Object.entries(workspaceFiles(scenario, liveSearch))) {
     const path = fixturePath(workspace, file);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, contents);
@@ -291,15 +297,16 @@ function issueFor(error) {
   return { status: 'error', reason: message };
 }
 
-async function nativePreflight(temporaryRoot, skill, config) {
+async function nativePreflight(temporaryRoot, skill, config, liveSearch) {
   const inventories = {};
   for (const arm of ['baseline', 'skill']) {
     const workspace = mkdtempSync(join(temporaryRoot, 'preflight-'));
     const runDirectory = mkdtempSync(join(temporaryRoot, 'preflight-state-'));
-    prepareWorkspace(workspace, cases[0]);
+    prepareWorkspace(workspace, cases[0], liveSearch);
     const session = await openSession({
       workspace,
       runDirectory,
+      liveSearch,
       skillDirectory: arm === 'skill' ? skill : undefined,
       config,
     });
@@ -312,6 +319,7 @@ async function nativePreflight(temporaryRoot, skill, config) {
   const { baseline, skill: equipped } = inventories;
   for (const field of [
     'instructionFingerprint',
+    'webSearch',
     'profile',
     'model',
     'reasoningEffort',
@@ -375,10 +383,12 @@ async function runSession({
   let lastUsageSave = 0;
   try {
     signal.throwIfAborted();
-    record.fixtureSha256 = prepareWorkspace(workspace, scenario);
+    const liveSearch = usesLiveSearch(record.stage);
+    record.fixtureSha256 = prepareWorkspace(workspace, scenario, liveSearch);
     session = await openSession({
       workspace,
       runDirectory,
+      liveSearch,
       skillDirectory: record.arm === 'skill' ? skill : undefined,
       signal,
       config: {
@@ -548,18 +558,15 @@ export function summarizeCore(record) {
     ],
     evidence: reviewEvidence(record, {
       ...scenario,
-      files: { ...scenario.files, 'docs/regulatory-reference.md': bundledSource },
+      files: workspaceFiles(scenario, false),
     }),
   };
 }
 
-export function reviewScenario(caseId) {
+export function reviewScenario(caseId, liveSearch = true) {
   const scenario = caseById.get(caseId);
   if (!scenario) throw new Error('Unknown case: ' + caseId);
-  return {
-    ...scenario,
-    files: { ...scenario.files, 'docs/regulatory-reference.md': bundledSource },
-  };
+  return { ...scenario, files: workspaceFiles(scenario, liveSearch) };
 }
 
 export function saveReviewDataset(output, manifest) {
@@ -570,13 +577,17 @@ export function saveReviewDataset(output, manifest) {
           .filter((record) => record.checkpoints.length)
           .map((record) => ({
             blindId: record.id,
-            ...reviewEvidence(record, reviewScenario(record.caseId)),
+            ...reviewEvidence(record, reviewScenario(record.caseId, false)),
           })),
         mapping: Object.fromEntries(manifest.sessions.map(({ id }) => [id, id])),
       }
     : buildPackets(manifest, reviewCases);
   const datasets = { 'guidance-tests.jsonl': buildGuidanceDataset(packets) };
-  if (!equippedOnly(manifest.stage)) datasets['review-tests.jsonl'] = buildReviewDataset(packets);
+  if (equippedOnly(manifest.stage)) {
+    datasets['outcome-tests.jsonl'] = manifest.sessions
+      .filter((record) => record.status === 'completed')
+      .map((record) => outcomeTest(record, summarizeCore(record), manifest.framework.evalId));
+  } else datasets['review-tests.jsonl'] = buildReviewDataset(packets);
   for (const [name, rows] of Object.entries(datasets)) {
     writeFileSync(join(output, name), rows.map((row) => JSON.stringify(row) + '\n').join(''), {
       mode: 0o600,
@@ -595,12 +606,17 @@ export function saveReviewDataset(output, manifest) {
 export async function startConversationRun({ stage, archive, output, config, plan, framework }) {
   validateConfig(config);
   const { fullPlan, selected } = selectedPlan(stage, config, plan);
+  const liveSearch = usesLiveSearch(stage);
+  const runProtocol = liveSearch ? benchmarkProtocol : protocol;
   const completeSchedule = selected.length === fullPlan.length;
   const temp = mkdtempSync(join(realpathSync(tmpdir()), 'cra-novice-'));
   try {
     const { skill, packageIdentity } = unwrapCandidate(archive, temp, config);
     createOutput(output);
-    const preflight = { ...(await nativePreflight(temp, skill, config)), release: packageIdentity };
+    const preflight = {
+      ...(await nativePreflight(temp, skill, config, liveSearch)),
+      release: packageIdentity,
+    };
     writeJson(join(output, 'preflight.json'), preflight);
     const sessionConfig = {
       ...config,
@@ -625,7 +641,7 @@ export async function startConversationRun({ stage, archive, output, config, pla
           model: config.model,
           stage,
           repetition,
-          protocol,
+          protocol: runProtocol,
           packageSha256: arm === 'baseline' ? null : packageIdentity.archiveSha256,
           arm,
           status: 'pending',
@@ -637,7 +653,7 @@ export async function startConversationRun({ stage, archive, output, config, pla
     );
     const sessions = [...recordsByPair.values()].flat();
     const manifest = {
-      protocol,
+      protocol: runProtocol,
       stage,
       completeSchedule,
       grader,
@@ -782,11 +798,15 @@ async function main() {
   }
   const output = resolve(outputPath);
   const config = readRunConfig(configPath);
+  const liveSearch = usesLiveSearch(process.env.CRA_EVAL_STAGE ?? 'pilot');
   const temp = mkdtempSync(join(realpathSync(tmpdir()), 'cra-novice-'));
   try {
     const { skill, packageIdentity } = unwrapCandidate(resolve(location), temp, config);
     createOutput(output);
-    const preflight = { ...(await nativePreflight(temp, skill, config)), release: packageIdentity };
+    const preflight = {
+      ...(await nativePreflight(temp, skill, config, liveSearch)),
+      release: packageIdentity,
+    };
     writeJson(join(output, 'preflight.json'), preflight);
     console.log(JSON.stringify(preflight));
   } finally {

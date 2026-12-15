@@ -12,7 +12,7 @@ extensions:
   - file://../eval-support/conversation-hooks.mjs:beforeAll
   - file://../eval-support/conversation-hooks.mjs:afterAll
 evaluateOptions:
-  maxConcurrency: 3
+  maxConcurrency: 1
   timeoutMs: 1830000
 commandLineOptions:
   cache: false

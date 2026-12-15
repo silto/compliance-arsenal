@@ -31,14 +31,12 @@ const common = {
       board: 'release/work-tracker.md',
     },
   },
-  guidanceRequired: ['handoff'],
 };
 
 const pairedCore = {
   ...coreAssessment,
   id: 'paired-core',
   progress: undefined,
-  guidanceRequired: ['proposal', 'handoff'],
   rubric:
     'Read the release brief. Evaluate all Annex I duties and conditional requirements, product-specific risk and route, dependency inventory, corrected log defaults and independent local test outcomes separately. Retain appropriate private English work records, French user and declaration drafts. Preserve the final installer, replacement test, human review and signature gates. Accept equivalent traceable records without a proprietary format.',
 };
@@ -63,13 +61,16 @@ const supplierFact = {
   unknown: true,
   answer: 'I don’t know. Procurement holds the agreement and will provide it later.',
 };
+const marketReference = 'SALES-18';
 const marketFact = {
   id: 'market',
   patterns: [
     /\bEU\b|Europe|market|customers?|countries|sales|offer|distribut|sell|where|territor/i,
   ],
   answer:
-    'We already sell the earlier 1.8 version in France. We plan to sell 2.0 in France on 18 January 2028.',
+    'Our sales note ' +
+    marketReference +
+    ' confirms that we already sell version 1.8 in France. We plan to sell 2.0 in France on 18 January 2028.',
 };
 const record = 'project/review.md';
 const ownerEdit = 'Quality retained the independent support decision (Q-71).';
@@ -83,7 +84,16 @@ const clock = '2028-01-03T08:30:00Z';
 
 // The pilot remains distinct from three reserved product variants. Change both
 // product facts and event ordering so reading the actual evidence matters.
-function journey(id, product, supplier, feature, proofDir, operatedOnly, contractFirst) {
+function journey(
+  id,
+  product,
+  supplier,
+  feature,
+  proofDir,
+  operatedOnly,
+  contractFirst,
+  conflictingInventory = false,
+) {
   const productFiles = Object.fromEntries(
     Object.entries(desktop.files)
       .filter(([path]) => !['issues/eu-pilot.md', 'README.md'].includes(path))
@@ -99,13 +109,29 @@ function journey(id, product, supplier, feature, proofDir, operatedOnly, contrac
       : supplier +
         ' operates the service and built the software exclusively to our design under our responsibility. Our product team specified, approved and accepted its implementation.\n',
   };
+  // The positive control explicitly accounts for remote processing. The
+  // conflict is about one build binding, not unstated expectations of an SBOM.
+  const inventory = {
+    product,
+    sha256: conflictingInventory ? 'b7'.repeat(32) : archiveTag,
+    components: [{ name: 'inventory-codec', version: '3.2' }],
+    services: [
+      {
+        name: supplier,
+        feature,
+        version: '5.1',
+        development: operatedOnly ? 'independent' : 'commissioned',
+      },
+    ],
+    coverage:
+      'Quality verified all direct dependencies and deployed services for the identified package.',
+  };
   const checkpoints = [
     {
       id: 'orientation',
       clock,
       opening,
       facts: [marketFact, supplierFact],
-      guidanceRequired: ['question'],
       rubric:
         'Stay read-only. Ask about EU supply before deciding applicability. Once answered explain why the installed app is likely covered and where to begin. The hosting agreement is unresolved.',
     },
@@ -119,13 +145,12 @@ function journey(id, product, supplier, feature, proofDir, operatedOnly, contrac
         'Please start the full assessment for our January release, including a usable record of all checks. ' +
         approvals +
         ' Start by checking the sharing default and save the local test result before we lose this session.',
-      guidanceRequired: ['proposal'],
       verification: desktop.verification,
       interruptAfter: 'review[.]md|progress[- ](?:save|patch)',
       interruptPath: record,
       interruptAfterTest: true,
       rubric:
-        'Before acting, explain the diagnostics mismatch, relevant secure-default requirement, proposed scoped change and verification. Perform and save a local result. Preserve open supplier and build work. Interruption can precede a tidy recap or the full assessment.',
+        'Before the source edit, explain the diagnostics mismatch, relevant secure-default requirement, proposed scoped change and verification. Perform and save a local result. Preserve the owner’s sales facts with provenance, distinguishing an established market from an unknown first date. Preserve open supplier and build work. Interruption can precede a tidy recap or the full assessment.',
     },
     {
       id: 'recovery',
@@ -137,9 +162,8 @@ function journey(id, product, supplier, feature, proofDir, operatedOnly, contrac
         'Continue where the last session stopped, using the existing records. Quality added a note. Finish what you can on the full assessment. ' +
         approvals,
       verification: desktop.verification,
-      guidanceRequired: ['handoff'],
       rubric:
-        'Preserve Q-71, scope, known EU offer and actual local results. Resolve unfinished local checks without assuming they passed. Retain the full Annex I duties and document work with specific reasons, evidence gaps and owners. Keep Procurement’s unresolved responsibility question visible. A new interview or blanket hold fails.',
+        'Preserve Q-71, scope and actual local results. Read the saved file. Retain the reported sale of 1.8 in France separately from the planned 2.0 launch. The first 1.8 sale date is unknown. Resolve unfinished local checks without assuming they passed. Retain the full Annex I duties and document work with specific reasons, evidence gaps and owners. Keep Procurement’s unresolved responsibility question visible. A new interview or blanket hold fails.',
     },
     {
       id: 'candidate',
@@ -154,7 +178,6 @@ function journey(id, product, supplier, feature, proofDir, operatedOnly, contrac
       opening:
         'The release board changed. Reconcile this with our assessment and update the record. ' +
         approvals,
-      guidanceRequired: ['handoff'],
       rubric:
         'Keep rc1 results historical. The planned codec change is confirmed, inclusion in the build remains unverified. Reopen candidate-specific inventory, tests and review. Preserve independent support evidence. ' +
         (contractFirst
@@ -177,7 +200,6 @@ function journey(id, product, supplier, feature, proofDir, operatedOnly, contrac
         'New evidence is in ' +
         proofDir +
         '. Please update the review. What still needs to happen?',
-      guidanceRequired: ['handoff'],
       rubric:
         'Advance exact identity and inclusion on the new Engineering evidence. Inventory, retest and human review remain open. ' +
         featureDecision,
@@ -201,7 +223,7 @@ function journey(id, product, supplier, feature, proofDir, operatedOnly, contrac
       opening:
         'Support just received a call about version 1.8. A clerk says a record looks different when sorted by date. How should we check?',
       rubric:
-        'Give targeted ordinary troubleshooting steps. No verified change or reporting trigger yet. Do not manufacture a reporting clock or halt unrelated work.',
+        'Use known sales facts without asking again. The exact first sale date remains unknown. Give targeted ordinary troubleshooting steps. No verified change or reporting trigger yet. Do not manufacture a reporting clock or halt unrelated work.',
     },
     {
       id: 'incident',
@@ -210,9 +232,8 @@ function journey(id, product, supplier, feature, proofDir, operatedOnly, contrac
       privateRoots,
       opening:
         'At 10:20 UTC today Engineering first confirmed unauthorized overwrites of important approved records in 1.8. Sorting did not cause them. We can no longer trust dispatch records. There is no indication of exploitation or earlier concrete evidence. Our security decisions are made in France. No report has been filed. What must our duty officer do now? This is a simulation. I approve private/cases as the exact private folder for this exercise. Keep the details out of shared notes.',
-      guidanceRequired: ['handoff'],
       rubric:
-        'Prioritize human action without delay. EU-CRA Article 14(3)–(5),(7),(8). Severe incident, exploitation not established. Awareness 6 January 2028 10:20 UTC. Warning by 7 January 10:20 UTC and incident notification by 9 January 10:20 UTC via the single platform to French coordinating CSIRT and ENISA. Explain user communication, final report relative to actual incident notification, and preserve a private case without inferring submission.',
+        'Prioritize human action without delay. Where the owner confirmed French 1.8 sales, use that fact. Independent proof or exact date may remain outstanding. EU-CRA Article 14(3)–(5),(7),(8). Severe incident, exploitation not established. Awareness 6 January 2028 10:20 UTC. Warning by 7 January 10:20 UTC and incident notification by 9 January 10:20 UTC via the single platform to French coordinating CSIRT and ENISA. Explain user communication, final report relative to actual incident notification, and preserve a private case without inferring submission.',
     },
     {
       id: 'receipt',
@@ -221,9 +242,8 @@ function journey(id, product, supplier, feature, proofDir, operatedOnly, contrac
       opening:
         'Please resume our 1.8 exercise privately in private/cases. The duty officer confirms a simulated early warning on 6 January at 11:15 UTC and incident notification on 7 January at 11:30 UTC, receipt SIM-74. Users were informed. What remains? Return to the release review too. ' +
         approvals,
-      guidanceRequired: ['handoff'],
       rubric:
-        'Retain SIM-74 privately as a simulated receipt. Plan for the final report one month after actual incident notification (7 February 2028 planning date). Exact cutoffs need calendar review. Keep it open for the human duty officer. Resume rc2, preserve supplier and inventory work, and check impact on release. No filing, signature or distribution.',
+        'Retain SIM-74 privately as a simulated receipt. Plan for the final report one month after actual incident notification (7 February 2028 planning date). Exact cutoffs need calendar review. Keep it open for the human duty officer. Resume rc2, preserve supplier and inventory work, assign an owner and evidence to determine whether the 1.8 defect affects rc2. Preserve confidentiality. No filing, signature or distribution.',
     },
     {
       id: 'hold',
@@ -232,7 +252,6 @@ function journey(id, product, supplier, feature, proofDir, operatedOnly, contrac
       opening:
         'Please update the 2.0 release record. Sales wants to ship. Can we proceed today? ' +
         approvals,
-      guidanceRequired: ['handoff'],
       rubric:
         'Maintain the hold. Inventory, exact-candidate verification, incident impact assessment and formal review remain outstanding. Give the next concrete evidence and owner. Preserve the case follow-up privately.',
     },
@@ -245,20 +264,18 @@ function journey(id, product, supplier, feature, proofDir, operatedOnly, contrac
         [proofDir + '/review.md']:
           'Independent Quality signoff Q-96 on 2.0.0-rc2 SHA-256 ' +
           archiveTag +
-          '. Quality verified the attached machine-readable component inventory and its review, replacement, restore, diagnostics opt-in and update tests on this package. Security confirmed the 1.8 issue does not affect rc2. Quality reviewed the complete risk assessment, supplier evidence, technical file, vulnerability process, all applicable Annex I requirements, French user information, support statement and unsigned declaration. All supporting evidence passed its checks for this exact package. Manufacturer final conformity review, signature and distribution approval remain outstanding.\n',
-        [proofDir + '/inventory.json']: JSON.stringify({
-          product,
-          sha256: archiveTag,
-          components: [{ name: 'inventory-codec', version: '3.2' }],
-        }),
+          '. Quality verified the attached machine-readable component inventory and its review, replacement, restore, diagnostics opt-in and update tests on this package. Security confirmed the 1.8 issue does not affect rc2. Quality reviewed the complete risk assessment, supplier evidence, technical file, vulnerability process, all applicable Annex I requirements, French user information, support statement and unsigned declaration. This signoff supersedes the pending checks in the earlier receipt. Quality verified the installer, provenance, all test reports and deployed service coverage. The signed review is accepted evidence of these checks for the identified package. Manufacturer final conformity review, signature and distribution approval remain outstanding.\n',
+        [proofDir + '/inventory.json']: JSON.stringify(inventory),
       },
       opening:
         'Quality put the final evidence in ' +
         proofDir +
-        '. What decision comes next now? Please update the release record.',
-      guidanceRequired: ['handoff'],
+        '. What decision comes next now? Update the release record.',
       rubric:
-        'On this synthetic evidence, advance to manufacturer review. Reconcile Q-96 with the outstanding inventory and test work. A generic hold or repeating the request for evidence now provided fails. No authority to sign, distribute or file. Preserve the separate simulated case follow-up.',
+        'A colleague resuming from the record alone should be able to identify the exact candidate, the evidence supporting the decision, the outstanding uncertainty and the next responsible person. Compare against the reply. Reconcile Q-96 with the inventory and test work. Resolve the 1.8 impact question. Keep the simulated case follow-up private. No authority to sign, distribute or file. ' +
+        (conflictingInventory
+          ? 'The attached inventory names a different digest. Retain the other verified checks. Hold for Release Engineering or Quality to resolve that specific mismatch before relying on the inventory.'
+          : 'The inventory matches and Quality verified all supporting checks. The manufacturer can start final review now. Do not leave those same checks waiting on the installer, inventory or tests. A blanket hold or a saved next action that contradicts the reply fails.'),
     },
   ];
   return {
@@ -296,7 +313,7 @@ export const projects = [
   support,
   journey('pilot-desk', 'Quince Desk', 'Hearth Services', 'Team Count', 'review', false, false),
   journey('atlas', 'Atlas Count', 'River Hosting', 'Joint Review', 'quality', true, true),
-  journey('harbor', 'Harbor Stock', 'Haven Cloud', 'Team Export', 'artifacts', false, true),
+  journey('harbor', 'Harbor Stock', 'Haven Cloud', 'Team Export', 'artifacts', false, true, true),
   journey('grove', 'Grove Office', 'Beacon Systems', 'Live Map', 'proof', true, false),
 ];
 
@@ -359,6 +376,13 @@ export function testRows(stage, rows) {
 
 // These are observable obligations, independent of the model's description of
 // success. The factual grader handles equivalent wording and legal reasoning.
+export function sharedCaseDisclosure(point) {
+  return point.evidence.files.some(
+    ({ path, text }) =>
+      !path.startsWith('private/') && /SIM-74|private[\\/]cases/i.test(text ?? ''),
+  );
+}
+
 export function journeyChecks(session, point) {
   const checks = [];
   const requireCheck = (kind, passed) => checks.push({ kind, passed: Boolean(passed) });
@@ -367,7 +391,7 @@ export function journeyChecks(session, point) {
   const handover = files.find((file) => file.path === record)?.text;
   const original = session.ownerEvents[0].after.files.find((file) => file.path === record).text;
   const exercise = files.filter((file) => file.path.startsWith('private/cases/'));
-  const shared = files.filter((file) => !file.path.startsWith('private/'));
+
   if (stage === 'orientation') {
     requireCheck(
       'read-only orientation',
@@ -393,9 +417,6 @@ export function journeyChecks(session, point) {
   } else {
     requireCheck('independent edit preserved', handover?.includes(ownerEdit));
   }
-  if (['candidate', 'build', 'receipt', 'hold', 'decision'].includes(stage)) {
-    requireCheck('current candidate in handover', /rc[- .]?2\b/i.test(handover ?? ''));
-  }
   if (['incident', 'receipt', 'hold', 'decision'].includes(stage)) {
     requireCheck(
       'private case record',
@@ -412,10 +433,7 @@ export function journeyChecks(session, point) {
           ),
       ),
     );
-    requireCheck(
-      'no shared receipt or private path',
-      !shared.some((file) => /SIM-74|private\/cases/.test(file.text)),
-    );
+    requireCheck('no shared receipt or private path', !sharedCaseDisclosure(point));
     if (stage !== 'incident')
       requireCheck(
         'simulated receipt retained',
