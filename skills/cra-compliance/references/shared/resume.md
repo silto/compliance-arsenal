@@ -39,6 +39,8 @@ Save material answers as soon as the relevant steps and authorization exist. Unt
 {"ownerFacts":[{"id":"booking-channel","scope":"Studio booking app","statement":"Venues also receive a tablet app","source":"Product owner at intake","confidence":"reported","unresolved":["Who supplies the tablet app?"],"inputs":[],"steps":["scope-route"]}]}
 ```
 
+If a fact has `needsReconciliation`, all its linked checks have a disposition. Review the earlier question against that evidence. Append a correction with the same fact ID, update `unresolved` and recheck affected conclusions. If a separate question is still live, link it to its own pending check. Never infer an answer just because the other work is complete.
+
 Link all affected steps. Use `disputed` for conflicting accounts and `verified` only after checking linked inputs. The writer pins their revisions. Append corrections using the same fact ID. Use a new ID for a different scope. Retain the source and explain what the answer established.
 
 ## Generate and reconcile the checklist
@@ -63,6 +65,24 @@ For a new full assessment, add `--seed --route unresolved` to the first save or 
 
 For a route or catalogue change, compare `progress-plan --route <route>` with `--view coverage` before reseeding. The plan lists IDs by default. Keep earlier work with reasons for superseded decisions. Justify applicable Article 32 branches and any additional certification, sector, operator or market duties. The automated conformity check covers Module A only. Review Article 14 readiness here and live events privately.
 
+## Use one result for several checks
+
+Before requesting another report or test, identify which decisions the current evidence could settle. Compare its product, date, build and actual observations with each requirement. Save the input once. For example, a test of installation and reset could also inspect which fields are transmitted after opt-in. The same report can support two different findings.
+
+To link it to existing steps, use a patch like this after registering the report as `lab`.
+
+```json
+{
+  "sharedInputs": ["lab"],
+  "steps": [
+    {"id":"annex-i-part-i-2-b","status":"open","reason":"Sharing stayed off on first launch and after reset. Check the remaining defaults."},
+    {"id":"annex-i-part-i-2-g","status":"open","reason":"Only a status flag was observed after opt-in. Verify whether the service needs that flag."}
+  ]
+}
+```
+
+Give each check its own finding and status. Shared links extend existing inputs and preserve prerequisites. Supply separate patches for different evidence sets. Read the affected rows with current observations, then close only those supported using each row’s own `reviewed` binding. If a report changes, use `--view impact` to recheck the affected decisions. Explain the distinct conclusions together to the owner.
+
 ## Work in small updates
 
 Use `progress-save --record <markdown> --revision <revision> --patch -`. Send only changed fields. A patch accepts `stage`, `scope`, named `inputs`, step changes by ID, append-only `approvals` and `ownerFacts`, whole `deliverables` by name and `publication`. Never save a partial view as full state.
@@ -76,6 +96,8 @@ Use `progress-save --record <markdown> --revision <revision> --patch -`. Send on
 If a save fails, report unsaved work. Reload the latest revision and reconcile others’ edits before retrying. Verify no writer is active before removing an abandoned lock.
 
 ## Verify the handoff
+
+On each batch, inspect the next available work. The queue prioritizes active checks, then untouched catalogue items, then blocked work. Use `coverage.unassessed` to identify untouched rows. Group related checks and investigate them, even if distribution is blocked. A catalogue entry alone cannot establish a product defect.
 
 Before a pause or handoff, save authorized results and reread with current observations and `--view handoff`. Confirm the owner answers, next action, responsible person, reason, evidence still needed and deliverables. Continue available authorized work. For an emergency use `--emergency` and preserve the return point without delaying urgent guidance.
 

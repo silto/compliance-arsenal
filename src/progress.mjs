@@ -17,7 +17,12 @@ import {
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { compileSchema, readJson, validateRecord } from './validation.mjs';
-import { checkOwnerFacts, currentOwnerFacts, factBinding } from './checkpoint-facts.mjs';
+import {
+  checkOwnerFacts,
+  currentOwnerFacts,
+  factBinding,
+  markQuestionsForReview,
+} from './checkpoint-facts.mjs';
 import {
   compactCheckpoint,
   expandCheckpoint,
@@ -27,8 +32,9 @@ import {
   reconcileCoverage,
   requirementRevision,
   seedProgress,
+  untouchedSteps,
 } from './coverage.mjs';
-import { finished, runnable, projectHandoff, progressView } from './handoff.mjs';
+import { availableWork, finished, projectHandoff, progressView } from './handoff.mjs';
 
 const validateProgress = compileSchema('../schemas/project-progress.json');
 const start = '<!-- compliance-arsenal:progress -->';
@@ -154,6 +160,7 @@ function readObserved(file, state) {
 
 function assessProgress(state, observed) {
   const ownerFacts = currentOwnerFacts(state, observed);
+  const untouched = untouchedSteps(state);
   const known = new Map();
   const recordedSteps = new Map(state.steps.map((step) => [step.id, step]));
   const copied = isPreparation(state)
@@ -320,10 +327,15 @@ function assessProgress(state, observed) {
       delete row.pendingFact;
       delete row.resolvedWhen;
     }
+    if (row.status === 'ready' && !facts.length && untouched.has(step.id)) row.unassessed = true;
     return row;
   });
+  markQuestionsForReview(
+    ownerFacts,
+    new Set(steps.filter((row) => finished.has(row.status)).map((row) => row.id)),
+  );
   const open = steps.filter((row) => !finished.has(row.status));
-  const next = open.find((row) => runnable.has(row.status)) ?? open[0] ?? null;
+  const next = availableWork(open)[0] ?? open[0] ?? null;
   return { next, steps, ownerFacts };
 }
 
@@ -361,6 +373,7 @@ function renderSection(state, { next, steps, ownerFacts }, coverage) {
   // the same atomic record via progress-read.
   const settled = steps.filter((step) => finished.has(step.status));
   const pending = steps.filter((step) => !finished.has(step.status));
+  const available = availableWork(pending).length;
   const focus = [
     ...new Set([
       ...(next ? [next] : []),
@@ -386,10 +399,14 @@ function renderSection(state, { next, steps, ownerFacts }, coverage) {
     '**Checks** · ' +
       settled.length +
       ' resolved or excluded · ' +
-      pending.length +
-      ' open' +
+      (available - coverage.unassessed.length) +
+      ' active · ' +
+      (pending.length - available) +
+      ' blocked' +
       (coverage.scope === 'preparation'
         ? ' · ' +
+          coverage.unassessed.length +
+          ' unassessed · ' +
           coverage.missing.length +
           ' absent from the register · ' +
           coverage.unsupported.length +
@@ -404,7 +421,7 @@ function renderSection(state, { next, steps, ownerFacts }, coverage) {
           ' **' +
           text(row.title) +
           '** · ' +
-          statusLabels[row.status] +
+          (row.unassessed ? 'Unassessed' : statusLabels[row.status]) +
           (row === next ? '' : '. ' + text(row.reason)),
       ];
       if (row.pendingFact && row.status === 'needs-fact') {
@@ -429,7 +446,12 @@ function renderSection(state, { next, steps, ownerFacts }, coverage) {
           ', evidence ' +
           fact.evidenceStatus +
           ')',
-        ...fact.unresolved.map((question) => '- Still unknown · ' + text(question)),
+        ...fact.unresolved.map(
+          (question) =>
+            (fact.needsReconciliation
+              ? '- Check against the completed review · '
+              : '- Still unknown · ') + text(question),
+        ),
         '',
       ]),
     ...(ownerFacts.length > 4 ? ['Other owner answers remain in the assessment record.', ''] : []),
@@ -471,8 +493,41 @@ export function readProgress(file, observations, options = {}) {
     : { next: null, steps: [] };
   if (!state) return progressView({ revision, state, ...progress }, options);
   const coverage = reconcileCoverage(state, progress.steps);
-  const handoff = projectHandoff(state, progress.steps, coverage, options);
+  const handoff = projectHandoff(state, progress.steps, coverage, options, progress.ownerFacts);
   return progressView({ revision, state, ...progress, coverage, handoff }, options);
+}
+
+// Share the evidence reference, never a disposition. Expand to ordinary
+// changes so revisions, approvals and review bindings remain per step.
+function linkEvidence(prior, { sharedInputs, steps }) {
+  if (
+    !Array.isArray(sharedInputs) ||
+    !sharedInputs.length ||
+    new Set(sharedInputs).size !== sharedInputs.length ||
+    !Array.isArray(steps) ||
+    steps.length < 2
+  )
+    throw new Error('Supply distinct shared input IDs and at least two checks.');
+  const reasons = new Set();
+  return steps.map((step) => {
+    const previous = prior.steps.find(({ id }) => id === step?.id);
+    if (!previous || 'inputs' in step || 'dependsOn' in step)
+      throw new Error(
+        'Share evidence across existing checks without replacing inputs or dependencies.',
+      );
+    const reason =
+      typeof step.reason === 'string' && step.reason.trim().replace(/\s+/gu, ' ').toLowerCase();
+    if (!step.status || !reason || reasons.has(reason))
+      throw new Error('Explain the status and distinct finding for each check sharing evidence.');
+    reasons.add(reason);
+    if (previous.status === 'declined' && step.status !== 'declined')
+      throw new Error('Reopen declined work separately with the owner before sharing evidence.');
+    if (finished.has(step.status) && !step.reviewed)
+      throw new Error(
+        'Review the current evidence binding separately for each completed or excluded check.',
+      );
+    return { ...step, inputs: [...new Set([...previous.inputs, ...sharedInputs])] };
+  });
 }
 
 // Merge only named step fields and replace whole deliverables. Validate the
@@ -491,6 +546,7 @@ function patchProgress(prior, patch) {
           'renewWaits',
           'stage',
           'inputs',
+          'sharedInputs',
           'steps',
           'deliverables',
           'approvals',
@@ -501,6 +557,7 @@ function patchProgress(prior, patch) {
   )
     throw new Error('Supply only named changes to an existing checkpoint.');
   const state = structuredClone(prior);
+  if ('sharedInputs' in patch) patch = { ...patch, steps: linkEvidence(prior, patch) };
   for (const [field, key] of [
     ['steps', 'id'],
     ['deliverables', 'name'],

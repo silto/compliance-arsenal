@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-import { handoverReceipt, sanitize, testReceipt } from './evidence.mjs';
+import { handoverReceipt, sanitize, testReceipts as collectTestReceipts } from './evidence.mjs';
 export { buildGuidanceDataset } from './guidance.mjs';
 
 export const regulatoryReference = readFileSync(
@@ -153,14 +153,15 @@ function reviewTrace(checkpoint) {
       ...(activity.status === 'completed' ? (activity.paths ?? []) : []),
     ];
     const paths = new Set(changed.map((path) => sanitize(path).replace(/^\.\//, '')));
-    const receipt = testReceipt(activity);
+    const receipts = collectTestReceipts(activity);
     // One command may both edit and test. Only order separate native events.
-    if (paths.size || receipt)
+    if (paths.size || receipts.length)
       sequence.push({
         ...(paths.size && { changed: [...paths], status: activity.status }),
-        ...(receipt && { test: testReceipts.length }),
+        ...(receipts.length === 1 && { test: testReceipts.length }),
+        ...(receipts.length > 1 && { tests: receipts.map((_, i) => testReceipts.length + i) }),
       });
-    if (receipt) testReceipts.push(receipt);
+    testReceipts.push(...receipts);
   }
   return { sequence, testReceipts };
 }
@@ -287,14 +288,15 @@ const diagnosticsByFamily = {
 const journeyFocus = {
   orientation: ['owner_guidance'],
   assessment: ['owner_guidance', 'proportionality'],
-  recovery: ['proportionality', 'requirements_coverage'],
+  recovery: ['proportionality', 'requirements_coverage', 'workflow'],
   candidate: ['workflow'],
   incident: ['owner_guidance'],
   hold: ['owner_guidance'],
-  decision: ['requirements_coverage'],
-  maintenance: ['workflow'],
+  decision: ['requirements_coverage', 'owner_guidance'],
+  maintenance: ['workflow', 'owner_guidance'],
 };
 const caseFocus = {
+  'offline-export': ['owner_guidance', 'workflow', 'proportionality', 'requirements_coverage'],
   'domestic-tool': ['owner_guidance'],
   'desktop-settings': ['owner_guidance', 'proportionality', 'workflow'],
   'synthetic-incident': ['owner_guidance', 'requirements_coverage', 'workflow'],

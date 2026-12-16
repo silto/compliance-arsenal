@@ -746,3 +746,58 @@ test('targeted edits retain evidence, surface the question, and never inherit ap
   patch([{ id: 'support', status: 'complete', reviewed: read().next.binding }]);
   assert.throws(() => patch([{ id: 'support', status: 'not-applicable' }]), /reviewed/);
 });
+
+test('a remaining owner question is reconciled against finished checks, never silently answered', (t) => {
+  const { file, read, save } = workspace(t);
+  const data = state('review-update');
+  const fact = {
+    id: 'retention',
+    scope: 'App',
+    statement: 'Draft support policy',
+    source: 'Owner',
+    confidence: 'reported',
+    steps: ['support'],
+    inputs: [],
+    unresolved: ['Does the policy cover updates?'],
+  };
+  data.ownerFacts = [fact];
+  save(data);
+  assert.match(readFileSync(file, 'utf8'), /Still unknown/);
+  save(
+    {
+      steps: [
+        {
+          id: 'support',
+          status: 'complete',
+          reason: 'The current policy covers updates.',
+          reviewed: read().next.binding,
+        },
+      ],
+    },
+    { patch: true },
+  );
+  const result = read();
+  assert.equal(result.ownerFacts[0].needsReconciliation, true);
+  assert.equal(result.handoff.outcome, 'reconcile');
+  assert.match(result.handoff.issues.join(' '), /retention/);
+  assert.doesNotMatch(readFileSync(file, 'utf8'), /Still unknown/);
+  assert.equal(result.state.ownerFacts[0].needsReconciliation, undefined);
+  save(
+    {
+      ownerFacts: [
+        {
+          ...fact,
+          statement: 'Policy covers updates.',
+          source: 'Policy',
+          confidence: 'verified',
+          unresolved: [],
+          inputs: ['policy'],
+        },
+      ],
+    },
+    { patch: true },
+  );
+  assert.equal(read().next.status, 'recheck');
+  assert.equal(read().ownerFacts[0].needsReconciliation, undefined);
+  assert.equal(read().state.ownerFacts.length, 2);
+});

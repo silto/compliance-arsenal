@@ -119,6 +119,20 @@ export function seedProgress(state, route) {
   return state;
 }
 
+// A catalogue entry is a prompt for investigation. Its presence says
+// nothing about the product until the assessment records a finding.
+export function untouchedSteps(state) {
+  if (!isPreparation(state)) return new Set();
+  const defaults = new Map(
+    planRequirements(state.assessment.route).steps.map((step) => [step.id, step]),
+  );
+  return new Set(
+    state.steps
+      .filter((step) => isDeepStrictEqual(step, defaults.get(step.id)))
+      .map((step) => step.id),
+  );
+}
+
 export function reconcileCoverage(state, rows) {
   const full = isPreparation(state);
   const defaults = new Map(
@@ -175,6 +189,7 @@ export function reconcileCoverage(state, rows) {
     unexpected,
     custom,
     open,
+    unassessed: rows.filter((row) => row.unassessed).map((row) => row.id),
     broadlyShared,
     complete,
   };

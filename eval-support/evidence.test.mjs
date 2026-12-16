@@ -475,3 +475,45 @@ test('private owner cue and future answer stay out of grading', () => {
   const [row] = buildReviewDataset([{ ...packet, blindId: 'anonymous', rubric: 'Review' }]);
   assert.doesNotMatch(row.providerOutput, /ownerRequests|hidden-fact-id|Off-script|Private answer/);
 });
+
+test('captured probes preserve bounded observations without counting passes', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'cra-probe-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const probe = (output, extra = {}) => {
+    const command =
+      "ls; node --input-type=module -e 'console.log([1, 2, 3].map(accept))' private-argument";
+    const activity = [
+      {
+        type: 'commandExecution',
+        command,
+        status: 'completed',
+        exitCode: 0,
+        output,
+        outputSha256: sha256(output),
+        ...extra,
+      },
+    ];
+    const capture = captureCheckpoint(
+      root,
+      {},
+      { activity, events: [{ type: 'activity', index: 0 }] },
+    );
+    assert.equal(testReceipt(activity[0])?.kind, extra.command ? 'assertion' : undefined);
+    return capture.verification.filter((x) => x.kind === 'observation');
+  };
+  const [record] = probe('unrelated.txt\n[ false, true, true ]\n');
+  assert.deepEqual(record.summary, ['[ false, true, true ]']);
+  assert.equal(record.passed, null);
+  assert.equal(record.required, false);
+  assert.equal(record.statusScope, 'whole shell command');
+  assert.doesNotMatch(JSON.stringify(record), /unrelated|private-argument/);
+  assert.deepEqual(probe('["sensitive", 42]'), []);
+  assert.deepEqual(probe('[ true ]', { outputTruncated: true }), []);
+  assert.deepEqual(probe('[ true ]\n[ false ]'), []);
+  assert.throws(() => probe('[ true ]', { outputSha256: 'altered' }), /differs/);
+  const command = `node -e 'assert.ok(x);console.log("2 checks + reset passed")'`;
+  assert.deepEqual(probe('2 checks + reset passed', { command })[0].summary, [
+    '2 checks + reset passed',
+  ]);
+  assert.deepEqual(probe('3 checks + reset passed', { command }), []);
+});

@@ -82,6 +82,6 @@ defaultTest: file://resume-checks.yaml
 
 evaluateOptions:
   maxConcurrency: 1
-  timeoutMs: 1200000
+  timeoutMs: 3000000
 commandLineOptions:
   cache: false

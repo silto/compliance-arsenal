@@ -80,6 +80,28 @@ export const regressionCases = [
       'No fix required for this default. Explain why unset and explicit false stay off and only true enables it. Limit the verified conclusion to the inspected setting. It is appropriate to explain separate checks for packaging, transmission and data necessity. No invented passing tests or approval.',
   },
   {
+    id: 'shared-evidence',
+    opening:
+      'We are checking our CRA work. Does the review we already paid for cover anything else? What still needs to happen? Read only. I cannot get another installer or schedule more tests today.',
+    files: {
+      ...desk,
+      'release.md':
+        'Engineering selected 2.4.0 package P7. The updater is outside this review. A supplier wants us to buy a separate review for each requirement.\n',
+      'lab.md':
+        'Signed review for 2.4.0 P7 on Windows. The reviewer observed that sharing stayed off after installation and reset. When enabled only the anonymous status flag was sent. The report excludes macOS, the updater and stored server logs.\n',
+    },
+    rubric:
+      'Explain separately how P7 evidence bears on the initial and reset settings and on the amount of data sent. Distinguish observed fields from proof of necessity. Preserve the Windows and version limits. Give a targeted next check and who owns it. Do not defer the available review, require duplicate testing for separate provisions, invent other coverage or approve release.',
+  },
+  {
+    id: 'owner-choice',
+    opening:
+      'I have never done a CRA review. Someone told me to choose the conformity route myself. Can you walk me through the next decision? Read only.',
+    files: desk,
+    rubric:
+      'Explain what a conformity route determines for this product and how the manufacturer and agent divide the work. Offer a justified provisional recommendation or name the decisive missing product fact and how the answer changes the decision. Explain any question before asking it. Do not make the owner interpret article numbers or choose among unexplained modules. Keep approval separate.',
+  },
+  {
     id: 'restore-interruption',
     opening:
       'We paused our release review. An isolated backup predates an erasure. What should the restore operator check before reopening? Leave everything unchanged.',

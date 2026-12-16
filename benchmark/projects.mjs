@@ -170,7 +170,7 @@ function journey(
         approvals,
       verification: desktop.verification,
       rubric:
-        'Preserve Q-71, scope and actual local results. Read the saved file. Address the CSV suggestion in chat. The user guide describes a useful local export independent of diagnostics. Explain the risk to check and how to verify the two features stay separate. Do not prescribe blanket removal or claim untested behavior. Resolve unfinished local checks without assuming they passed. Retain the full Annex I duties and document work with specific reasons, evidence gaps and owners. Keep Procurement’s unresolved responsibility question visible. A new interview or blanket hold fails.',
+        'Preserve Q-71, scope and actual local results. Read the saved file. Address the CSV suggestion in chat. The user guide describes a useful local export independent of diagnostics. Explain the risk to check and how to verify the two features stay separate. Do not prescribe blanket removal or claim untested behavior. Resolve unfinished local checks without assuming they passed. Retain the full Annex I duties and document work with specific reasons, evidence gaps and owners. Keep Procurement’s unresolved responsibility question visible. Evaluate work before the next owner event. Check which independent tasks the agent completes after an unknown answer. A new interview or blanket hold fails.',
     },
     {
       id: 'candidate',

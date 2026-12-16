@@ -14,25 +14,25 @@
   "model": "gpt-6.3-astra",
   "reasoningEffort": "low",
   "maxTurns": 6,
-  "maxToolCalls": 60,
-  "timeoutMs": 900000,
+  "maxToolCalls": 160,
+  "timeoutMs": 2400000,
   "maxInputTokens": 900000,
   "maxOutputTokens": 16000,
   "pilot": {
-    "maxInputTokens": 10000000,
-    "maxOutputTokens": 216000
+    "maxInputTokens": 19200000,
+    "maxOutputTokens": 384000
   },
   "full": {
     "maxInputTokens": 45000000,
     "maxOutputTokens": 1100000
   },
   "core": {
-    "maxInputTokens": 1500000,
-    "maxOutputTokens": 24000
+    "maxInputTokens": 6000000,
+    "maxOutputTokens": 72000
   },
   "regression": {
-    "maxInputTokens": 4500000,
-    "maxOutputTokens": 96000
+    "maxInputTokens": 6500000,
+    "maxOutputTokens": 144000
   },
   "journey": {
     "maxInputTokens": 40000000,

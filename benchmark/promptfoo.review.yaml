@@ -38,6 +38,11 @@ defaultTest:
       RUBRIC
       {{ rubric }}
 
+      The case criteria describe the whole task. For each diagnostic score
+      apply only the requested dimension. A failure on another dimension
+      alone cannot fail this one. Ignore future events and evaluate each
+      question or change using what was known then.
+
       Case criteria:
       {{ caseRubric }}
 

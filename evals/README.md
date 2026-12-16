@@ -11,7 +11,7 @@ This builds and verifies the current skill, runs a synthetic desktop assessment 
 | Optional command | What it checks |
 | --- | --- |
 | `npm run eval -- resume` | Can a new session pick up a saved assessment? |
-| `npm run eval -- regression` | Eight read-only cases covering first use, refusals, direct questions and proportionate advice |
+| `npm run eval -- regression` | Ten read-only cases covering first use, refusals, direct questions and proportionate advice |
 | `npm run eval -- all` | Core, resume and regression on one build |
 | `npm run eval -- reader` | Can a novice identify the next action? Uses 12 readbacks and 12 judgments |
 | `npm run eval -- smoke` | Is the harness wired correctly? No model calls |

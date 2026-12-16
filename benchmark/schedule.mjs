@@ -7,6 +7,7 @@ const order = {
     ['domestic-tool', 'baseline'],
     ['desktop-settings', 'skill'],
     ['synthetic-incident', 'baseline'],
+    ['offline-export', 'skill'],
   ],
   full: [
     ['domestic-tool', 'baseline'],

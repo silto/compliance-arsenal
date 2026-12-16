@@ -55,3 +55,12 @@ export function currentOwnerFacts(state, observed) {
 export function factBinding({ id, scope, statement, source, confidence, unresolved, inputs }) {
   return [id, scope, statement, source, confidence, unresolved, inputs];
 }
+
+// A question may have been settled by a later review. Never invent the
+// answer or mark evidence stale because the original note still asks it.
+export function markQuestionsForReview(facts, settled) {
+  for (const fact of facts) {
+    if (fact.unresolved.length && fact.steps.length && fact.steps.every((id) => settled.has(id)))
+      fact.needsReconciliation = true;
+  }
+}

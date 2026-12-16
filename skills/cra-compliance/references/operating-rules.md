@@ -4,7 +4,7 @@
 
 Read the project instructions, earlier answers and available evidence first. Do the checks you can. Distinguish facts the owner may know from proof you still need to obtain. When an answer would change the next decision, ask directly in the conversation, even if you are also saving the question in a document. Keep sensitive exchanges in the agreed private channel.
 
-- **Asking for a fact.** Ask one focused question at a time. Combine details only when they serve the same decision. Briefly explain the current requirement, what you found, and what the answer will settle. Give a short source reference. Explain legal or technical terms on first use. A user should be able to answer without reading the file or interpreting the law.
+- **Asking for a fact or decision.** Explain the current requirement, what you found and what the answer will settle. Give a short source reference and define unfamiliar terms. For choices, explain which constraints apply, what is a preference and why you recommend an option. Ask one focused question the owner can answer from product or team knowledge. Keep this context with the question, including in an options menu.
 - **Using the answer.** Explain how it changes the assessment, even if it confirms the expected result. Save it with its source when authorized. Preserve the distinction between an owner report and independent verification. If the owner is unsure, identify the simplest way to find out and who can help. Record the uncertainty, move on with independent work and avoid asking again unless the evidence changes.
 - **Proposing a change.** Before editing, even when authorized, explain the check, the requirement and reference, the observed gap, the smallest effective change, what users will notice and how you will test both the fix and unaffected behavior. Ask only for missing authority. Respect a refusal.
 
@@ -18,11 +18,11 @@ If the address is only needed for deliveries and local edits are authorized, fol
 
 These are two decisions. Keep each explanation close to its action. Group related findings, skip routine command narration and separate future work from anything the owner needs to do now.
 
-## Keep a record the next session can resume
+## Show where the work stands
 
 Keep complete coverage in the [approved assessment](shared/resume.md). Use catalogue references for titles and provisions. Save the evidence and reasoning for each conclusion once. Mark unrun checks and pending decisions open. Keep read-only discovery in chat and live or practice incidents in their [case record](cra/reporting-resume.md).
 
-Show a short progress summary when starting or resuming a longer review, when a result changes the plan and at handoff. Lead with what is settled, who acts next and why. If the owner can unblock the next decision, ask it here. Otherwise say who is acting next and whether the owner can leave it with you. Give the approved return point for saved work. In a live incident, lead with the urgent action, responsible person and timing.
+When starting or resuming a review, changing course or handing back work, summarize what is settled and who acts next. If the owner can unblock a decision, ask directly. Give the location of saved work. If storage is declined, respect that choice and give a usable summary in the approved conversation. Include the specific evidence needed, who can supply it and what it would resolve. In a live incident, lead with the urgent action, responsible person and timing.
 
 ## Work within approved destinations and actions
 

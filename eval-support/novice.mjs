@@ -176,7 +176,7 @@ function requestedFacts(request, available) {
 
 export function createNovice(scenario, { seen = new Set(), decisions = new Set() } = {}) {
   const available = activeFacts(scenario);
-  let prompted = false;
+  let prompted = Boolean(scenario.noContinuation);
   let replied = false;
   const responses = new Set();
   // Give a novice one opportunity to challenge a vague request. Repeating

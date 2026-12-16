@@ -72,7 +72,7 @@ npm run benchmark -- journey --from "$base/config.json" --model gpt-6.3-astra
 
 Avoid changing the working tree while collecting results.
 
-The reserved main matrix uses 24 project executions and 168 target threads over two models, excluding owner turns and grading. Estimate usage on a journey first. Review needs at least 384 calls per model, plus follow-ups. Reader grading needs two calls per view, including the handover and the message before an edit. Estimate all three grader limits before setting them in a private `study.json` beside `config.json`. Freeze all settings except the target model.
+The reserved main matrix uses 24 project executions and 168 target threads over two models, excluding owner turns and grading. Estimate usage on a journey first. Review needs at least 420 calls per model, plus follow-ups. Reader grading needs two calls per view, including the handover and the message before an edit. Estimate all three grader limits before setting them in a private `study.json` beside `config.json`. Freeze all settings except the target model.
 
 ```sh
 npm run benchmark -- main --from "$base/study.json" --model gpt-6.2-sol

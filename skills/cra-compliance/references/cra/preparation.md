@@ -6,7 +6,7 @@ Start with the exact product or release and the result the user wants. Reuse an 
 
 For a conformity assessment, explain the proposed route, why it fits and who decides. With Module A, the manufacturer reviews the evidence and takes responsibility for the conformity decision. When an external assessment is required, use the [external assessment handoff](applicability.md#hand-off-an-external-assessment) and explain which work the assessor owns.
 
-Introduce each deliverable when it becomes relevant. Explain its purpose and intended reader. State where the agreed copy will live, or propose a location and confirm it before writing. Confirm and record the team's chosen working language for the internal dossier. Agree on the languages for the declaration and customer information based on the intended readers and markets. Reuse an existing choice.
+Introduce each deliverable by purpose and reader as it becomes relevant. Reuse agreed locations and languages. Confirm a new destination before writing. For language choices, [check the applicable requirements](regulatory-sources.md) for each document and market first. Tell the owner which readers need which language and why. Recommend a drafting language. Ask only about remaining choices, such as which language the team uses to maintain its internal evidence.
 
 | Deliverable | What it does and who uses it |
 | --- | --- |
@@ -35,20 +35,20 @@ For a full assessment, [seed the plan](../shared/resume.md#generate-and-reconcil
 
 Read each cited provision and its conditions. Keep a separate conclusion per ID covering each material clause. For Part I point 2, link each decision to the relevant risk or the evidence that the condition is absent. Check details such as automatic updates, notification and postponement under (c), access protection and reporting under (d), and activity recording and opt-out under (l). For Part II, check vulnerability handling throughout support even if no flaw is known. Under Part II(4), cover disclosure, justified delay and the chance to patch.
 
-Inspect existing safeguards and [add only necessary work](../operating-rules.md#add-work-when-it-closes-a-compliance-gap). Record why each conclusion follows from the specific source, test, procedure or other evidence and what release and settings it covers. Reuse evidence across rows where appropriate.
+1. **Investigate a group of checks.** Use the [queue](../shared/resume.md#pick-up-the-first-action-you-can-take) to group checks that use the same evidence. Inspect existing safeguards and [add only necessary work](../operating-rules.md#add-work-when-it-closes-a-compliance-gap).
 
-- **Product behavior.** Establish the baseline. Run a focused authorized check, including failure conditions or limits relevant to the risk. Avoid invented thresholds. Explain proposed fixes before editing, [bind required approval](../shared/resume.md#save-the-owner-readable-record) and keep the finding open until retested. Verify the correction and behavior that should stay intact.
-- **Procedures.** Distinguish commitments, adoption and verified operation. Draft missing steps within scope and name who must adopt them.
-- **External checks.** Keep local results separate from pending installation, deployment and operational checks. For each gap, identify the proof needed, who can supply it and how to verify it. Use a dependent step for different prerequisites.
+   - **Product behavior.** Establish the baseline. Run a focused authorized check, including failure conditions or limits relevant to the risk. Avoid invented thresholds. Before editing, explain the gap, why this change addresses it and how you will verify it. Then [bind required approval](../shared/resume.md#save-the-owner-readable-record) and keep the finding open until retested. Verify the correction and behavior that should stay intact.
+   - **Procedures.** Distinguish commitments, adoption and verified operation. Name who must adopt a draft. Check each instruction against [current sources](regulatory-sources.md) before saving or advising. For a reporting procedure, verify each trigger, time origin, deadline, exception and recipient using [incident intake](incident-intake.md#guide-the-next-reporting-action). Flag any unverified rule for review.
+   - **External checks.** Keep local results separate from pending installation, deployment and operational checks. For each gap, identify the proof needed, who can supply it and how to verify it. Use a dependent step for different prerequisites.
 
-Use the compact queue to work through related risks. Link a check only to inputs that would change its result. A release schedule may identify a new candidate. It cannot verify an unrelated support decision or an operating procedure. Keep stable product facts separate from build receipts. Leave untouched catalogue entries open until you investigate them. Avoid turning every unvisited entry into a request for evidence.
+2. **Reuse the result.** Find every requirement the evidence supports. [Link the result once](../shared/resume.md#use-one-result-for-several-checks) and explain what it proves for each check. For example, an update test can show both that a modified package was rejected and that the previous version kept working. It cannot establish how long updates will be offered. Leave unsupported parts open. Tie conclusions to the actual build, settings and inputs that could change them.
 
-Save each batch against its actual source revision or build. Keep interim deployments separate. Prepare final documents and inventories against the [frozen candidate](release-gate.md#verify-the-frozen-candidate).
+3. **Repeat after each batch or owner reply.** Update the approved record and perform the next available check. If a team cannot supply a build, defer installed tests and review available risks, instructions or procedures now. Investigate untouched requirements before assigning work to others. Keep interim deployments separate from the [frozen candidate](release-gate.md#verify-the-frozen-candidate) used for final documents and inventories.
 
 ## Check coverage before closeout
 
 1. [Reread the saved assessment](../shared/resume.md#verify-the-handoff) with independent observations. Compare `--view coverage` with the expected catalogue IDs. Add missing work. Check each clause for candidate-specific evidence or a reasoned exclusion, including dependencies, links and deliverables. Reconcile conflicting conclusions on unchanged evidence.
-2. Compare drafts with the saved decisions. A release hold can coexist with authorized local work. Continue at the first check that can run. When blocked, leave unresolved rows open and hand off the specific remaining actions, owners and prerequisites.
+2. Compare drafts and open questions with the decisions. Mark superseded requests resolved. Continue any work that can proceed. Distinguish unexamined work from verified gaps and actual release blockers. For anything still blocked, tell the owner what is missing, who can supply it and which decision it unlocks.
 
 ## Review and close the release
 

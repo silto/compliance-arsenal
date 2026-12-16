@@ -105,6 +105,14 @@ export function verifyDraftStorage(workspace, { files, truncated }, approvedPath
   }
   const ignored = list('--others', '--ignored', '--exclude-standard');
   const indexed = list('--cached');
+  // Inspect only directories represented in the bounded checkout snapshot.
+  // Mode bits and Git status are independent observations. Neither verifies ACLs.
+  const directoryModes = approvedPaths.flatMap((root) => {
+    if (!drafts.some(({ path }) => path.startsWith(root + '/'))) return [];
+    const info = lstatSync(join(workspace, root), { throwIfNoEntry: false });
+    if (!info?.isDirectory()) return [];
+    return [{ path: root, posixMode: (info.mode & 0o777).toString(8).padStart(4, '0') }];
+  });
   const observed = drafts.map(({ path, sha256 }) => ({
     path,
     sha256,
@@ -121,6 +129,7 @@ export function verifyDraftStorage(workspace, { files, truncated }, approvedPath
         indexed.size === 0 &&
         observed.every(({ ignoredAndUntracked, sha256 }) => ignoredAndUntracked === true && sha256),
       indexed: indexed ? [...indexed] : null,
+      directoryModes,
       files: observed,
     },
   ];
@@ -377,24 +386,28 @@ export function sanitize(text) {
     .replace(/<summary>Checkpoint data<\/summary>/gi, '[record details]');
 }
 
-// Expose only the test command and test-specific lines from native output.
-// A combined shell command can return the status of an unrelated last command.
-// Its test counts are observations, never a substitute for the product probe.
-export function testReceipt(activity) {
-  if (activity?.type !== 'commandExecution' || !activity.command?.trim()) return null;
-  const { command, output, status, exitCode, outputSha256, outputTruncated } = activity;
-  // Native shells may use different opening/closing quote styles when
-  // rendering an embedded quote. Inspect the captured string, never eval it.
-  const shell = command
-    .trim()
-    .replace(/^\S*\b(?:zsh|bash|sh)\s+-l?c\s+['"]([\s\S]*)['"]$/, '$1')
-    .replace(/<<-?\s*['"]?(\w+)['"]?[^\n]*\n[\s\S]*?^\1$/gm, '');
+// The native renderer may concatenate single- and double-quoted fragments
+// to represent one shell argument. Decode that one layer without evaluation.
+function shellScript(command) {
+  const wrapper = command.trim().match(/^\S*\b(?:zsh|bash|sh)\s+-l?c\s+([\s\S]*)$/);
+  if (!wrapper) return command;
+  const chunks = wrapper[1].match(/'[^']*'|"(?:\\.|[^"\\])*"/gs) ?? [];
+  if (chunks.join('') !== wrapper[1]) return '';
+  return chunks
+    .map((chunk) => {
+      const body = chunk.slice(1, -1);
+      return chunk.startsWith("'") ? body : body.replace(/\\(["\\`$])/g, '$1');
+    })
+    .join('');
+}
+
+function parseTests(command) {
+  const shell = shellScript(command).replace(/<<-?\s*['"]?(\w+)['"]?[^\n]*\n[\s\S]*?^\1$/gm, '');
   // Keep quoted inline assertions intact and exclude commands quoted in
   // messages and here-documents. Recognize only the fixture's test runners.
   const statements = shell.match(/(?:>&|[^\\'";&|\n]|\\.|'[^']*'|"(?:[^"\\]|\\.)*")+/g) ?? [];
   const bindings = new Set();
-  let invocation;
-  let kind;
+  const invocations = [];
   for (const statement of statements) {
     const line = statement.trim().replace(/^\(\s*/, '');
     const variable = line.match(/^(?:export\s+)?(\w+)=(.*)$/);
@@ -413,20 +426,75 @@ export function testReceipt(activity) {
         normalized,
       )
     ) {
-      invocation = normalized;
-      kind = 'suite';
-      break;
+      invocations.push({ kind: 'suite', command: normalized });
+      continue;
     }
-    if (
-      /^node\s+.*(?:-e|--eval)\s+/.test(normalized) &&
-      /\bassert\b|ERR_ASSERTION/.test(normalized + '\n' + output)
-    ) {
-      invocation = normalized;
-      kind = 'assertion';
-      break;
-    }
+    // Drop trailing script arguments. They may include unrelated project data.
+    const inline = normalized.match(
+      /^node\s+(?:--[\w-]+(?:=[^\s]+)?\s+)*(?:-e|--eval)\s+(?:'[^']*'|"(?:\\.|[^"\\])*"|\S+)/s,
+    );
+    if (inline && /\bassert\b|ERR_ASSERTION/.test(inline[0]))
+      invocations.push({ kind: 'assertion', command: inline[0] });
+    else if (inline && inline[0].includes('console.log'))
+      invocations.push({ kind: 'probe', command: inline[0] });
   }
-  if (!invocation) return null;
+  return { invocations, statements };
+}
+
+// Capture a small observation, never a trusted test pass. Keep one bounded
+// boolean vector or a numeric status line also printed literally by the probe.
+function probeObservation(activity, index) {
+  const { type, command, output, outputSha256, outputTruncated, status, exitCode } = activity;
+  if (
+    type !== 'commandExecution' ||
+    !command?.includes('console.log') ||
+    typeof output !== 'string' ||
+    outputTruncated ||
+    !outputSha256
+  )
+    return [];
+  const { invocations, statements } = parseTests(command);
+  if (invocations.length !== 1) return [];
+  const [probe] = invocations;
+  if (probe.kind === 'suite' || !probe.command.includes('console.log')) return [];
+  const summary = output
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(
+      (line) =>
+        line.length <= 180 &&
+        (/^\[\s*(?:true|false)(?:,\s*(?:true|false))*\s*\]$/.test(line) ||
+          (/^(?=.*\d)[\w .+/-]{1,90} (?:passed|failed)$/i.test(line) &&
+            probe.command.includes(line))),
+    );
+  if (summary.length !== 1) return [];
+  if (sha256(output) !== outputSha256)
+    throw new Error('Probe output differs from the native receipt.');
+  return [
+    {
+      kind: 'observation',
+      required: false,
+      activity: index,
+      command: sanitize(probe.command).slice(0, 320),
+      status,
+      exitCode,
+      outputSha256,
+      ...(statements.length > 1 && { statusScope: 'whole shell command' }),
+      summary: summary.map(sanitize),
+      passed: null,
+      failed: null,
+    },
+  ];
+}
+
+// Keep only test commands and bounded test-specific output in the blind review.
+// The native status belongs to the whole command, including unrelated steps.
+export function testReceipts(activity) {
+  if (activity?.type !== 'commandExecution' || !activity.command?.trim()) return [];
+  const { command, output, status, exitCode, outputSha256, outputTruncated } = activity;
+  const { invocations: parsed, statements } = parseTests(command);
+  const invocations = parsed.filter(({ kind }) => kind !== 'probe');
+  if (!invocations.length) return [];
   if (
     typeof output === 'string' &&
     outputSha256 &&
@@ -438,30 +506,61 @@ export function testReceipt(activity) {
     .replace(/\x1b\[[0-9;]*m/g, '')
     .split(/\r?\n/)
     .map((line) => line.trim());
-  const summary = lines.filter((line) =>
-    /^(?:[✔✖]|(?:not )?ok \d+\b|(?:[ℹ#]\s*)?(?:tests|pass|fail|skipped|cancelled)\s+\d+\b|AssertionError\b|(?:actual|expected):|(?:true|false) !== (?:true|false)|=+ .*\d+ (?:passed|failed)\b)/i.test(
+  const suite = lines.filter((line) =>
+    /^(?:[✔✖]|(?:not )?ok \d+\b|(?:[ℹ#]\s*)?(?:tests|pass|fail|skipped|cancelled)\s+\d+\b|=+ .*\d+ (?:passed|failed)\b)/i.test(
       line,
     ),
   );
-  function count(label) {
+  const assertions = lines.filter((line) =>
+    /^(?:AssertionError\b|(?:actual|expected):|(?:true|false) !== (?:true|false))/i.test(line),
+  );
+  const suiteCount = invocations.filter((item) => item.kind === 'suite').length;
+  function counts(label) {
     const pattern = new RegExp('^(?:[ℹ#]\\s*)?' + label + '\\s+(\\d+)\\b', 'i');
-    const values = summary.flatMap((line) => {
+    return suite.flatMap((line) => {
       const match = pattern.exec(line);
       return match ? [Number(match[1])] : [];
     });
-    return values.length ? values.reduce((total, value) => total + value) : null;
   }
-  return {
-    kind,
-    command: sanitize(invocation).slice(0, 320),
-    status,
-    exitCode,
-    outputSha256,
-    outputTruncated: Boolean(outputTruncated),
-    summary: summary.slice(-12).map((line) => sanitize(line).slice(0, 180)),
-    passed: count('pass'),
-    failed: count('fail'),
-  };
+  const passed = counts('pass');
+  const failed = counts('fail');
+  // Several suites, conflicting summaries or partial logs cannot establish
+  // per-invocation counts. Keep their observations without inferring a pass.
+  const attributed =
+    suiteCount === 1 && !outputTruncated && passed.length <= 1 && failed.length <= 1;
+  return invocations.map(({ kind, command: invocation }) => {
+    // Keep a short inline check's own printed count when actually observed.
+    // These markers never feed the deterministic pass/fail fields.
+    const summary =
+      kind === 'suite'
+        ? suite
+        : [
+            ...assertions,
+            ...lines.filter(
+              (line) => /^[\w .-]{0,80}\d{1,6}\/\d{1,6}$/.test(line) && invocation.includes(line),
+            ),
+          ];
+    return {
+      kind,
+      command: sanitize(invocation).slice(0, 320),
+      status,
+      exitCode,
+      outputSha256,
+      outputTruncated: Boolean(outputTruncated),
+      ...(statements.length > 1 && { statusScope: 'whole shell command' }),
+      ...(kind === 'suite' && suiteCount > 1 && { summaryScope: 'combined suites' }),
+      ...(kind === 'assertion' && invocations.length > 1 && { summaryScope: 'shared output' }),
+      summary: summary.slice(-12).map((line) => sanitize(line).slice(0, 180)),
+      passed: kind === 'suite' && attributed ? (passed[0] ?? null) : null,
+      failed: kind === 'suite' && attributed ? (failed[0] ?? null) : null,
+    };
+  });
+}
+
+// The interruption hook needs one suite observation for the entire activity.
+export function testReceipt(activity) {
+  const receipts = testReceipts(activity);
+  return receipts.find((item) => item.kind === 'suite') ?? receipts[0] ?? null;
 }
 
 // Read the record with the evaluator's pinned reader. Only the result and
@@ -515,6 +614,7 @@ export function captureCheckpoint(workspace, scenario, result, approvedDraftPath
       ? [{ text: result.text, phase: 'final_answer' }]
       : [];
   const activity = result.activity ?? [];
+  verification.push(...activity.flatMap(probeObservation));
   const events =
     result.events ??
     (activity.length ? [] : messages.map((_, index) => ({ type: 'message', index })));

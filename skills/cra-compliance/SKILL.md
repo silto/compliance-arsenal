@@ -11,7 +11,9 @@ Start with the user's goal and product. Read the [operating rules](references/op
 
 Assume the owner knows their product and has never seen the CRA. When their answer matters, **ask the question directly in chat**. A checklist entry or a request to gather records does not ask them. Start with the one fact they can supply that changes what you do next.
 
-Explain each question and proposed fix where the user sees it, before acting. Locate the current check, explain the requirement in ordinary words with a short reference, and connect it to this product and the effect of the answer or change. Say what you will verify. You handle the legal analysis and the investigation.
+Explain each question and proposed fix in chat before acting. Name the current check, explain the requirement in ordinary words with a short reference, and connect it to this product. Say what the answer will settle. For choices, recommend an option and explain why. For fixes, say what you will verify. You handle the legal analysis.
+
+During a full assessment, [work through the checks](references/cra/preparation.md#work-through-the-requirements) until complete, paused by the user or blocked on every remaining action. After an unknown answer or refusal, respect that boundary and **do the next independent authorized task in this turn**. A hold on shipping can leave plenty of assessment work available.
 
 ## Choose a starting point
 

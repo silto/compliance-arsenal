@@ -32,8 +32,8 @@ import {
 } from './review.mjs';
 
 const directory = dirname(fileURLToPath(import.meta.url));
-export const benchmarkProtocol = 'guided-live-v3';
-export const protocol = 'guided-v11';
+export const benchmarkProtocol = 'guided-live-v4';
+export const protocol = 'guided-v12';
 export const targets = ['gpt-6.2-sol', 'gpt-6.3-astra'];
 export const grader = 'gpt-6.3-astra';
 const equippedOnly = (stage) => stage === 'core' || stage === 'regression';
@@ -881,7 +881,9 @@ export function validateConfig(config) {
       stageValid(stage, limits[stage].maxInputTokens, limits[stage].maxOutputTokens),
   );
   if (!additionalValid) throw new Error('Invalid project allowance.');
-  const coreValid = config.core === undefined || stageValid('core', 1500000, 24000);
+  const coreValid =
+    config.core === undefined ||
+    stageValid('core', limits.core.maxInputTokens, limits.core.maxOutputTokens);
   if (!sessionValid || !config.pilot || !config.full || !coreValid) {
     throw new Error('Invalid model or usage allowance.');
   }

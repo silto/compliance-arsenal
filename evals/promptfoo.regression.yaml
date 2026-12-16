@@ -58,6 +58,6 @@ defaultTest:
       value: Check only this case's decision, rationale, authority and next action.
 evaluateOptions:
   maxConcurrency: 1
-  timeoutMs: 1200000
+  timeoutMs: 3000000
 commandLineOptions:
   cache: false

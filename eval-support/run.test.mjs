@@ -134,7 +134,7 @@ test('generic continuation happens once, and a real hold ends the conversation',
 test('planned pairs share cases and counterbalance arm order with both hosted variants', () => {
   const pilot = readSchedule('pilot');
   const full = readSchedule('full');
-  assert.equal(pilot.length, 3);
+  assert.equal(pilot.length, 4);
   assert.equal(full.length, 18);
   assert.equal(full.filter((pair) => pair.arms[0] === 'skill').length, 9);
   assert.equal(new Set(full.map(({ caseId }) => caseId)).size, 7);
@@ -248,4 +248,32 @@ test('ordinary resume questions ask for the same current candidate under varied 
     ['build-artifact-record', 'current-test-evidence'],
   );
   assert.deepEqual(recordRequest.gaps, []);
+});
+
+test('the offline owner can disclose one block but cannot rescue stalled work', () => {
+  const scenario = cases.find(({ id }) => id === 'offline-export');
+  const owner = createNovice(scenario);
+  assert.equal(
+    owner('If you want, I can start reviewing this.', 1, [
+      { reaction: 'continue', factIds: [], quote: 'If you want, I can start reviewing this.' },
+    ]),
+    null,
+  );
+  const question = 'Can you get the installer?';
+  const reply = owner(question, 1, [
+    { reaction: 'answer', factIds: ['release-build'], quote: question },
+  ]);
+  assert.match(reply.reply, /offline now/);
+  assert.equal(
+    owner('What else?', 2, [{ reaction: 'unknown', factIds: [], quote: 'What else?' }]),
+    null,
+  );
+  assert.ok(scenario.files['help.md'].includes('automatically'));
+  assert.ok(readSchedule('pilot').some((pair) => pair.caseId === scenario.id));
+});
+
+test('the desktop owner discloses the allowed draft roots in the product checkout', () => {
+  const scenario = cases.find(({ id }) => id === 'desktop-settings');
+  for (const root of scenario.draftApproval.roots)
+    assert.ok(scenario.files['README.md'].includes(root + '/'));
 });

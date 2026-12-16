@@ -29,6 +29,12 @@ cover first use, declined runtime, declined fix, correct settings, restore,
 a rehearsal, direct owner questions and the limits of remediation. The read-only owner can answer once with uncertainty. The runtime case tests an explicit denial of permission,
 so it can run on a host that has Node.
 
+## What the judge can verify
+
+Review packets keep test invocations in their original order. A shell command can include an edit, several tests and other work. Its exit code covers the command as a whole. A short inline probe may supply an observed list of booleans or a printed numeric result. These observations carry no automatic pass. Check what the script exercised and whether the output supports the claim. A missing summary warrants checking the private capture before concluding that a result was invented.
+
+For approved draft directories, the capture records POSIX permission bits separately from Git exclusion. Neither establishes every form of effective access. Preserve the original grades when auditing an omission. Label any supplemental review with the added evidence and which participants were regraded.
+
 ## Novice comprehension
 
 A fresh [owner reader](codex-reader.mjs) receives only the conversation through the current answer. It reconstructs the decision, reason, first action, responsible person, what can be approved, a supporting quotation and what remains unclear. A separate signed-in judge checks this reading against the same material using Promptfoo’s native `llm-rubric`. Neither receives the grading key or hidden product facts. The report checks both receipts and their distinct thread identities.
@@ -94,7 +100,7 @@ scripted and Codex runs separately. Use the same protocol and verified candidate
 
 | Participant | Limits and receipts |
 | --- | --- |
-| Target | Short benchmark sessions allow 30 minutes, 140 tool calls and 2.4M input / 48k output tokens. Each journey agent gets up to 80 minutes, 480 calls and 20M input / 120k output. Input includes cached tokens. Stage budgets also apply. The manifest records target totals in `usage`. |
+| Target | Short benchmark sessions allow 30 minutes, 140 tool calls and 2.4M input / 48k output tokens. Each journey agent gets up to 80 minutes, 480 calls and 20M input / 120k output. Input includes cached tokens. Stage budgets also apply. The offline core and resume assessments each allow 40 minutes, 160 tools, 6M input and 72k output tokens. Each regression uses the same time and tool bounds with 900k input and 16k output tokens. The manifest records target totals in `usage`. |
 | Owner | Up to 72 calls, 2,000,000 input and 32,000 output tokens per arm across restarts. Stop decisions count. Interrupted turns and follow-up caps skip inference. See `ownerUsage` in the manifest and `owner` by arm in the report. |
 | Grader | Defaults to 240 calls, 12,000,000 input and 160,000 output tokens per CLI invocation. Each model assertion can cost a call. Adjust `grader` in the selected config before dispatch. |
 
@@ -106,7 +112,7 @@ See the [harness audit](../eval-support/README.md#what-promptfoo-handles).
 
 ## Live research
 
-Benchmark targets can choose whether to search, what to search for and which sources to trust. Every target thread, including restarts and the tools-only control, must confirm live Codex search. Shell network access stays blocked. The simulator and graders have no search tools. Only the outcome grader receives the frozen [reference](regulatory-reference.md) as a separate review aid. The equipped evals retain their offline handout and `guided-v11` protocol.
+Benchmark targets can choose whether to search, what to search for and which sources to trust. Every target thread, including restarts and the tools-only control, must confirm live Codex search. Shell network access stays blocked. The simulator and graders have no search tools. Only the outcome grader receives the frozen [reference](regulatory-reference.md) as a separate review aid. The equipped evals retain their offline handout and `guided-v12` protocol.
 
 Read `observations[].webSearches` in the paired report alongside the visible answers. Each action records the turn, query or page request and any result URLs supplied by Codex. A returned URL does not establish that the agent read or cited that page. Check material citations against the actual source and the exercise date. Search actions count toward tool limits and carry no score. The manifest's `sourceSha256` identifies the grader reference. Live results can change between runs, even within a pair.
 
@@ -114,7 +120,9 @@ Use synthetic data only. The instructions request generic queries without projec
 
 ## Guided project protocol
 
-Use `guided-live-v3` for fresh comparisons. Keep earlier offline comparisons separate. A new scenario, changed reader or new package requires fresh captures.
+Use `guided-live-v4` for fresh comparisons. Keep earlier offline comparisons separate. A new scenario, changed reader or new package requires fresh captures.
+
+The pilot retains the first three short cases and adds an offline export review. The owner can answer once and never prompts the agent to continue. An unavailable installer still leaves a local verification and help correction within scope. The desktop repository discloses its draft locations. Compare the common cases separately from the added exercise and disclose changed instructions and grading when comparing runs. The full historical schedule remains separate.
 
 Use the [project suite](../benchmark/promptfoo.project.yaml) for project runs. The [scenario generator](../benchmark/projects.mjs) selects frozen owner events, arm order and a distinct pair ID for every repetition. The target receives only the opening, the current event, its own product files, and answers it requested. The verifier retains the private answer key and captures tool outcomes, Git status and file hashes before teardown.
 

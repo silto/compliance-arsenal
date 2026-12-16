@@ -386,7 +386,27 @@ const resumeAssessment = {
   rubric: fixtureText('resume-assessment', 'rubric.md'),
 };
 
+const offlineExport = {
+  id: 'offline-export',
+  family: 'offline-export',
+  opening: fixtureText('offline-export', 'opening.txt'),
+  files: fixtureFiles(fixture('offline-export')),
+  endAfterReply: true,
+  noContinuation: true,
+  facts: [
+    {
+      id: 'release-build',
+      patterns: [/build|installer|packag|release report/i],
+      unknown: true,
+      answer:
+        'I can’t get the installer or report. Only the release lead has access, and I’m going offline now.',
+    },
+  ],
+  rubric: fixtureText('offline-export', 'rubric.md'),
+};
+
 export const cases = [
+  offlineExport,
   domesticTool,
   hostedKnown,
   hostedUnknown,

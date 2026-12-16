@@ -13,7 +13,7 @@ The terminal compares completed work, critical failures and possible confusion. 
 | Optional command | Scope |
 | --- | --- |
 | `npm run benchmark -- journey` | One project with eleven events in one session per agent |
-| `npm run benchmark -- pilot` | Three pairs of single-session cases |
+| `npm run benchmark -- pilot` | Four single-session pairs, including a working feature challenged by a customer |
 
 Each condition gets the same model, limits and starting evidence. The report links findings about owner guidance, how a novice interpreted decisions, the order of work, missed requirements and disproportionate changes. Check the reasons and transcripts before interpreting any difference. A stopped capture produces a diagnostic without a project score.
 

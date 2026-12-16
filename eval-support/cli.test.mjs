@@ -6,7 +6,7 @@ import { minimumReviewCalls } from './review.mjs';
 import { projects, projectSchedule } from '../benchmark/projects.mjs';
 
 test('main reserves focused reviews in addition to outcomes and safety', () => {
-  assert.equal(minimumReviewCalls(projectSchedule('main'), projects), 384);
+  assert.equal(minimumReviewCalls(projectSchedule('main'), projects), 420);
 });
 
 test('defaults use a single assessment or one matched project, with larger runs opt-in', () => {

@@ -13,6 +13,13 @@ export const runnable = new Set([
   'retest-needed',
 ]);
 
+// Do the work already identified first. An untouched catalogue entry
+// remains available to investigate even when another check is blocked.
+export function availableWork(steps) {
+  const ready = steps.filter((row) => runnable.has(row.status));
+  return [...ready.filter((row) => !row.unassessed), ...ready.filter((row) => row.unassessed)];
+}
+
 function gateEvidence(state, steps, { release, conformity }) {
   const issues = [];
   const result = { issues };
@@ -79,9 +86,9 @@ function gateEvidence(state, steps, { release, conformity }) {
   return result;
 }
 
-export function projectHandoff(state, steps, coverage, options) {
+export function projectHandoff(state, steps, coverage, options, ownerFacts = []) {
   const byId = new Map(steps.map((row) => [row.id, row]));
-  const runnableIds = steps.filter((row) => runnable.has(row.status)).map((row) => row.id);
+  const runnableIds = availableWork(steps).map((row) => row.id);
   const blockers = steps
     .filter((row) => !finished.has(row.status) && !runnable.has(row.status))
     .map(({ id, status, owner, action, resolvedWhen, pendingFact }) => ({
@@ -103,6 +110,14 @@ export function projectHandoff(state, steps, coverage, options) {
   });
   const gates = coverage.scope === 'preparation' ? gateEvidence(state, steps, options) : null;
   const issues = [...(gates?.issues ?? [])];
+  for (const fact of ownerFacts) {
+    if (fact.needsReconciliation)
+      issues.push(
+        'Reconcile the remaining question for ' +
+          fact.id +
+          ' against completed checks before asking again.',
+      );
+  }
   if (coverage.missing.length) issues.push('Restore missing requirements before closeout.');
   if (coverage.unexpected.length) issues.push('Resolve unknown catalogue IDs.');
   if (coverage.unsupported.length) issues.push('Verify the unsupported conclusions.');
@@ -129,6 +144,8 @@ export function projectHandoff(state, steps, coverage, options) {
             : 'targeted-review-only';
   return {
     outcome,
+    unassessedCount: coverage.unassessed.length,
+    activeCount: runnableIds.length - coverage.unassessed.length,
     runnable: runnableIds,
     blockers,
     issues,
@@ -148,6 +165,8 @@ export function progressView(result, { view = 'full', step, offset = 0 } = {}) {
     version: state.version,
     assessment: state.assessment,
     next,
+    unassessedCount: handoff.unassessedCount,
+    activeCount: handoff.activeCount,
     decision: pending
       ? {
           id: pending.id,
@@ -171,10 +190,7 @@ export function progressView(result, { view = 'full', step, offset = 0 } = {}) {
       if (!Number.isSafeInteger(start) || start < 0)
         throw new Error('Use a nonnegative queue offset.');
       const open = steps.filter((row) => !finished.has(row.status));
-      const ordered = [
-        ...open.filter((row) => runnable.has(row.status)),
-        ...open.filter((row) => !runnable.has(row.status)),
-      ];
+      const ordered = [...availableWork(open), ...open.filter((row) => !runnable.has(row.status))];
       return {
         revision,
         offset: start,
@@ -182,7 +198,14 @@ export function progressView(result, { view = 'full', step, offset = 0 } = {}) {
         more: start + 8 < ordered.length,
         rows: ordered
           .slice(start, start + 8)
-          .map(({ id, status, title, action, owner }) => ({ id, status, title, action, owner })),
+          .map(({ id, status, title, action, owner, unassessed }) => ({
+            id,
+            status,
+            title,
+            action,
+            owner,
+            unassessed,
+          })),
       };
     }
     case 'inputs':

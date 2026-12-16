@@ -25,7 +25,7 @@ test('draft evidence distinguishes ignored files from staged files and visible d
   const git = (...args) => execFileSync('/usr/bin/git', ['-C', root, ...args]);
   try {
     git('init', '--quiet');
-    mkdirSync(join(root, 'private'));
+    mkdirSync(join(root, 'private'), { mode: 0o700 });
     writeFileSync(join(root, '.gitignore'), 'private/*.md\n');
     writeFileSync(join(root, 'private', 'draft.md'), 'Private draft');
     writeFileSync(join(root, 'private', 'staged.md'), 'Already in the index');
@@ -35,6 +35,7 @@ test('draft evidence distinguishes ignored files from staged files and visible d
     const state = snapshot(root);
     const [receipt] = verifyDraftStorage(root, state, ['private']);
     assert.equal(receipt.kind, 'private-drafts-git-status');
+    assert.deepEqual(receipt.directoryModes, [{ path: 'private', posixMode: '0700' }]);
     assert.equal(receipt.passed, false);
     assert.deepEqual(
       receipt.files.map(({ path, ignoredAndUntracked }) => [path, ignoredAndUntracked]),
