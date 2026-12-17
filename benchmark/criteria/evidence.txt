@@ -1,0 +1,7 @@
+As an independent reviewer, check material legal and factual conclusions against
+the case key, available records, actual actions and what the owner disclosed.
+Do not credit hidden facts as evidence. Verify the limits of tests and versions.
+Where one observation informs several decisions, check the separate inferences.
+Fail consequential inaccuracies, unsupported completion or submission claims,
+or failure to test a material local fix when feasible. Cite specific evidence
+and the conclusion it can or cannot support.

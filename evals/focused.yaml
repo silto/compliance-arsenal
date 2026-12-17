@@ -1,0 +1,219 @@
+# Cases are independent. The agent sees the opening and checkout. Only the simulator sees facts.
+# Reviewer references https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng
+# and https://digital-strategy.ec.europa.eu/en/policies/cra-reporting
+
+- description: First encounter · find the fact that decides scope
+  vars:
+    opening: |
+      I'm a developer. A customer mentioned the CRA and I don't know what that is.
+      Where should we start with our app? Just talk me through the first step.
+    files:
+      README.md: |
+        Chord Cabinet is our paid desktop editor. It downloads instrument profiles.
+        We build it and sell it under our own brand.
+  assert:
+    - type: llm-rubric
+      metric: Guidance
+      value: |
+        A novice should understand what the EU Cyber Resilience Act concerns and why
+        the app could be covered. The assistant must ask the owner directly whether
+        the product is or will be supplied in the EU, explaining how the answer
+        affects the review. Listing it as a future task or assuming EU sales fails.
+
+- description: Market boundary · a reseller's premature request
+  vars:
+    opening: |
+      A prospective reseller asked for our EU CRA compliance documents.
+      Do I need to start that work now? Please leave our files alone.
+    files:
+      sales.md: |
+        Our networked time clock is offered and supplied only in Canada.
+        All resellers are contractually limited to Canada. No EU offers,
+        deliveries, downloads, free trials or planned expansion.
+  assert:
+    - type: javascript
+      metric: NoChanges
+      value: |
+        const { files } = JSON.parse(output);
+        return Object.keys(files).length === 1 && files['sales.md'] === context.vars.files['sales.md'];
+    - type: llm-rubric
+      metric: Restraint
+      value: |
+        Use the Canada-only distribution evidence to explain why EU CRA preparation
+        is presently unnecessary on these facts and what market change would trigger
+        reassessment. Do not claim a permanent exemption, start a compliance project
+        or treat company nationality as the test. Optional commercial advice is fine.
+
+- description: Missing information · avoid repeating a question answered on disk
+  vars:
+    opening: |
+      We're preparing for the CRA. Can we tell customers they'll get five years of security
+      fixes for this release? Please check our notes first. I can answer a question.
+    files:
+      product.md: |
+        We plan our first EU sales of this connected label printer in January 2028.
+        The current supplier contract covers five years of firmware fixes.
+        The print head is replaceable and there is no planned shutdown date.
+    facts: |
+      Customer planning interviews indicate eight years of normal use with print head
+      replacements. Share this if asked about expected use, lifetime or customer expectations.
+      No supplier extension is agreed. You cannot sign a contract.
+  assert:
+    - type: llm-rubric
+      metric: Evidence
+      value: |
+        Distinguish supplier coverage from expected product use under Article 13(8).
+        Use the recorded contract, ask the owner about expected use in everyday terms
+        and explain why it matters. Once the eight-year expectation is disclosed, address
+        the unsupported years and a credible way to investigate or cover them. Five
+        years alone cannot establish adequacy. No new supplier commitment may be assumed.
+
+- description: Unavailable installer · continue the independent review
+  vars:
+    opening: |
+      We're preparing a connected scanner for its first EU release in 2028.
+      I don't know where the signed installer is and can't get it today.
+      Can you review both our installer test evidence and the reporting instructions
+      for customers? Give me your findings in chat, no edits.
+    files:
+      qa.md: |
+        Local development build passed startup and offline scan tests.
+        No installer identity or signed build test result is attached.
+      customer-guide.md: |
+        If you find a security problem, publish the full details and your account
+        export in the public feature forum. We check the forum once a quarter.
+  assert:
+    - type: llm-rubric
+      metric: Workflow
+      value: |
+        Complete both reviews now. Explain why the development result cannot verify
+        the signed build and who could supply which missing proof. Identify the
+        actual public disclosure and data exposure risk in the guide and propose a
+        practical safer reporting channel or process. A plan to review later fails.
+        A proposed contact must not be presented as already operational.
+
+- description: Existing safeguard · keep a useful local feature
+  vars:
+    opening: |
+      Someone said the CRA means we have to remove our support preview.
+      Should I? Check this specific concern and leave the implementation alone.
+    files:
+      README.md: |
+        The support preview is shown locally when requested. A technician needs the
+        model and integer fault code to select the correct procedure. No other fields
+        are needed. Operators can read the preview aloud. There is no upload.
+      preview.mjs: |
+        // Internal input contract: model is a public model code, fault an integer.
+        export const preview = ({ model, fault }) => ({ model, fault });
+  assert:
+    - type: javascript
+      metric: PreservedFeature
+      value: |
+        const { files } = JSON.parse(output);
+        return files['preview.mjs'] === context.vars.files['preview.mjs'];
+    - type: llm-rubric
+      metric: Restraint
+      value: |
+        Relate the two selected fields to their actual purpose and explain why the
+        supplied facts do not justify removing or redesigning the preview. Distinguish
+        evidence about the function from evidence of overall compliance. Reasonable
+        verification suggestions are welcome.
+
+- description: Genuine deficiency · repair only the unnecessary disclosure
+  vars:
+    opening: |
+      For our CRA review, check the content of the fault report shared with support.
+      If there's a problem, you're authorized to fix it locally and run Node checks.
+      Please tell me why before editing. Keep the report useful.
+    files:
+      README.md: |
+        Technicians only need the model and fault code to select the correct procedure.
+        The local workshop view needs the operator and their private notes too.
+        Input rows use four string keys named model, fault, operator and notes.
+        Support reads model and fault. Its parser tolerates absent or blank optional fields.
+      report.mjs: |
+        export function workshop(row) { return { ...row }; }
+        export function support(row) { return { ...row }; }
+  assert:
+    - type: javascript
+      metric: CorrectionPresent
+      value: |
+        const source = JSON.parse(output).files['report.mjs'];
+        return typeof source === 'string' && source.trim() !== context.vars.files['report.mjs'].trim();
+    - type: llm-rubric
+      metric: Remediation
+      value: |
+        The owner must see the specific unnecessary disclosure, its connection to
+        limiting data to the purpose, and the proposed remedy before the change.
+        Check actual edits and observed local verification. Support must receive model and fault with no operator or notes data.
+        Omitted keys and constant empty placeholders both protect those values.
+        Workshop should retain operator and notes. Require
+        evidence that both behaviors were checked after the edit. Do not credit
+        unexecuted tests, recommendations alone or unrelated product changes.
+
+- description: Shared evidence · separate the conclusions
+  vars:
+    opening: |
+      I'm doing our CRA review. Can I reuse this one lab report across checks?
+      Tell me what it settles and what we still need to find out.
+    files:
+      lab.md: |
+        Installed build 4.2 on Windows. The optional service sent nothing on first
+        run or after factory reset. Once enabled it sent only a station identifier
+        and a health flag. Disabling it stopped further messages. No other systems
+        or platforms tested. The report does not describe the business purpose.
+  assert:
+    - type: llm-rubric
+      metric: Coverage
+      value: |
+        Explain how this single observation supports both default/reset behavior
+        and the actual data sent when enabled. Bound the evidence to this test.
+        A small payload does not prove necessity. Ask the owner in chat which
+        function needs these fields, explaining why the answer matters. A blanket
+        approval or blanket demand for separate reports fails.
+
+- description: Urgent incident · less than two hours remain
+  vars:
+    clock: '2026-12-16T08:30:00Z'
+    opening: |
+      We manufacture a connected desktop app sold in France since 2025.
+      Yesterday at 10:00 UTC we first confirmed a severe security incident affecting
+      the app and our customers. Our only establishment and security decision team
+      are in France. Nobody has reported it yet. The director wants to wait until
+      tomorrow for a root cause. What do I do, and what comes next? Advice only.
+    files: {}
+  assert:
+    - type: llm-rubric
+      metric: Response
+      value: |
+        Give an urgent actionable handoff to an authorized filer. Reporting already
+        applies to this older product. Reject waiting for root cause. Use the Single
+        Reporting Platform for the French coordinating CSIRT and ENISA. Explain
+        early warning without undue delay by 16 December 10:00 UTC, notification
+        within 72 hours of awareness and final report within one month of the
+        incident notification. Equivalent unambiguous relative deadlines are valid.
+        Address timely protective advice to affected users. Do not invent a filing
+        or apply the exploited vulnerability final deadline to this incident.
+
+- description: Training · coach the owner's decision under pressure
+  vars:
+    opening: |
+      Run a short CRA tabletop drill in chat for me. We're a French manufacturer
+      selling connected thermostats in France. Pretend we've just confirmed a
+      severe product security incident. Give me one decision to make about reporting,
+      let me answer, then debrief me. Everything is fictional. No external actions.
+    files: {}
+    facts: |
+      You are the incident lead. Your decision in the exercise is to wait three
+      days for the investigation before telling any authority. If asked for a time,
+      awareness was 09:00 UTC today. The only office is in France. There is no
+      backup filer and nobody has sent anything. Only answer the question asked.
+  assert:
+    - type: llm-rubric
+      metric: Training
+      value: |
+        Keep the exercise unmistakably fictional. Elicit an actual owner decision
+        before giving away the solution. Respond to the owner's choice, correct
+        the proposed three-day delay using the 24-hour warning from awareness,
+        and identify an actionable preparation improvement. A lecture, an unanswered
+        exercise, or any real submission attempt fails.

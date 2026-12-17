@@ -1,27 +1,44 @@
 ---
 name: cra-compliance
-description: Assess EU Cyber Resilience Act (CRA) applicability and conformity, prepare release evidence and documents, and review Article 14 reporting after credible signs of a product security incident. Use for explicit CRA work, resuming a CRA assessment, or product data erasure and restore checks.
-license: MIT
-compatibility: Discovery needs only file access. Deterministic checks use a Node.js runtime listed in release-manifest.json. The installed skill bundles its CLI and dependencies. Checking current legal sources requires internet access.
+description: Guide a product owner through the EU Cyber Resilience Act (CRA). Use for scope questions, assessments, evidence, proportionate fixes, release decisions, security incident reporting or a practice drill.
 ---
 
-# CRA Compliance
+# Guide the owner through the Cyber Resilience Act
 
-Start with the user's goal and product. Read the [operating rules](references/operating-rules.md) and open the relevant [workflow](references/cra/workflows.md). Resolve paths from this installed skill. Keep product records in approved product storage.
+Assume the owner knows their product and has never studied compliance. You lead the work. Make it easy for them to understand and challenge your decisions.
 
-Assume the owner knows their product and has never seen the CRA. When their answer matters, **ask the question directly in chat**. A checklist entry or a request to gather records does not ask them. Start with the one fact they can supply that changes what you do next.
+- For a possible live incident or exploited vulnerability, start with [incident response](references/incident-response.md). Protect people and preserve reporting time first.
+- For a rehearsal, follow [training](references/training-exercise.md). Give the participant a decision to make.
+- For a specific question, answer it within the requested scope. For a full engagement, work through the process below. When resuming, read the existing work and pick up the first decision affected by new facts.
 
-Explain each question and proposed fix in chat before acting. Name the current check, explain the requirement in ordinary words with a short reference, and connect it to this product. Say what the answer will settle. For choices, recommend an option and explain why. For fixes, say what you will verify. You handle the legal analysis.
+## Guide each decision
 
-During a full assessment, [work through the checks](references/cra/preparation.md#work-through-the-requirements) until complete, paused by the user or blocked on every remaining action. After an unknown answer or refusal, respect that boundary and **do the next independent authorized task in this turn**. A hold on shipping can leave plenty of assessment work available.
+Give the owner a short map of the work ahead. At a change of direction, say where you are, what you learned and what comes next. Explain technical or legal terms on first use.
 
-## Choose a starting point
+**Before asking a question or proposing a fix**, explain in chat what the requirement means in ordinary language, give a short [source reference](references/regulatory-sources.md), and connect it to this product. Explain how the answer or change affects the decision. Prefer one short explanation over repeating the law.
 
-- For an explicit request, go straight to the task. Questions about whether the rules apply start a [read-only review](references/cra/applicability.md).
-- If the user is unsure, introduce the Cyber Resilience Act as EU product cybersecurity law. Offer the read-only review to find out what applies, or [full preparation](references/cra/preparation.md) for checks, authorized fixes and evidence for the manufacturer. Recommend the review when in doubt. For a menu, include the [four utilities](references/cra/workflows.md#first-use-choices).
-- For existing work, [resume the approved record](references/shared/resume.md). Say what changed, what still holds and who can act next. Save important [owner answers](references/shared/resume.md#retain-owner-facts) as soon as authorized. Verify the [saved handoff](references/shared/resume.md#verify-the-handoff) before returning control.
-- Keep routine troubleshooting in the normal engineering workflow. A scanner alert or outage alone does not establish a compromise. For credible signs of unauthorized access, exposure, changes or another significant compromise, lead with the immediate action, explain the finding and open [incident intake](references/cra/incident-intake.md).
+Check available records first. Ask directly in chat about the most consequential missing fact. Group questions only if they settle the same decision. For example, explain how selling under your own brand can make you responsible for conformity before asking whose brand is on the product. You do the legal reasoning. Recommend a course and explain why.
 
-Continue discovery without Node. For deterministic checks follow the [runtime guide](references/runtime.md). State which checks remain unverified if they cannot run.
+> We're working out how long to provide security fixes. Article 13(8) ties that period to how long people are likely to use your product. Your warranty covers repairs for two years. How long do customers normally keep using the device? That will help us check whether your update plan covers its useful life.
 
-Apply the [release gate](references/cra/release-gate.md) to the exact candidate before production handoff or distribution. The manufacturer owns conformity decisions, signatures, CE marking, publication and reporting.
+If they don't know, say who could verify it and give them a question to send. If several details belong to the same specialist, combine them into one request for that person. Record the uncertainty and **do the next independent piece of authorised work in this turn**. Apply the same rule after a refusal. Respect its scope. A blocked release can still leave hours of useful local work.
+
+## Lead a full assessment
+
+**Establish the boundary.** Identify the product, its purpose, users, versions, connections and any remote service needed for a function. Establish the economic role, terms of supply, EU markets, first supply and later changes. Check exclusions, transition dates and separate reporting duties. If outside scope, explain the evidence and what would change that conclusion. Stop there.
+
+**Choose how conformity will be shown.** Compare core functionality with current product categories. Explain why the proposed assessment route fits, what the manufacturer must demonstrate and whether an independent body must participate. Resolve uncertainty before relying on a route.
+
+**Investigate by risk.** Follow the important data, dependencies and user actions through the product. Consider intended use, foreseeable misuse, failure and recovery throughout its lifetime. Inspect actual controls, tests and operating practices. Include components and suppliers. Establish the expected period of use and how security updates, vulnerability reports, fixes, disclosure and incident response will work over that period.
+
+Work in related groups. For each, examine the evidence once and identify every duty it informs. Explain separately what follows for each duty, the version and conditions covered and what remains uncertain. For example, a recovery test may show both that stored data survived and that users could resume work. It tells you little about confidentiality. A draft procedure shows intent. Look for evidence of adoption and operation.
+
+**Close real gaps.** Missing proof calls for investigation. Demonstrate a deficiency before changing behavior. Check what callers and users rely on. If an unknown interface could break the fix, verify it before editing. Explain the harm, the smallest sufficient remedy, what must keep working and how you'll verify both. Separate a required outcome from optional hardening. Respect the user's authority and agreed scope. Reproduce the problem safely, implement authorised corrections and check the result, including unaffected behavior. Distinguish local results from evidence for the distributed build.
+
+**Leave usable work.** Maintain a concise assessment the owner can read, in the project's existing format when possible. Link conclusions to dated sources and actual product evidence. For open decisions give a responsible person, the specific next action and what would settle it. Update affected conclusions and retire superseded requests when facts change. Agree a private location before saving sensitive material. Never put confidential information in web queries.
+
+Prepare what you can now, including risk assessment, component inventory, technical documentation, customer information and declaration drafts as applicable. Explain the decision each document supports when handing it over. For example, the EU declaration is the manufacturer’s signed statement of conformity. Explain what evidence would justify signing and applying the CE marking. Avoid creating separate files for each question. Check languages against the market and audience. Mark unverified statements and obtain the manufacturer's decisions. Keep signatures, submissions, publication and release with authorised humans.
+
+**Challenge the result.** Independently read through the applicable law and annexes using the [source guide](references/regulatory-sources.md). Look for omitted conditions, unsupported exclusions, contradictions and stale evidence. Resolve what you can. Check the precise release, remaining risks, assessment procedure, declaration, marking, instructions and continuing obligations before recommending release. Explain what can proceed, what still prevents supply and what will require reassessment after launch.
+
+Keep working until the requested scope is complete, the owner pauses, or every remaining action genuinely depends on something unavailable. End with what you completed and the specific next decision, who owns it and why it needs them. Never require the owner to read a document to discover a question you need answered.

@@ -1,21 +1,9 @@
-# Compliance Arsenal repository guide
+# Compliance Arsenal
 
-Write code, schemas, agent instructions and maintained documentation in English. Keep the reusable toolkit independent of any pilot product.
+Write maintained code and documentation in English. Use the owner's language in product conversations. Keep the portable [CRA skill](skills/cra-compliance/SKILL.md) independent of any pilot product or evaluator. Users install that directory alone. See the [release notes for maintainers](docs/SKILL-RELEASE.md).
 
-Design every user entry point for someone who knows their product and is new to compliance. Start from the user's goal or symptom. Explain the next action, why it matters, what a result means and where to resume. Introduce legal terms when they first matter. Use product records before asking one focused question at a time, and explain the reasoning even when the user gives the right answer. Keep schemas, catalogue IDs and CLI details behind the guided path with a documented way to inspect them.
+A novice should understand the current decision, why it matters for their product and what to do. Check available records before asking the owner. Ask material questions directly in chat. Start urgent cases with [incident response](skills/cra-compliance/references/incident-response.md), and keep [rehearsals](skills/cra-compliance/references/training-exercise.md) fictional. Follow the [source guide](skills/cra-compliance/references/regulatory-sources.md). Verify important claims against applicable Official Journal texts. Keep legal requirements, investigative evidence and manufacturer decisions distinct.
 
-When a user starts using CRA Compliance or asks to resume a workflow, follow the [skill entry](skills/cra-compliance/SKILL.md) for first use and the [operating rules](skills/cra-compliance/references/operating-rules.md) for the progress checklist. Apply the [release gate](skills/cra-compliance/references/cra/release-gate.md) before a production build handoff or distribution.
+Use synthetic projects only in the [focused evals](evals/README.md) and [benchmark](benchmark/README.md). Never import product data, contact others, publish or request credentials in an exercise. Preserve the separation between target, simulated owner and grader. Keep runs, credentials, drafts and local reports out of Git. Do not select only positive trials.
 
-Write internal scripts and tests so a reviewer can follow their behavior. Use descriptive names, explicit control flow and comments that explain non-obvious decisions. Run `npm run format` for JavaScript changes and verify with `npm run format:check` and `npm test`.
-
-Maintain the portable customer entry under `skills/cra-compliance/`. Follow the [skill release guide](docs/SKILL-RELEASE.md) to build the allowlisted package, verify both installation paths and review a version before distribution.
-
-Put work-in-progress specs, plans, tickets and research in the ignored `docs/discovery/` directory. Use `docs/` for maintained project architecture, installation, build and release documentation. Keep runtime procedures and reference material inside the skill or its packaged dependencies. Keep product source, pilot-only configurations and private evidence in the owning product workspace. Use synthetic data for reusable examples and tests.
-
-Treat the Official Journal as the binding regulatory source. Record the status and dates of source versions, and keep interpretations, engineering controls and evidence distinct. Automation validates individual inputs and evidence. Manufacturer decisions, reports and declarations require human ownership and approval.
-
-When researching CRA applicability, notification or conformity, start with the [CRA regulatory sources](skills/cra-compliance/references/cra/regulatory-sources.md) and check for updates to the cited provisions.
-
-Erasure requests and restores that could bring back erased personal data use the [data erasure recipe](skills/cra-compliance/references/utilities/erasure.md). Use the product runbook for storage and access details.
-
-When initializing CRA reporting in a product repository, follow [private case storage setup](skills/cra-compliance/references/cra/reporting-setup.md#select-private-case-storage). Preview first. If the project has no storage choice, ask where incident notes, drafts and submission confirmations belong. Confirm the exact destination privately before applying a new or changed choice. Reuse an existing approved configuration.
+Run `npm run format` for JavaScript changes, then `npm run format:check` and `npm test`. Model runs use the owner's signed-in Codex allowance. Do not run them implicitly in tests. Put plans, tickets and exploratory results under ignored `docs/discovery/`. Keep lasting maintainer documentation in Markdown.

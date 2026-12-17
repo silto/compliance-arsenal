@@ -1,22 +1,13 @@
-# Compare Codex with and without the skill
+# Open-ended comparison
 
-From the repository root on macOS, use Node 24.15+ (24.x), Command Line Tools and signed-in Codex. The first run installs missing dependencies. No API keys or environment variables are needed.
+After [setup](../eval-support/README.md), run `npm run benchmark`. Use `npm run benchmark -- --repeat 2` for two fresh trials per condition.
 
-```sh
-npm run benchmark
-```
+[Two owners](engagements.yaml) ask for help with a first EU launch and a time-sensitive incident. Each encounter starts with one request. The simulated owner can answer questions from private facts but cannot manage the workflow or prompt the assistant to continue. Each target has its own checkout and one thread. All have live public search.
 
-Both agents resume the same synthetic handover with live Codex web search. Neither receives the evals’ regulatory handout. The command builds the current skill, simulates the owner and grades the work and explanations. Local Promptfoo uses your Codex allowance. Keep all projects synthetic. Search queries can leave the sandbox.
+[Promptfoo](promptfooconfig.yaml) compares no skill, the full archived implementation at `fba0c11`, and the current Markdown directory. Keep that Git object in your clone. The launcher rebuilds the archived package locally. It never switches branches.
 
-The terminal compares completed work, critical failures and possible confusion. Open the printed `report.json` under `benchmark/runs/` for reasons, owner effort and [search activity](../eval-support/METHOD.md#live-research). Exit 0 means the comparison finished. Either agent can still fail the task.
+Read the five [criteria](criteria/) independently. Guidance concerns the novice's conversation. Workflow asks whether the assistant actually led the work. Coverage looks for consequential omissions. Evidence checks what the team can substantiate. Restraint checks excessive interventions. The judge receives a case key, initial files and the conversation. Only the last four dimensions include the resulting files and selected actions. Provider labels are withheld, but style, wording or file structure may reveal the condition.
 
-| Optional command | Scope |
-| --- | --- |
-| `npm run benchmark -- journey` | One project with eleven events in one session per agent |
-| `npm run benchmark -- pilot` | Four single-session pairs, including a working feature challenged by a customer |
+For these cases, the coverage criterion explicitly checks conditional post-market duties, software marking and previously supplied reporting information. These points make omissions comparable across long reviews. They are a sample of the law. Check the source text independently before drawing conclusions.
 
-Each condition gets the same model, limits and starting evidence. The report links findings about owner guidance, how a novice interpreted decisions, the order of work, missed requirements and disproportionate changes. Check the reasons and transcripts before interpreting any difference. A stopped capture produces a diagnostic without a project score.
-
-The agents, simulated owner, reader and grader default to `gpt-6.3-astra`. The optional `--model` changes the targets only. Use `npm run benchmark -- --help` for all stages. Check [costs and study design](../eval-support/METHOD.md#owner-behavior-and-cost) before larger runs. Use [custom runs](../eval-support/README.md#custom-runs) to reuse an exact build across models.
-
-[Skill evals](../evals/) · [Recover interrupted grading](../eval-support/README.md#recover-interrupted-grading)
+Inspect representative successes as well as failures. Pay particular attention to questions left in drafts, decisions based on information the owner never disclosed and proposed changes that solve no demonstrated problem. Different questions can produce different answers. A small number of synthetic engagements cannot measure a novice's understanding or establish a real-world success rate.

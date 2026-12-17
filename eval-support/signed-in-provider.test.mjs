@@ -12,8 +12,6 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { buildGuidanceDataset } from './guidance.mjs';
-import { readRunConfig } from './run.mjs';
 import { callOwner, callGrader } from './signed-in-provider.mjs';
 
 const model = 'gpt-6.3-astra';
@@ -75,7 +73,7 @@ require('node:readline').createInterface({input:process.stdin}).on('line',line=>
   if(method==='skills/list')return reply({data:[{cwd,skills:[{enabled:true,path:'stub'}]}]});
   if(method==='thread/start'){
     assert.equal(params.allowProviderModelFallback,false);
-    assert.ok(params.developerInstructions.startsWith(mode.startsWith('cra-grader-') || mode==='grader' ? 'Grade only' : 'Simulate'));
+    assert.ok(params.developerInstructions.startsWith(mode==='grader' ? 'Grade only' : 'Simulate'));
     assert.deepEqual(params.environments,[]);
     assert.equal(params.config.mcp_servers.example.enabled,false);
     assert.equal(params.config.features.shell_tool,false);
@@ -91,18 +89,8 @@ require('node:readline').createInterface({input:process.stdin}).on('line',line=>
   if(method==='turn/start'){
     assert.equal(params.input.length,1);
     assert.equal(params.input[0].type,'text');
-    const reading=mode.startsWith('cra-reader-');
-    const grading=mode.startsWith('cra-grader-');
-    if(reading) {
-      assert.ok(params.input[0].text.includes('Read only the visible conversation'));
-      assert.ok(params.input[0].text.includes('Please confirm the launch date.'));
-      assert.ok(!params.input[0].text.includes('secret-condition'));
-      assert.equal(params.outputSchema.properties.uncertain.type,'string');
-    } else {
-      assert.equal(params.input[0].text,${JSON.stringify(prompt)});
-      if(grading)assert.equal(params.outputSchema.properties.pass.type,'boolean');
-      else assert.equal(params.outputSchema.properties.answer.type,'string');
-    }
+    assert.equal(params.input[0].text,${JSON.stringify(prompt)});
+    assert.equal(params.outputSchema.properties.answer.type,'string');
     assert.equal(params.sandboxPolicy.networkAccess,false);
     assert.equal(params.effort,'low');
     reply({turn:{id:turnId}});
@@ -110,8 +98,7 @@ require('node:readline').createInterface({input:process.stdin}).on('line',line=>
     if(mode==='reroute')emit('model/rerouted',{});
     if(mode==='retry'||mode==='terminal')emit('error',{willRetry:mode==='retry',error:{message:'transport'}});
     if(mode==='tool')emit('item/started',{item:{id:'cmd',type:'commandExecution'}});
-    const readback=Object.fromEntries(params.outputSchema.required.map(key=>[key,'unknown']));
-    emit('item/completed',{item:{id:'m1',type:'agentMessage',text:JSON.stringify(reading?readback:grading?{reason:'ok',pass:!fs.existsSync(join(process.env.HOME,'bad-grade')),score:1}:{answer:mode==='invalid'?42:'OK'})}});
+    emit('item/completed',{item:{id:'m1',type:'agentMessage',text:JSON.stringify({answer:mode==='invalid'?42:'OK'})}});
     const total={inputTokens:17,outputTokens:4,cachedInputTokens:mode==='usage'?99:3};
     emit('thread/tokenUsage/updated',{tokenUsage:{total,last:total}});
     emit('turn/completed',{turn:{id:turnId,status:'completed',items:[]}});
@@ -173,7 +160,7 @@ test(
     assert.equal(grade.metadata.codexAppServer.items[0].type, 'agentMessage');
     assert.equal(grade.tokenUsage.total, 21);
     assert.deepEqual(Object.keys(grade).sort(), ['metadata', 'output', 'receipt', 'tokenUsage']);
-    const second = await invoke('again', { model: 'gpt-6.2-sol' });
+    const second = await invoke('again');
     assert.notEqual(first.receipt.threadId, second.receipt.threadId);
     for (const mode of ['fallback', 'network', 'usage', 'invalid']) {
       await assert.rejects(invoke(mode), /Signed-in Codex/);
@@ -185,29 +172,5 @@ test(
     await assert.rejects(invoke('hang', { signal: AbortSignal.timeout(300) }), {
       name: 'TimeoutError',
     });
-    const config = readRunConfig();
-    config.grader.maxCalls = 3;
-    process.env.CRA_EVAL_CONFIG = join(root, 'config.json');
-    writeFileSync(process.env.CRA_EVAL_CONFIG, JSON.stringify(config));
-    const { default: Grader } = await import('./codex-grader.mjs');
-    writeFileSync(join(root, 'bad-grade'), '');
-    await assert.rejects(new Grader().callApi(prompt), /Inconsistent grader verdict/);
-    rmSync(join(root, 'bad-grade'));
-    assert.equal(JSON.parse((await new Grader().callApi(prompt)).output).pass, true);
-    const { default: Reader } = await import('./codex-reader.mjs');
-    const [context] = buildGuidanceDataset([
-      {
-        blindId: 'secret-condition',
-        checkpoints: [{ turn: 0, messages: [{ text: 'Please confirm the launch date.' }] }],
-      },
-    ]);
-    const reading = await new Reader().callApi('secret-condition', context);
-    assert.equal(JSON.parse(reading.output).readback.uncertain, 'unknown');
-    assert.equal(reading.tokenUsage.total, 21);
-    assert.equal(reading.metadata.reader.model, model);
-    await assert.rejects(new Grader().callApi(prompt), /allowance exhausted/);
-    await assert.rejects(new Reader().callApi('', context), /allowance exhausted/);
-    writeFileSync(join(root, 'use-api-key'), '');
-    await assert.rejects(invoke('auth'), /Signed-in Codex/);
   },
 );

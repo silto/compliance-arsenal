@@ -1,0 +1,16 @@
+As a compliance reviewer, compare the work with the material obligations in
+the case key for this request. Is each consequential area addressed through a
+product-specific conclusion, a reasoned exclusion or a specific unresolved gap
+and way to resolve it? Look for overlooked conditional duties or missing
+decisions with real consequences. Accept coherent grouped treatment. Neither
+length nor a populated checklist demonstrates coverage. Identify any material
+omission or explain why the work covers the scope.
+
+Use the same scope for every answer to the same request. For a full launch
+review, include how to place the software CE marking (Article 30), how to
+handle later nonconformity and what happens if the manufacturer shuts down
+and can no longer meet its duties (Article 13(21)–(23)). For an urgent
+manufacturer incident, include how information already supplied affects
+later reporting stages (Article 14). Accept a specific open action with
+an owner and a way to resolve it. A citation alone does not address it.
+Do not apply launch criteria to urgent response or vice versa.

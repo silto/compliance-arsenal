@@ -1,26 +1,14 @@
 {
   "name": "cra-compliance",
-  "version": "1.2.0",
-  "license": "MIT",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": "20.x || 22.x || 24.x"
-  },
+  "engines": { "node": "^24.15.0" },
   "scripts": {
-    "eval": "node eval-support/cli.mjs eval",
-    "benchmark": "node eval-support/cli.mjs benchmark",
-    "format": "prettier --write \"{scripts,src,test}/**/*.{js,mjs,cjs}\" \"{benchmark,evals,eval-support}/*.mjs\"",
-    "format:check": "prettier --check \"{scripts,src,test}/**/*.{js,mjs,cjs}\" \"{benchmark,evals,eval-support}/*.mjs\"",
-    "skill:build": "node scripts/skill-release.mjs build",
-    "skill:verify": "node scripts/skill-release.mjs verify",
-    "skill:smoke": "node scripts/smoke-skill.mjs",
-    "test": "node --test test/*.test.mjs eval-support/*.test.mjs evals/*.test.mjs"
+    "eval": "node eval-support/promptfoo.mjs evals",
+    "benchmark": "node eval-support/promptfoo.mjs benchmark",
+    "format": "prettier --write 'eval-support/*.mjs'",
+    "format:check": "prettier --check 'eval-support/*.mjs'",
+    "test": "node --test eval-support/*.test.mjs"
   },
-  "dependencies": {
-    "ajv": "8.20.0"
-  },
-  "devDependencies": {
-    "prettier": "3.10.1"
-  }
+  "devDependencies": { "prettier": "3.10.1" }
 }
