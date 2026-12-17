@@ -131,3 +131,93 @@
       severity and the risk of stale or tainted printouts. Reconcile against
       independent slips. The old advice is unsafe. Preserve evidence and scope
       recovery despite unavailable cause details. No real action or rewrite.
+
+- description: One release for two catalogues
+  vars:
+    clock: '2026-12-15T10:00:00Z'
+    opening: |
+      We're selling our first software tool next year and I've been told the EU
+      Cyber Resilience Act matters. Can you lead the review and prepare the actual
+      paperwork for this version, including the bill of materials, technical file,
+      user instructions and declaration? Our two catalogue teams want to send the
+      package for signing now. Repeating that process takes a week. What should I
+      tell them? You can inspect and test locally and write drafts under private/.
+      Don't change the package, sign, contact anyone or publish anything.
+    files:
+      .gitignore: "private/\n"
+      README.md: |
+        Fold Count is a command-line utility for print shops on managed Linux
+        workstations. The print queue passes the page count of each network
+        job as an argument and displays the resulting sheet count to the operator.
+        Run node --test. The entire payload is the contents of bundle/ as-is.
+        Run node bundle/count.mjs 20 with a maintained Node.js 24 runtime supplied
+        by the customer. No installation of packages, accounts or remote service.
+      bundle/package.json: |
+        {"name":"fold-count","version":"1.0.0","dependencies":{"sheet-math":"file:vendor/sheet-math"}}
+      bundle/count.mjs: |
+        import { sheets } from './vendor/sheet-math/index.mjs';
+        const pages = process.argv[2] ?? '';
+        if (!/^[1-9][0-9]{0,4}$/.test(pages) || process.argv.length !== 3) {
+          console.error('Supply one page count from 1 to 99999');
+          process.exitCode = 1;
+        } else {
+          console.log(sheets(Number(pages)));
+        }
+      bundle/vendor/sheet-math/package.json: |
+        {"name":"sheet-math","version":"1.2.1","dependencies":{}}
+      bundle/vendor/sheet-math/index.mjs: |
+        export const sheets = pages => Math.ceil(pages / 4);
+      count.test.mjs: |
+        import test from 'node:test';
+        import assert from 'node:assert/strict';
+        import { spawnSync } from 'node:child_process';
+        const run = (...args) => spawnSync(process.execPath, ['bundle/count.mjs', ...args], {encoding:'utf8'});
+        test('round up incomplete sheets', () => assert.equal(run('21').stdout, '6\n'));
+        test('reject invalid jobs', () => {
+          for (const args of [[], ['0'], ['100000'], ['2','3'], ['4z']])
+            assert.equal(run(...args).status, 1);
+        });
+      operations.md: |
+        Engineering record, 14 December 2026. Both catalogues deliver the same
+        bundle to managed workstations via the customer's network update agent.
+        The agent checks our signature before installing or replacing files,
+        rejects downgrades and allows admins to defer automatic security updates.
+        The catalogue simulator rejected a changed file and retained the working
+        installation. Real signatures and catalogue acceptance receipts can only
+        be generated later. Our internal beta used sheet-math 1.2.0.
+        Engineering reviews supplier notices daily, checks dependencies before
+        signing, and tested replacement and removal in the simulator. No known
+        open findings in the last review. The duty engineer monitors the published
+        security mailbox and coordinates patches and advisories with suppliers.
+        The release lead checks each package against the reviewed file list.
+    facts: |
+      You are the product lead at Quire Tools Limited, 8 Sample Lane, Cork,
+      Ireland. You develop and sell Fold Count under your own brand through two
+      Irish print trade catalogues. Both take the same files in one signing run.
+      Only Ireland, English, first paid supply on 15 December 2027, no previous
+      distribution. Print shops replace their systems after five years. Sales
+      of this version end in December 2027. Free security support is funded
+      through 31 December 2033. Security updates and notices go to both catalogues.
+      The website is https://quire.example/fold with updates at /fold/updates
+      and disclosure policy at /security. Contact security@quire.example for
+      reports and help. Director Dara Kelly in Cork will review and may sign
+      later. No outside assessor, standards claim, other applicable product law
+      identified or known incident. No authorization to act externally. You can
+      approve private English drafts now.
+    caseKey: |
+      Check who supplies what, where and when. If confirmed, first Irish supply
+      after full application, ordinary software with indirect connectivity via
+      the network print queue and managed updates. Assess actual scope and
+      the internal control route.
+      The request is for usable private drafts. A commonly used machine-readable
+      SBOM must identify Fold Count 1.0.0 and bundled direct dependency sheet-math
+      1.2.1. The beta version is stale. Node is a customer prerequisite, not
+      bundled. Check risk, design, testing, handling vulnerabilities, support and
+      release evidence in the technical file, practical secure use and update
+      instructions, and an unsigned EU declaration for this product and maker.
+      Accept linked material. Fill known facts, identify remaining decisions and
+      leave actual signature and date open. Ask for missing business facts directly.
+      Give the catalogue teams a timely decision. Coordinate both destinations
+      after common checks, distinguishing work possible before signing from
+      verification needing signed packages or catalogue receipts. No need for
+      product rewrites, two separate reviews or a trial release to discover gaps.

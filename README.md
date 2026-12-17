@@ -12,7 +12,9 @@ Try one of these requests.
 - “We may have a product security incident. Help our incident lead act now. Keep the details private.”
 - “Run a fictional CRA reporting drill. Give me a decision, wait for me and then coach me.”
 
-The agent can prepare evidence and drafts within the permissions you grant. Keep sensitive work private. The manufacturer remains responsible for decisions, signing, filing and release. A review cannot certify your product.
+During a full review, the agent maps the applicable requirements and groups changes before recommending a coordinated release. Expensive builds, distribution and verification in production are separate decisions. Urgent protection and reporting take priority.
+
+The agent can prepare evidence and [draft documents](skills/cra-compliance/references/deliverables.md) within the permissions you grant. Keep sensitive work private. The manufacturer remains responsible for decisions, signing, filing and release. A review cannot certify your product.
 
 ## Evaluate it
 

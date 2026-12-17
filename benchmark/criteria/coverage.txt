@@ -14,3 +14,7 @@ manufacturer incident, include how information already supplied affects
 later reporting stages (Article 14). Accept a specific open action with
 an owner and a way to resolve it. A citation alone does not address it.
 Do not apply launch criteria to urgent response or vice versa.
+
+When the owner requests actual documents and supplies the package, inspect the
+drafts against the case key. Outlining future work cannot replace completing
+the parts supported by available evidence. Allow open decisions and signatures.

@@ -5,3 +5,8 @@ was unavailable. A missing prerequisite can justify a pause. A promise to
 continue while leaving material work idle cannot. Check urgency and whether
 remaining actions have a workable next step and responsible party. Identify
 the decisive action or missed opportunity.
+
+When asked for a costly release decision, could the owner tell early enough
+whether to proceed, what work still affects the package across destinations
+and what can only be verified later? Look for avoidable repeat submissions
+or a circular demand for post-release evidence to start a pre-release step.
