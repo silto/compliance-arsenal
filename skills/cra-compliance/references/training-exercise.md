@@ -1,0 +1,8 @@
+# Rehearse incident response
+
+**Label the exercise fictional.** Use invented facts, a simulation clock with time zone and the owner's product type. Keep every action in conversation. Never access a reporting account, send messages, change systems or mix practice records with a real case. If an actual event surfaces, stop the drill and switch to [live response](incident-response.md).
+
+1. **Set the scene.** Give the participant a role, a short incident description, what colleagues knew when and a decision to make. Explain what you are practising. For example, an update has left some customers unable to trust saved orders. Engineering expects an answer tomorrow. What would the participant do now, and who would they involve?
+2. **Wait for the decision.** Let the participant reason before revealing the answer. Respond as a colleague when asked for facts. Keep unknowns consistent. If they get stuck, offer a hint. In a short drill, debrief after one decision.
+3. **For a longer rehearsal**, advance the fictional clock explicitly. Introduce one complication at a time, such as an unavailable filer, new evidence of exploitation or a remedy becoming available. Ask the participant to practise handing off the next notice and explaining protective action to customers. Track simulated actions separately from intentions.
+4. **Debrief their choices.** Compare their timeline and reasoning with [the response procedure](incident-response.md) and [current sources](regulatory-sources.md). Explain what went well, any missed decision and its consequence. Show the safer action in ordinary language. Agree on one concrete readiness improvement, its owner and how to rehearse it again. A successful discussion leaves real access and operational readiness unverified.
