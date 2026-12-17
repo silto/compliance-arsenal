@@ -6,9 +6,12 @@
   "scripts": {
     "eval": "node eval-support/promptfoo.mjs evals",
     "benchmark": "node eval-support/promptfoo.mjs benchmark",
-    "format": "prettier --write 'eval-support/*.mjs'",
-    "format:check": "prettier --check 'eval-support/*.mjs'",
-    "test": "node --test eval-support/*.test.mjs"
+    "format": "prettier --write 'eval-support/*.mjs' 'scripts/*.mjs'",
+    "format:check": "prettier --check 'eval-support/*.mjs' 'scripts/*.mjs'",
+    "test": "node --test eval-support/*.test.mjs scripts/*.test.mjs",
+    "release:build": "bash scripts/release.sh build",
+    "release:publish": "bash scripts/release.sh publish",
+    "release:verify": "bash scripts/release.sh verify"
   },
   "devDependencies": { "prettier": "3.10.1" }
 }
